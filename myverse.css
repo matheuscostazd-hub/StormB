@@ -278,3 +278,9 @@ body{padding-bottom:13rem}
 .sb-seguir:hover{background:var(--violet);color:#0c0a17}
 .sb-seguir:disabled{opacity:.6;cursor:default}
 .sb-vazio{color:var(--dim);font-size:.9rem;text-align:center;padding:1rem 0;margin:0}
+
+
+/* Botão flutuante de sair */
+#flutuar-sair{position:fixed;bottom:1.2rem;right:1.2rem;z-index:50;width:3rem;height:3rem;border-radius:50%;background:var(--violet);color:#0c0a17;border:0;font-size:1.3rem;font-weight:700;cursor:pointer;box-shadow:0 4px 20px #9a7dff55;display:flex;align-items:center;justify-content:center}
+#flutuar-sair:hover{filter:brightness(1.1);transform:scale(1.05)}
+#flutuar-sair[hidden]{display:none}

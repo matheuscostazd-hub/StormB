@@ -45,7 +45,9 @@ if(!n&&!m.uid)return enviar();
 escolher(n?"Este aparelho e a conta já têm dados. Qual versão você quer manter?":"Os dados deste perfil pertencem a outra conta. Só envie se forem seus.");$("ctbaixar").hidden=!n}
 window.conta={pedir,token,sessao:()=>get("mv-sessao",null)};
 const falha=e=>msg(e.status===401?"Sua sessão venceu. Saia e entre de novo.":e.status===404?"O banco ainda não foi criado. Rode o arquivo myverse-banco.sql no Supabase.":"Não consegui sincronizar agora. Seus dados continuam neste aparelho.");
-function tela(){const s=get("mv-sessao",null);dispatchEvent(new Event("conta"));$("ctfora").hidden=!!s;if(s&&portao.open)portao.close();$("ctdentro").hidden=!s;if(s)$("ctquem").textContent="Conectado como "+s.email}
+function tela(){const s=get("mv-sessao",null);dispatchEvent(new Event("conta"));$("ctfora").hidden=!!s;if(s&&portao.open)portao.close();$("ctdentro").hidden=!s;if(s)$("ctquem").textContent="Conectado como "+s.email;
+let fl=$("flutuar-sair");if(!fl){fl=document.createElement("button");fl.id="flutuar-sair";fl.type="button";fl.title="Sair da conta";fl.setAttribute("aria-label","Sair da conta");fl.textContent="⎋";document.body.append(fl);fl.onclick=()=>$("ctsair").click()}
+fl.hidden=!s}
 let fila;aoGravar=()=>{if(!get("mv-sessao",null))return;marcar({sujo:true,versao:(marca().versao||0)+1});clearTimeout(fila);
 fila=setTimeout(()=>{if(marca().em&&$("ctescolha").hidden)enviar().catch(falha)},2000)};
 async function entrar(criar){const email=$("ctemail").value.trim(),password=$("ctsenha").value,usuario=$("ctuser").value.trim().toLowerCase();
@@ -54,13 +56,19 @@ if(criar&&!/^[a-z0-9_]{3,20}$/.test(usuario))return msg("O nome de usuário prec
 msg("Aguarde…");
 try{const d=await pedir(criar?"/auth/v1/signup":"/auth/v1/token?grant_type=password",{method:"POST",body:criar?{email,password,data:{usuario}}:{email,password}});
 if(!d.access_token)return msg("Conta criada. Abra o e-mail de confirmação, clique no link e depois toque em Entrar.");
-guardar(d);$("ctsenha").value="";tela();await conferir().catch(falha);if(!$("ctescolha").hidden)location.hash="profile"}
+guardar(d);$("ctsenha").value="";
+const dono=get("mv-sync",{})?.uid;
+if(dono&&dono!==d.user.id){CHAVES_DA_CONTA.forEach(k=>set(k,null));set("mv-sync",null)}
+tela();await conferir().catch(falha);if(!$("ctescolha").hidden)location.hash="profile"}
 catch(e){msg(/not confirmed/i.test(e.texto)?"Confirme o e-mail antes de entrar.":/invalid login/i.test(e.texto)?"E-mail ou senha incorretos.":/database error/i.test(e.texto)?"Esse nome de usuário já está em uso.":e.status===429?"Muitas tentativas. Espere alguns minutos.":"Não deu certo: "+(e.texto||"confira a internet."))}}
 $("ctform").onsubmit=e=>{e.preventDefault();entrar(criando)};
 $("abaentrar").onclick=()=>modo(false);$("abacriar").onclick=()=>modo(true);
 $("ptpular").onclick=()=>{pular();portao.close()};portao.oncancel=pular;
 $("ctabrir").onclick=()=>{msg("");abrirPortao()};modo(false);
-$("ctsair").onclick=()=>{clearTimeout(fila);set("mv-sessao",null);$("ctescolha").hidden=true;tela();msg("Você saiu. Os dados continuam neste aparelho.")};
+$("ctsair").onclick=()=>{clearTimeout(fila);
+CHAVES_DA_CONTA.forEach(k=>set(k,null));
+set("mv-sync",null);set("mv-sessao",null);
+$("ctescolha").hidden=true;tela();msg("Você saiu.");location.reload()};
 $("ctsubir").onclick=()=>enviar(true).catch(falha);
 $("ctbaixar").onclick=()=>nuvem().then(n=>n&&baixar(n)).catch(falha);
 if(/access_token=|error_description=/.test(location.hash)){history.replaceState(null,"",location.pathname+"#profile");dispatchEvent(new HashChangeEvent("hashchange"));abrirPortao();msg("E-mail confirmado? Então é só entrar.")}
