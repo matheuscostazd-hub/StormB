@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MYVERSE</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap">
-<style>body{margin:0;background:#0c0a17;color:#eeebfa;font-family:'Plus Jakarta Sans',system-ui,sans-serif}main{max-width:620px;margin:auto;padding:20px;text-align:center}
+<style>body{margin:0;background:#0c0a17;color:#eeebfa;font-family:'Plus Jakarta Sans',system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:20px;text-align:center}
 .marca{font-weight:800;letter-spacing:.3em;color:#9a7dff;font-size:.8rem}.orbita{width:190px;height:190px;margin:16px auto;border:1px solid #3d3766;border-radius:50%;display:grid;place-items:center}
 .foto{width:120px;height:120px;border-radius:50%;border:2px solid #9a7dff;background:#2c2370 center/cover;display:grid;place-items:center;font-size:2.4rem;font-weight:800;box-shadow:0 0 30px #9a7dff55}
 h1{margin:0}.dim{color:#a7a2bf}h2{text-align:left;color:#b39dff;font-size:1rem;margin:28px 0 10px}
@@ -10,26 +10,56 @@ h1{margin:0}.dim{color:#a7a2bf}h2{text-align:left;color:#b39dff;font-size:1rem;m
 .resenha{display:flex;gap:12px;text-align:left;background:#181624;border-radius:14px;padding:12px;margin-bottom:10px}.resenha img{width:70px;height:105px;object-fit:cover;border-radius:8px}.resenha>div{min-width:0;flex:1}.estrelas{color:#b39dff}
 .relato{margin:6px 0 0;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.relato.aberto{display:block}.discos .item img{aspect-ratio:1}
 button,.criar{display:inline-block;margin:18px 4px 0;border:0;border-radius:99px;padding:.8rem 1.4rem;font:800 1rem inherit;background:#9a7dff;color:#0c0a17;cursor:pointer;text-decoration:none}
-.criar{background:#2c2370;color:#eeebfa}</style></head>
+.criar{background:#2c2370;color:#eeebfa}#p{display:grid;gap:28px;min-width:0}#lado,#conteudo{min-width:0}#conteudo>h2:first-child{margin-top:0}
+.resenhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}.resenhas .resenha{margin:0}
+.grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.curta>:nth-child(n+13){display:none}
+canvas{display:block;width:100%;max-width:280px;height:auto;margin:20px auto 0;border-radius:16px;border:1px solid #3d3766}
+.mais{background:#181624;color:#eeebfa;margin-top:10px}
+@media(min-width:900px){#p{grid-template-columns:300px 1fr;align-items:start}.stats{grid-template-columns:1fr 1fr}}
+</style></head>
 <body><main><p class="marca">MYVERSE</p><div id="p" aria-live="polite">Carregando…</div></main>
 <script>
 const URL_SB="https://lzrdggdrvtslkfguxycj.supabase.co",CHAVE="sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0";
 const p=document.getElementById("p"),u=(new URLSearchParams(location.search).get("u")||"").toLowerCase().replace(/^@/,"");
 const el=(tag,pai,texto,classe)=>{const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;pai.append(e);return e};
 const seguro=s=>typeof s==="string"&&/^(https:\/\/|data:image\/)[^"\s]+$/.test(s);
+const abrir=async src=>{if(!seguro(src))return null;try{let url=src;if(src.startsWith("https:")){const r=await fetch(src,{cache:"reload"});if(!r.ok)return null;url=URL.createObjectURL(await r.blob())}
+return await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=url})}catch(e){return null}};
+async function card(v,usuario,pai){const tela=el("canvas",pai);tela.width=1080;tela.height=1920;tela.setAttribute("role","img");tela.setAttribute("aria-label","Card de "+v.nome);
+const bC=el("button",pai,"Compartilhar meu card"),bB=el("button",pai,"Baixar card","mais");bC.disabled=bB.disabled=true;
+const lista=[...(v.filmes||[]),...(v.assistidos||[])].filter((x,i,l)=>l.findIndex(y=>y.t===x.t)===i).slice(0,4);
+const [foto,...capas]=await Promise.all([abrir(v.foto),...lista.map(x=>abrir(x.i))]);try{await document.fonts.ready}catch(e){}
+const c=tela.getContext("2d"),F="'Plus Jakarta Sans',system-ui,sans-serif";
+const txt=(t,x,y,tam,cor="#eeebfa",peso=800,max=960)=>{c.fillStyle=cor;c.font=`${peso} ${tam}px ${F}`;c.textAlign="center";c.fillText(t,x,y,max)};
+const cobre=(i,x,y,w,h)=>{const e=Math.max(w/i.width,h/i.height),sw=w/e,sh=h/e;c.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,x,y,w,h)};
+const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#2c2370");g.addColorStop(.5,"#0c0a17");c.fillStyle=g;c.fillRect(0,0,1080,1920);
+txt("MYVERSE",540,110,42,"#b39dff");
+c.save();c.beginPath();c.arc(540,320,150,0,7);c.fillStyle="#2c2370";c.fill();c.clip();if(foto)cobre(foto,390,170,300,300);else txt(String(v.nome)[0].toUpperCase(),540,355,110);c.restore();
+txt(v.nome,540,565,68);txt("@"+usuario,540,625,36,"#a7a2bf",400);
+(v.stats||[]).slice(0,4).forEach(([n,r],i)=>{const x=165+i*250;txt(String(n),x,740,58,"#eeebfa",800,230);txt(r,x,790,26,"#a7a2bf",400,230)});
+capas.forEach((img,i)=>{const x=130+(i%2)*420,y=850+Math.floor(i/2)*480;if(img)cobre(img,x,y,400,460);else{c.fillStyle="#181624";c.fillRect(x,y,400,460);txt(lista[i].t,x+200,y+230,30,"#eeebfa",700,360)}});
+txt(location.host+"/perfil.html?u="+usuario,540,1870,30,"#a7a2bf",400);
+const nome=`myverse-${usuario}.png`,blob=()=>new Promise(ok=>tela.toBlob(ok,"image/png"));
+const baixar=async()=>{const b=await blob();if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click()};
+let pronto=await blob();bC.disabled=bB.disabled=false;bB.onclick=baixar;
+bC.onclick=async()=>{const file=pronto&&new File([pronto],nome,{type:"image/png"});
+if(file&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],url:location.href})}catch(e){}}else baixar()}}
 (async()=>{try{const r=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/perfis?usuario=eq.${u}&publico=is.true&select=usuario,vitrine`,{headers:{apikey:CHAVE}}):null;
 if(r&&!r.ok)throw 0;const d=r&&(await r.json())[0];
 if(!d||!d.vitrine){p.textContent="Este MYVERSE não existe ou é privado.";return}
 const v=d.vitrine;document.title=v.nome+" no MYVERSE";p.textContent="";
-const f=el("div",el("div",p,"","orbita"),"","foto");if(seguro(v.foto))f.style.backgroundImage=`url("${v.foto}")`;else f.textContent=String(v.nome)[0].toUpperCase();
-el("h1",p,v.nome);el("div",p,"@"+d.usuario,"dim");if(v.bio)el("p",p,v.bio);
-const b=el("button",p,"Compartilhar este MYVERSE");b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copiado"}}catch(e){}};
-if(Array.isArray(v.stats)){const s=el("div",p,"","stats");for(const [n,r] of v.stats){const c=el("div",s);el("b",c,String(n));el("span",c,r,"dim")}}
-if(Array.isArray(v.avaliacoes)&&v.avaliacoes.length){el("h2",p,"Minhas avaliações");for(const x of v.avaliacoes){const c=el("div",p,"","resenha");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}
+const lado=el("aside",p),meio=el("div",p);lado.id="lado";meio.id="conteudo";
+const f=el("div",el("div",lado,"","orbita"),"","foto");if(seguro(v.foto))f.style.backgroundImage=`url("${v.foto}")`;else f.textContent=String(v.nome)[0].toUpperCase();
+el("h1",lado,v.nome);el("div",lado,"@"+d.usuario,"dim");if(v.bio)el("p",lado,v.bio);
+const b=el("button",lado,"Compartilhar link");b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copiado"}}catch(e){}};
+if(Array.isArray(v.stats)){const s=el("div",lado,"","stats");for(const [n,r] of v.stats){const c=el("div",s);el("b",c,String(n));el("span",c,r,"dim")}}
+card(v,d.usuario,lado);
+if(Array.isArray(v.avaliacoes)&&v.avaliacoes.length){el("h2",meio,"Minhas avaliações");const rs=el("div",meio,"","resenhas");for(const x of v.avaliacoes){const c=el("div",rs,"","resenha");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}
 const t=el("div",c);el("b",t,x.t);if(x.n>0)el("div",t,"★".repeat(Math.min(5,x.n)),"estrelas");const r=el("p",t,x.r,"relato");r.tabIndex=0;r.onclick=()=>r.classList.toggle("aberto")}}
 for(const [k,n] of [["assistidos","Filmes assistidos"],["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","No repeat"],["geek","Universos e personagens"],["livros","Na estante"]]){
-if(!Array.isArray(v[k])||!v[k].length)continue;el("h2",p,n);const g=el("div",p,"",k==="musicas"?"grade discos":"grade");
-for(const x of v[k]){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t);if(x.n>0)el("div",c,"★".repeat(Math.min(5,x.n)),"dim");if(x.o)el("div",c,x.o==="cinema"?"🍿 No cinema":"🏠 Em casa","dim")}}
-el("a",p,"Criar o meu MYVERSE","criar").href="myverse-appv2.html"}
+if(!Array.isArray(v[k])||!v[k].length)continue;el("h2",meio,n);const g=el("div",meio,"",k==="musicas"?"grade discos curta":"grade curta");
+for(const x of v[k]){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t);if(x.n>0)el("div",c,"★".repeat(Math.min(5,x.n)),"dim");if(x.o)el("div",c,x.o==="cinema"?"🍿 No cinema":"🏠 Em casa","dim")}
+if(v[k].length>12){const m=el("button",meio,`Ver todos (${v[k].length})`,"mais");m.onclick=()=>{m.textContent=g.classList.toggle("curta")?`Ver todos (${v[k].length})`:"Mostrar menos"}}}
+el("a",meio,"Criar o meu MYVERSE","criar").href="myverse-appv2.html"}
 catch(e){p.textContent="Não consegui abrir este perfil agora. Tente de novo em instantes."}})();
 </script></body></html>
