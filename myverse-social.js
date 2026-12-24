@@ -176,7 +176,7 @@
           stars.className = "n-stars";
         }
         if (texto) el("p", info, texto).className = "n-relato";
-        const acoes = el("div", body); acoes.className = "n-cats";
+        const acoes = el("div", info); acoes.className = "n-cats";
         const fav = el("button", acoes, "Adicionar aos favoritos");
         fav.type = "button"; fav.className = "n-chip";
         fav.onclick = () => adicionarFavorito(it);
