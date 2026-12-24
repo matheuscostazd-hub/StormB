@@ -140,17 +140,14 @@
     if (status) status.textContent = "Carregando…";
     try {
       let itens = [];
-      try {
-        itens = await pedir("/rest/v1/rpc/feed_seguindo", { method: "POST", body: JSON.stringify({ p_limite: 30 }) }) || [];
-      } catch (rpcErr) {
-        // Fallback: busca direto
-        const uid = s.uid || s.user?.id;
-        const rel = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&select=seguido_id`);
-        if (!rel?.length) { if (status) status.textContent = "Você ainda não segue ninguém."; return; }
-        const ids = rel.map(x => x.seguido_id).join(",");
-        const raw = await pedir(`/rest/v1/curtidas?user_id=in.(${ids})&select=*,perfis!curtidas_user_id_fkey(usuario)&order=criado_em.desc&limit=30`);
-        itens = (raw || []).map(c => ({ ...c, usuario: c.perfis?.usuario || "usuário" }));
-      }
+      const uid = s.uid || s.user?.id;
+      const rel = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&select=seguido_id`);
+      if (!rel?.length) { if (status) status.textContent = "Você ainda não segue ninguém."; return; }
+      const ids = rel.map(x => x.seguido_id).join(",");
+      const raw = await pedir(`/rest/v1/curtidas?user_id=in.(${ids})&select=id,user_id,tipo,item_url,item_titulo,item_img,detalhe,criado_em&order=criado_em.desc&limit=30`);
+      const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario`);
+      const nomes = Object.fromEntries((perfis || []).map(p => [p.id, p.usuario]));
+      itens = (raw || []).map(c => ({ ...c, usuario: nomes[c.user_id] || "usuário" }));
       if (feed) feed.textContent = "";
       if (!itens.length) { if (status) status.textContent = "Nenhuma atividade ainda. Quem você segue precisa favoritar, assistir ou curtir um filme."; return; }
       if (status) status.textContent = "";
@@ -176,6 +173,8 @@
           stars.className = "n-stars";
         }
         if (texto) el("p", info, texto).className = "n-relato";
+        // Debug: mostra tipo se não tiver detalhe
+        if (!texto && it.tipo === "avaliacao") el("p", info, "(avaliação sem texto)").className = "n-relato";
         const acoes = el("div", info); acoes.className = "n-cats";
         const fav = el("button", acoes, "Adicionar aos favoritos");
         fav.type = "button"; fav.className = "n-chip";
