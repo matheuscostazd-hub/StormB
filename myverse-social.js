@@ -18,17 +18,21 @@
 
   async function pedir(path, opts = {}) {
     const s = sessao();
+    const token = s?.t || s?.access_token || CHAVE;
     const r = await fetch(URL_SB + path, {
       ...opts,
       headers: {
         apikey: CHAVE,
-        Authorization: "Bearer " + (s?.access_token || CHAVE),
+        Authorization: "Bearer " + token,
         "Content-Type": "application/json",
         ...(opts.headers || {}),
       },
     });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
+    if (!r.ok) {
+      const txt = await r.text().catch(() => "");
+      throw new Error("HTTP " + r.status + " " + txt.slice(0, 120));
+    }
+    return r.status === 204 ? null : r.json();
   }
 
   // ——— Feed na Home ———
@@ -44,7 +48,18 @@
 <div id="social-feed" class="n-grid"></div>
 <p id="social-status" role="status"></p>
 <p style="text-align:center"><button type="button" id="social-buscar">Encontrar pessoas</button></p>
-<dialog id="social-busca"><form method="dialog"><h3>Buscar usuário</h3><input id="social-q" placeholder="@usuario" autocomplete="off"><button value="ok">Buscar</button><div id="social-result"></div><button value="no">Fechar</button></form></dialog>`;
+<dialog id="social-busca">
+<div class="sb-box">
+<button type="button" class="sb-fechar" aria-label="Fechar">×</button>
+<h3>Encontrar pessoas</h3>
+<p class="sb-sub">Busque por nome de usuário para seguir.</p>
+<div class="sb-campo">
+<input id="social-q" placeholder="@usuario" autocomplete="off">
+<button type="button" id="sb-buscar" class="sb-btn">Buscar</button>
+</div>
+<div id="social-result"></div>
+</div>
+</dialog>`;
     // Move conteúdo antigo para profile
     const profile = document.getElementById("profile");
     if (profile) {
@@ -54,26 +69,31 @@
       profile.prepend(box);
     }
     carregarFeed();
-    document.getElementById("social-buscar").onclick = () => document.getElementById("social-busca").showModal();
-    document.getElementById("social-busca").onclose = async () => {
-      if (document.getElementById("social-busca").returnValue !== "ok") return;
+    const dlg = document.getElementById("social-busca");
+    document.getElementById("social-buscar").onclick = () => dlg.showModal();
+    dlg.querySelector(".sb-fechar").onclick = () => dlg.close();
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    async function buscarUsuarios() {
       const q = document.getElementById("social-q").value.trim().toLowerCase().replace(/^@/, "");
-      if (!q) return;
       const box = document.getElementById("social-result");
-      box.textContent = "Buscando…";
+      if (!q) { box.innerHTML = '<p class="sb-vazio">Digite um nome de usuário.</p>'; return; }
+      box.innerHTML = '<p class="sb-vazio">Buscando…</p>';
       try {
-        const users = await pedir(`/rest/v1/perfis?usuario=ilike.*${encodeURIComponent(q)}*&select=id,usuario&limit=10`);
+        const users = await pedir(`/rest/v1/perfis?usuario=ilike.*${encodeURIComponent(q)}*&select=id,usuario&limit=12`);
         box.textContent = "";
-        if (!users.length) { box.textContent = "Ninguém encontrado."; return; }
+        if (!users.length) { box.innerHTML = '<p class="sb-vazio">Ninguém encontrado.</p>'; return; }
         users.forEach((u) => {
-          const linha = el("div", box);
-          el("strong", linha, "@" + u.usuario);
+          const linha = el("div", box); linha.className = "sb-user";
+          const info = el("div", linha); info.className = "sb-info";
+          el("span", info, "@" + u.usuario).className = "sb-nome";
           const btn = el("button", linha, "Seguir");
-          btn.type = "button";
+          btn.type = "button"; btn.className = "sb-seguir";
           btn.onclick = () => seguir(u.id, btn);
         });
-      } catch { box.textContent = "Erro na busca."; }
-    };
+      } catch { box.innerHTML = '<p class="sb-vazio">Erro na busca. Tente de novo.</p>'; }
+    }
+    document.getElementById("sb-buscar").onclick = buscarUsuarios;
+    document.getElementById("social-q").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); buscarUsuarios(); } };
   }
 
   async function carregarFeed() {
@@ -116,13 +136,13 @@
     try {
       await pedir("/rest/v1/seguidores", {
         method: "POST",
-        body: JSON.stringify({ seguidor_id: s.user.id, seguido_id: userId }),
+        body: JSON.stringify({ seguidor_id: s.uid || s.user?.id, seguido_id: userId }),
         headers: { Prefer: "return=minimal" },
       });
       btn.textContent = "Seguindo";
       btn.disabled = true;
       carregarFeed();
-    } catch { alert("Não foi possível seguir."); }
+    } catch (e) { alert("Não foi possível seguir. " + (e.message || "")); }
   }
 
   function adicionarFavorito(it) {
@@ -150,7 +170,7 @@
       await pedir("/rest/v1/curtidas", {
         method: "POST",
         body: JSON.stringify({
-          user_id: s.user.id,
+          user_id: s.uid || s.user?.id,
           tipo: item.tipo || "filme",
           item_url: item.url,
           item_titulo: item.title || item.titulo,
