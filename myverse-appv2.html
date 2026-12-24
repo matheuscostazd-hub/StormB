@@ -7,13 +7,16 @@
 <meta name="claude:search" content="Protótipo em português de uma página inicial pessoal no estilo revista digital, em tema escuro e violeta. Mostra saudação, relógio, destaque, música, lançamentos e atalhos para universos de interesse, com conteúdo demonstrativo.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="myverse.css">
+<script>
+(function(){var h=location.hash.slice(1);if(h&&h!=="home"){document.documentElement.classList.add("pre-"+h)}})();
+</script>
 </head>
 <body>
 <div class="wrap">
 <header><a class="brand" href="#home" style="color:var(--mist)">MYVERSE</a><nav id="nav"></nav><div class="perfis"><select id="perfil" aria-label="Perfil"></select></div><div class="busca"><input id="busca" type="search" placeholder="Pesquisar filmes, músicas e tudo do seu perfil" aria-label="Pesquisar filmes, músicas e tudo do seu perfil" autocomplete="off"><div id="achados" hidden></div></div></header>
 
 
-<main id="home">
+<main id="home" hidden>
 <div class="hello">
 <h1><span id="greet">Olá</span>, <input id="name" autocomplete="off" readonly onfocus="this.readOnly=false" aria-label="Seu nome" placeholder="você"></h1>
 <p id="clock"></p>
