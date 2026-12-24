@@ -16,6 +16,7 @@ button,.criar{display:inline-block;margin:18px 4px 0;border:0;border-radius:99px
 canvas{display:block;width:100%;max-width:280px;height:auto;margin:20px auto 0;border-radius:16px;border:1px solid #3d3766}
 .mais{background:#181624;color:#eeebfa;margin-top:10px}
 @media(min-width:900px){#p{grid-template-columns:300px 1fr;align-items:start}.stats{grid-template-columns:1fr 1fr}}
+#p.privado{display:block;max-width:420px;margin:40px auto}.cadeado{background:#181624;border:1px solid #3d3766;border-radius:18px;padding:18px;margin:24px 0 0;font-weight:700}
 </style></head>
 <body><main><p class="marca">MYVERSE</p><div id="p" aria-live="polite">Carregando…</div></main>
 <script>
@@ -46,7 +47,12 @@ bC.onclick=async()=>{const file=pronto&&new File([pronto],nome,{type:"image/png"
 if(file&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],url:location.href})}catch(e){}}else baixar()}}
 (async()=>{try{const r=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/perfis?usuario=eq.${u}&publico=is.true&select=usuario,vitrine`,{headers:{apikey:CHAVE}}):null;
 if(r&&!r.ok)throw 0;const d=r&&(await r.json())[0];
-if(!d||!d.vitrine){p.textContent="Este MYVERSE não existe ou é privado.";return}
+if(!d||!d.vitrine){const rc=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/rpc/capa_perfil`,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({nome_usuario:u})}):null;
+const c=rc&&rc.ok?(await rc.json())[0]:null;
+if(!c){p.textContent="Este MYVERSE não existe ou é privado.";return}
+document.title=c.nome+" no MYVERSE";p.textContent="";p.className="privado";
+const f=el("div",el("div",p,"","orbita"),"","foto");if(seguro(c.foto))f.style.backgroundImage=`url("${c.foto}")`;else f.textContent=String(c.nome)[0].toUpperCase();
+el("h1",p,c.nome);el("div",p,"@"+c.usuario,"dim");el("p",p,"🔒 Esta conta é privada no MYVERSE.","cadeado");el("a",p,"Criar o meu MYVERSE","criar").href="myverse-appv2.html";return}
 const v=d.vitrine;document.title=v.nome+" no MYVERSE";p.textContent="";
 const lado=el("aside",p),meio=el("div",p);lado.id="lado";meio.id="conteudo";
 const f=el("div",el("div",lado,"","orbita"),"","foto");if(seguro(v.foto))f.style.backgroundImage=`url("${v.foto}")`;else f.textContent=String(v.nome)[0].toUpperCase();

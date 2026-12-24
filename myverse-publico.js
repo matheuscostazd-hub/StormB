@@ -7,7 +7,7 @@ $("ctdentro").append(caixa);
 let perfilSb=null;const estado=t=>$("pbestado").textContent=t;
 const link=()=>new URL("perfil.html?u="+perfilSb.usuario,location.href).href;
 function mostrar(t){const p=perfilSb.publico;estado(t||(p?`Público como @${perfilSb.usuario}.`:`Privado. Só você vê o @${perfilSb.usuario}.`));
-$("pbpublicar").textContent=p?"Atualizar perfil público":"Publicar";["pbocultar","pblink","pbver"].forEach(i=>$(i).hidden=!p);$("pbver").href=link()}
+$("pbpublicar").textContent=p?"Atualizar perfil público":"Publicar";$("pbocultar").hidden=!p;$("pbver").href=link()}
 async function carregar(){const s=conta.sessao();caixa.hidden=!s;if(!s)return;
 try{perfilSb=(await conta.pedir(`/rest/v1/perfis?id=eq.${s.uid}&select=usuario,publico,vitrine`,{token:await conta.token()}))[0];
 const v=perfilSb.vitrine;if(v){$("pbbio").value=v.bio||"";caixa.querySelectorAll("[type=checkbox]").forEach(c=>c.checked=c.value in v||(!v.stats&&["assistidos","avaliacoes"].includes(c.value)))}mostrar()}
