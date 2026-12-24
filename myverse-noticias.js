@@ -121,6 +121,21 @@
     return s;
   }
 
+  function limparResumo(txt) {
+    if (!txt) return "";
+    // Remove tags HTML e entidades que sobraram do RSS
+    let s = String(txt)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/<[^&]*>/g, " ")
+      .replace(/&[a-z]+;/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    // Remove restos de atributos de imagem que vazaram
+    s = s.replace(/\b(src|width|height|hspace|vspace|align|alt|border)=["']?[^"\s]*["']?/gi, "");
+    s = s.replace(/https?:\/\/\S+\.(jpg|jpeg|png|gif|webp)\S*/gi, "");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
   function montarCard(box, n, destaque) {
     const art = el("article", box);
     art.className = "n-card" + (destaque ? " n-destaque" : "");
@@ -136,9 +151,7 @@
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      img.onerror = () => {
-        fig.hidden = true;
-      };
+      img.onerror = () => { fig.hidden = true; };
     }
 
     const body = el("div", art);
@@ -158,8 +171,9 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
 
-    if (n.resumo) {
-      const p = el("p", body, n.resumo.slice(0, 180) + (n.resumo.length > 180 ? "…" : ""));
+    const resumoLimpo = limparResumo(n.resumo);
+    if (resumoLimpo && resumoLimpo.length > 20) {
+      const p = el("p", body, resumoLimpo.slice(0, 160) + (resumoLimpo.length > 160 ? "…" : ""));
       p.className = "n-resumo";
     }
 
