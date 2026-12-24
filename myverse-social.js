@@ -139,9 +139,20 @@
     if (!s) { if (status) status.textContent = "Entre na sua conta para ver o feed de quem você segue."; return; }
     if (status) status.textContent = "Carregando…";
     try {
-      const itens = await pedir("/rest/v1/rpc/feed_seguindo", { method: "POST", body: JSON.stringify({ p_limite: 30 }) });
+      let itens = [];
+      try {
+        itens = await pedir("/rest/v1/rpc/feed_seguindo", { method: "POST", body: JSON.stringify({ p_limite: 30 }) }) || [];
+      } catch (rpcErr) {
+        // Fallback: busca direto
+        const uid = s.uid || s.user?.id;
+        const rel = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&select=seguido_id`);
+        if (!rel?.length) { if (status) status.textContent = "Você ainda não segue ninguém."; return; }
+        const ids = rel.map(x => x.seguido_id).join(",");
+        const raw = await pedir(`/rest/v1/curtidas?user_id=in.(${ids})&select=*,perfis!curtidas_user_id_fkey(usuario)&order=criado_em.desc&limit=30`);
+        itens = (raw || []).map(c => ({ ...c, usuario: c.perfis?.usuario || "usuário" }));
+      }
       if (feed) feed.textContent = "";
-      if (!itens.length) { if (status) status.textContent = "Você ainda não segue ninguém. Busque pessoas para começar."; return; }
+      if (!itens.length) { if (status) status.textContent = "Nenhuma atividade ainda. Quem você segue precisa favoritar, assistir ou curtir um filme."; return; }
       if (status) status.textContent = "";
       itens.forEach((it) => {
         const card = el("article", feed);
@@ -215,12 +226,11 @@
   // ——— Curtir um filme (chamado de outros lugares) ———
   window.myverseCurtir = async function (item) {
     const s = sessao();
-    if (!s) return alert("Entre na sua conta para curtir.");
+    if (!s) { alert("Entre na sua conta para curtir."); return false; }
+    const uid = s.uid || s.user?.id;
+    if (!uid) { alert("Sessão sem id. Saia e entre de novo."); return false; }
     try {
-      const uid = s.uid || s.user?.id;
       const tipo = item.tipo || "curtida";
-      // Remove anterior do mesmo tipo se existir, depois insere
-      await pedir(`/rest/v1/curtidas?user_id=eq.${uid}&item_url=eq.${encodeURIComponent(item.url)}&tipo=eq.${tipo}`, { method: "DELETE" }).catch(() => {});
       await pedir("/rest/v1/curtidas", {
         method: "POST",
         body: JSON.stringify({
@@ -231,10 +241,15 @@
           item_img: item.img || "",
           detalhe: item.detalhe || null,
         }),
-        headers: { Prefer: "return=minimal" },
+        headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
       });
       return true;
-    } catch { return false; }
+    } catch (e) {
+      const msg = String(e.message || "");
+      if (msg.includes("409") || msg.includes("23505") || msg.includes("duplicate")) return true;
+      alert("Não salvou a atividade: " + msg);
+      return false;
+    }
   };
 
   // Inicializa quando a Home estiver pronta
