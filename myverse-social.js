@@ -13,7 +13,15 @@
   }
 
   function sessao() {
-    try { return JSON.parse(localStorage.getItem("mv-sessao") || "null"); } catch { return null; }
+    // Usa o mesmo get() do app (respeita perfil) ou cai no localStorage direto
+    if (typeof get === "function") {
+      const s = get("mv-sessao", null);
+      if (s) return s;
+    }
+    try {
+      const raw = localStorage.getItem("mv-sessao") || localStorage.getItem("mv-sessao@" + (localStorage.getItem("mv-atual") || ""));
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
   }
 
   async function pedir(path, opts = {}) {
