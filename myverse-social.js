@@ -40,7 +40,7 @@
       const txt = await r.text().catch(() => "");
       throw new Error("HTTP " + r.status + " " + txt.slice(0, 120));
     }
-    return r.status === 204 ? null : r.json();
+    const txt = await r.text(); return txt ? JSON.parse(txt) : null;
   }
 
   // ——— Feed na Home ———
@@ -65,7 +65,7 @@
 <input id="social-q" placeholder="@usuario" autocomplete="off">
 <button type="button" id="sb-buscar" class="sb-btn">Buscar</button>
 </div>
-<div id="social-result"></div>
+<div id="social-result"></div><div id="social-seguindo" style="margin-top:1rem"></div>
 </div>
 </dialog>`;
     // Move conteúdo antigo para profile
@@ -102,6 +102,34 @@
     }
     document.getElementById("sb-buscar").onclick = buscarUsuarios;
     document.getElementById("social-q").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); buscarUsuarios(); } };
+    let buscaTimer;
+    document.getElementById("social-q").oninput = () => {
+      clearTimeout(buscaTimer);
+      buscaTimer = setTimeout(buscarUsuarios, 300);
+    };
+    // Mostra quem eu sigo
+    async function mostrarSeguindo() {
+      const s = sessao();
+      if (!s?.uid && !s?.user?.id) return;
+      const uid = s.uid || s.user?.id;
+      try {
+        const rel = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&select=seguido_id&limit=20`);
+        if (!rel?.length) { const box = document.getElementById("social-seguindo"); if (box) box.innerHTML = '<p class="sb-vazio">Você ainda não segue ninguém.</p>'; return; }
+        const ids = rel.map(x => x.seguido_id).join(",");
+        const lista = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=usuario`);
+        const box = document.getElementById("social-seguindo");
+        if (!box) return;
+        box.textContent = "";
+        if (!lista?.length) { box.innerHTML = '<p class="sb-vazio">Você ainda não segue ninguém.</p>'; return; }
+        el("p", box, "Você segue").className = "sb-sub";
+        lista.forEach((x) => {
+          const nome = x.usuario || "usuário";
+          const linha = el("div", box); linha.className = "sb-user";
+          el("span", linha, "@" + nome).className = "sb-nome";
+        });
+      } catch {}
+    }
+    mostrarSeguindo();
   }
 
   async function carregarFeed() {
