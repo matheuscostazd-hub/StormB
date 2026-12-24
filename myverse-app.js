@@ -74,9 +74,9 @@ atualizar()};
 if(visto===true&&m.onde){const capa=d.querySelector(":scope>a>img,:scope>a>.ph");if(capa){const se=document.createElement("span");se.className="selo";se.textContent=m.onde==="cinema"?"🍿 Assisti no cinema":"🏠 Assisti em casa";capa.after(se)}}
 if(visto===true&&/\/movie\/|boxd\.it\//.test(it.url))[["cinema","🍿 No cinema"],["casa","🏠 Em casa"]].forEach(([v,t])=>{const sel=visto===true&&m.onde===v,o=el("button",box,t);o.type="button";o.className="onde";o.setAttribute("aria-pressed",sel);
 o.onclick=()=>{meus[it.url]={...m,...base,visto:true,onde:sel?null:v,ano:m.ano||new Date().getFullYear(),quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);atualizar()}});
-const b=el("button",box,tem(r)?"★ Editar avaliação":"★ Avaliar");b.type="button";b.className="avaliar";b.onclick=()=>{const alvo={...base,nota:r.nota,relato:r.relato};review(alvo,()=>{const nota={nota:alvo.nota,relato:alvo.relato},todos=get("mv-filmes",{});
+const b=el("button",box,tem(r)?"★ Editar avaliação":"★ Avaliar");b.type="button";b.className="avaliar";b.onclick=()=>{const alvo={...base,nota:r.nota,relato:r.relato};review(alvo,async()=>{const nota={nota:alvo.nota,relato:alvo.relato},todos=get("mv-filmes",{});
 if(f){Object.assign(f,nota);todos[it.url]={...todos[it.url],...base,visto:true,quando:visto===true?m.quando:Date.now()}}else todos[it.url]={...todos[it.url],...base,...nota,visto:true,quando:visto===true?m.quando:Date.now()};set("mv-filmes",todos);
-if(window.myverseCurtir&&alvo.nota)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"avaliacao",detalhe:alvo.nota+"★"+(alvo.relato?" — "+alvo.relato.slice(0,80):"")});
+if(window.myverseCurtir&&alvo.nota){const ok=await window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"avaliacao",detalhe:alvo.nota+"★"+(alvo.relato?" — "+alvo.relato.slice(0,100):"")});if(!ok)alert("Avaliação salva localmente, mas não foi para o feed.")}
 atualizar()})}}
 function atualizar(){const a=$("car").scrollLeft,b=$("car10").scrollLeft;save();$("car").scrollLeft=a;cinema();homeChave=null;emCartaz().then(()=>$("car10").scrollLeft=b)}
 function carousel(){queueMicrotask(lead);const box=$("car");box.textContent="";
