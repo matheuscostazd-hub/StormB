@@ -2,13 +2,14 @@
 const PARTES=[["assistidos","Filmes assistidos"],["avaliacoes","Minhas avaliações (com o texto)"],["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","Músicas"],["geek","Universos e personagens"],["livros","Livros"]];
 caixa.innerHTML=`<h3>Perfil público</h3><p id="pbestado" role="status"></p><p><label>Sobre mim <input id="pbbio" maxlength="160" style="width:100%"></label></p>
 <fieldset id="pbpartes"><legend>O que aparece</legend>${PARTES.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked> ${n}</label> `).join("")}</fieldset>
-<p><button type="button" id="pbpublicar">Publicar</button> <button type="button" id="pbocultar">Tornar privado</button> <button type="button" id="pblink">Copiar link</button> <a id="pbver" target="_blank">Ver meu perfil</a></p>`;
+<p><button type="button" id="pbpublicar">Publicar</button> <button type="button" id="pbocultar">Tornar privado</button> <button type="button" id="pblink">Copiar link</button> <a id="pbver">Ver meu perfil</a></p>`;
 $("ctdentro").append(caixa);
+const atalho=document.createElement("a");atalho.textContent="Perfil público";atalho.hidden=true;$("nav").append(atalho);
 let perfilSb=null;const estado=t=>$("pbestado").textContent=t;
 const link=()=>new URL("perfil.html?u="+perfilSb.usuario,location.href).href;
 function mostrar(t){const p=perfilSb.publico;estado(t||(p?`Público como @${perfilSb.usuario}.`:`Privado. Só você vê o @${perfilSb.usuario}.`));
-$("pbpublicar").textContent=p?"Atualizar perfil público":"Publicar";$("pbocultar").hidden=!p;$("pbver").href=link()}
-async function carregar(){const s=conta.sessao();caixa.hidden=!s;if(!s)return;
+$("pbpublicar").textContent=p?"Atualizar perfil público":"Publicar";$("pbocultar").hidden=!p;$("pbver").href=link();atalho.href=p?link():"#profile";atalho.hidden=false}
+async function carregar(){const s=conta.sessao();caixa.hidden=!s;if(!s){atalho.hidden=true;return}
 try{perfilSb=(await conta.pedir(`/rest/v1/perfis?id=eq.${s.uid}&select=usuario,publico,vitrine`,{token:await conta.token()}))[0];
 const v=perfilSb.vitrine;if(v){$("pbbio").value=v.bio||"";caixa.querySelectorAll("[type=checkbox]").forEach(c=>c.checked=c.value in v||(!v.stats&&["assistidos","avaliacoes"].includes(c.value)))}mostrar()}
 catch(e){caixa.hidden=false;estado(e.status===400?"Falta rodar o arquivo myverse-banco-etapa3.sql no Supabase.":"Não consegui carregar o perfil público agora.")}}

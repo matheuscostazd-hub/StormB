@@ -10,7 +10,7 @@ h1{margin:0}.dim{color:#a7a2bf}h2{text-align:left;color:#b39dff;font-size:1rem;m
 .resenha{display:flex;gap:12px;text-align:left;background:#181624;border-radius:14px;padding:12px;margin-bottom:10px}.resenha img{width:70px;height:105px;object-fit:cover;border-radius:8px}.resenha>div{min-width:0;flex:1}.estrelas{color:#b39dff}
 .relato{margin:6px 0 0;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.relato.aberto{display:block}.discos .item img{aspect-ratio:1}
 button,.criar{display:inline-block;margin:18px 4px 0;border:0;border-radius:99px;padding:.8rem 1.4rem;font:800 1rem inherit;background:#9a7dff;color:#0c0a17;cursor:pointer;text-decoration:none}
-.criar{background:#2c2370;color:#eeebfa}#p{display:grid;gap:28px;min-width:0}#lado,#conteudo{min-width:0}#conteudo>h2:first-child{margin-top:0}
+.criar{background:#2c2370;color:#eeebfa}a.marca{text-decoration:none;display:inline-block;padding:6px 10px}#p{display:grid;gap:28px;min-width:0}#lado,#conteudo{min-width:0}#conteudo>h2:first-child{margin-top:0}
 .resenhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}.resenhas .resenha{margin:0}
 .grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.curta>:nth-child(n+13){display:none}
 canvas{display:block;width:100%;max-width:280px;height:auto;margin:20px auto 0;border-radius:16px;border:1px solid #3d3766}
@@ -18,7 +18,7 @@ canvas{display:block;width:100%;max-width:280px;height:auto;margin:20px auto 0;b
 @media(min-width:900px){#p{grid-template-columns:300px 1fr;align-items:start}.stats{grid-template-columns:1fr 1fr}}
 #p.privado{display:block;max-width:420px;margin:40px auto}.cadeado{background:#181624;border:1px solid #3d3766;border-radius:18px;padding:18px;margin:24px 0 0;font-weight:700}
 </style></head>
-<body><main><p class="marca">MYVERSE</p><div id="p" aria-live="polite">Carregando…</div></main>
+<body><main><p><a class="marca" href="myverse-appv2.html#home" aria-label="MYVERSE: ir para a página inicial">MYVERSE</a></p><div id="p" aria-live="polite">Carregando…</div></main>
 <script>
 const URL_SB="https://lzrdggdrvtslkfguxycj.supabase.co",CHAVE="sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0";
 const p=document.getElementById("p"),u=(new URLSearchParams(location.search).get("u")||"").toLowerCase().replace(/^@/,"");
