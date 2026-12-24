@@ -69,7 +69,7 @@ if(f){if(tem(f)){atual[it.url]={...base,...a,nota:a.nota||f.nota,relato:a.relato
 else{favs[k]=(favs[k]||[]).concat({...base,nota:a.nota,relato:a.relato});if(window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"favorito"})}
 atualizar()};
 flag.onclick=()=>{const novo=visto!==true;meus[it.url]={...m,...base,visto:novo,quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);
-if(novo&&window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"assistido"});
+if(novo&&window.myverseCurtir){const rev=tem(r)?r:m;window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:rev.nota?"avaliacao":"assistido",detalhe:rev.nota?(rev.nota+"★"+(rev.relato?" — "+rev.relato.slice(0,120):"")):null})}
 atualizar()};
 if(visto===true&&m.onde){const capa=d.querySelector(":scope>a>img,:scope>a>.ph");if(capa){const se=document.createElement("span");se.className="selo";se.textContent=m.onde==="cinema"?"🍿 Assisti no cinema":"🏠 Assisti em casa";capa.after(se)}}
 if(visto===true&&/\/movie\/|boxd\.it\//.test(it.url))[["cinema","🍿 No cinema"],["casa","🏠 Em casa"]].forEach(([v,t])=>{const sel=visto===true&&m.onde===v,o=el("button",box,t);o.type="button";o.className="onde";o.setAttribute("aria-pressed",sel);

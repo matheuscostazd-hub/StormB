@@ -287,3 +287,14 @@ body{padding-bottom:13rem}
 #flutuar-sair{position:fixed;bottom:1.2rem;right:1.2rem;z-index:50;width:3rem;height:3rem;border-radius:50%;background:var(--violet);color:#0c0a17;border:0;font-size:1.3rem;font-weight:700;cursor:pointer;box-shadow:0 4px 20px #9a7dff55;display:flex;align-items:center;justify-content:center}
 #flutuar-sair:hover{filter:brightness(1.1);transform:scale(1.05)}
 #flutuar-sair[hidden]{display:none}
+
+
+/* Card de atividade tipo resenha */
+.n-resenha{flex-direction:column}
+.n-topo{display:flex;gap:.9rem;padding:1rem}
+.n-poster{flex:0 0 90px;border-radius:10px;overflow:hidden;background:#1a1728}
+.n-poster img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.n-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.n-stars{margin:0;color:var(--violet);font-size:.95rem;letter-spacing:.05em}
+.n-relato{margin:0;color:var(--dim);font-size:.88rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.n-resenha .n-body{padding:.2rem 1rem 1rem}

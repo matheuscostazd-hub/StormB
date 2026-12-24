@@ -156,17 +156,26 @@
       if (status) status.textContent = "";
       itens.forEach((it) => {
         const card = el("article", feed);
-        card.className = "n-card";
-        if (it.item_img) {
-          const img = el("img", el("div", card));
-          img.src = it.item_img; img.alt = ""; img.className = "n-img";
-        }
-        const body = el("div", card); body.className = "n-body";
+        card.className = "n-card n-resenha";
         const mapa = {favorito:"favoritou",avaliacao:"avaliou",assistido:"assistiu",quero:"quer assistir",curtida:"curtiu",filme:"curtiu"};
         const acao = mapa[it.tipo] || "curtiu";
-        el("p", body, "@" + it.usuario + " " + acao).className = "n-meta";
-        el("h3", body, it.item_titulo);
-        if (it.detalhe) el("p", body, it.detalhe).className = "n-resumo";
+        // Extrai nota do detalhe se houver (ex: "5★ — texto")
+        let nota = 0, texto = it.detalhe || "";
+        const m = String(texto).match(/^(\d)★/);
+        if (m) { nota = +m[1]; texto = texto.replace(/^\d★\s*—?\s*/, ""); }
+        const topo = el("div", card); topo.className = "n-topo";
+        if (it.item_img) {
+          const imgWrap = el("div", topo); imgWrap.className = "n-poster";
+          const img = el("img", imgWrap); img.src = it.item_img; img.alt = "";
+        }
+        const info = el("div", topo); info.className = "n-info";
+        el("p", info, "@" + it.usuario + " " + acao).className = "n-meta";
+        el("h3", info, it.item_titulo);
+        if (nota) {
+          const stars = el("p", info, "★".repeat(nota) + "☆".repeat(5 - nota));
+          stars.className = "n-stars";
+        }
+        if (texto) el("p", info, texto).className = "n-relato";
         const acoes = el("div", body); acoes.className = "n-cats";
         const fav = el("button", acoes, "Adicionar aos favoritos");
         fav.type = "button"; fav.className = "n-chip";
@@ -239,6 +248,7 @@
           item_url: item.url,
           item_titulo: item.title || item.titulo,
           item_img: item.img || "",
+          detalhe: item.detalhe || null,
         }),
         headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
       });
