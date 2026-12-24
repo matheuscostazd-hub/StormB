@@ -133,6 +133,8 @@
   async function seguir(userId, btn) {
     const s = sessao();
     if (!s) return alert("Entre na sua conta para seguir.");
+    btn.disabled = true;
+    btn.textContent = "…";
     try {
       await pedir("/rest/v1/seguidores", {
         method: "POST",
@@ -140,9 +142,18 @@
         headers: { Prefer: "return=minimal" },
       });
       btn.textContent = "Seguindo";
-      btn.disabled = true;
       carregarFeed();
-    } catch (e) { alert("Não foi possível seguir. " + (e.message || "")); }
+    } catch (e) {
+      const msg = String(e.message || "");
+      if (msg.includes("409") || msg.includes("23505") || msg.includes("duplicate")) {
+        btn.textContent = "Seguindo";
+        carregarFeed();
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Seguir";
+        alert("Não foi possível seguir. " + msg);
+      }
+    }
   }
 
   function adicionarFavorito(it) {
