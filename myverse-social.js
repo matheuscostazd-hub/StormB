@@ -239,7 +239,6 @@
           item_url: item.url,
           item_titulo: item.title || item.titulo,
           item_img: item.img || "",
-          detalhe: item.detalhe || null,
         }),
         headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
       });
