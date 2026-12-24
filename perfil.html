@@ -6,7 +6,7 @@
 .foto{width:120px;height:120px;border-radius:50%;border:2px solid #9a7dff;background:#2c2370 center/cover;display:grid;place-items:center;font-size:2.4rem;font-weight:800;box-shadow:0 0 30px #9a7dff55}
 h1{margin:0}.dim{color:#a7a2bf}h2{text-align:left;color:#b39dff;font-size:1rem;margin:28px 0 10px}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.item{background:#181624;border-radius:14px;overflow:hidden;font-size:.85rem;padding-bottom:8px}
-.item img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}.item div{padding:6px 8px 0}
+.item img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}.item div{padding:6px 8px 0}.discos .item img{aspect-ratio:1}
 button,.criar{display:inline-block;margin:18px 4px 0;border:0;border-radius:99px;padding:.8rem 1.4rem;font:800 1rem inherit;background:#9a7dff;color:#0c0a17;cursor:pointer;text-decoration:none}
 .criar{background:#2c2370;color:#eeebfa}</style></head>
 <body><main><p class="marca">MYVERSE</p><div id="p" aria-live="polite">Carregando…</div></main>
@@ -23,7 +23,7 @@ const f=el("div",el("div",p,"","orbita"),"","foto");if(seguro(v.foto))f.style.ba
 el("h1",p,v.nome);el("div",p,"@"+d.usuario,"dim");if(v.bio)el("p",p,v.bio);
 const b=el("button",p,"Compartilhar este MYVERSE");b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copiado"}}catch(e){}};
 for(const [k,n] of [["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","No repeat"],["geek","Universos e personagens"],["livros","Na estante"]]){
-if(!Array.isArray(v[k])||!v[k].length)continue;el("h2",p,n);const g=el("div",p,"","grade");
+if(!Array.isArray(v[k])||!v[k].length)continue;el("h2",p,n);const g=el("div",p,"",k==="musicas"?"grade discos":"grade");
 for(const x of v[k]){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t);if(x.n>0)el("div",c,"★".repeat(Math.min(5,x.n)),"dim")}}
 el("a",p,"Criar o meu MYVERSE","criar").href="myverse-appv2.html"}
 catch(e){p.textContent="Não consegui abrir este perfil agora. Tente de novo em instantes."}})();
