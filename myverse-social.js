@@ -248,11 +248,13 @@
         item_img: item.img || "",
       };
       if (item.detalhe) corpo.detalhe = item.detalhe;
+      // Remove atividade anterior deste filme (para atualizar o tipo)
+      await pedir(`/rest/v1/curtidas?user_id=eq.${uid}&item_url=eq.${encodeURIComponent(item.url)}`, { method: "DELETE" }).catch(() => {});
       try {
         await pedir("/rest/v1/curtidas", {
           method: "POST",
           body: JSON.stringify(corpo),
-          headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+          headers: { Prefer: "return=minimal" },
         });
       } catch (e) {
         if (String(e.message).includes("detalhe") || String(e.message).includes("PGRST204")) {
@@ -260,7 +262,7 @@
           await pedir("/rest/v1/curtidas", {
             method: "POST",
             body: JSON.stringify(corpo),
-            headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+            headers: { Prefer: "return=minimal" },
           });
         } else throw e;
       }
