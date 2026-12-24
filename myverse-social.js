@@ -164,7 +164,7 @@
         ver.onclick = (e) => { e.preventDefault(); verQuemCurtiu(it.item_url); };
       });
     } catch (e) {
-      if (status) status.textContent = "Não foi possível carregar o feed.";
+      if (status) status.textContent = "Não foi possível carregar o feed. " + (e.message || "");
     }
   }
 
@@ -216,11 +216,15 @@
     const s = sessao();
     if (!s) return alert("Entre na sua conta para curtir.");
     try {
+      const uid = s.uid || s.user?.id;
+      const tipo = item.tipo || "curtida";
+      // Remove anterior do mesmo tipo se existir, depois insere
+      await pedir(`/rest/v1/curtidas?user_id=eq.${uid}&item_url=eq.${encodeURIComponent(item.url)}&tipo=eq.${tipo}`, { method: "DELETE" }).catch(() => {});
       await pedir("/rest/v1/curtidas", {
         method: "POST",
         body: JSON.stringify({
-          user_id: s.uid || s.user?.id,
-          tipo: item.tipo || "curtida",
+          user_id: uid,
+          tipo,
           item_url: item.url,
           item_titulo: item.title || item.titulo,
           item_img: item.img || "",
