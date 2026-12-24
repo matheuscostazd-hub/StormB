@@ -240,18 +240,30 @@
     if (!uid) { alert("Sessão sem id. Saia e entre de novo."); return false; }
     try {
       const tipo = item.tipo || "curtida";
-      await pedir("/rest/v1/curtidas", {
-        method: "POST",
-        body: JSON.stringify({
-          user_id: uid,
-          tipo,
-          item_url: item.url,
-          item_titulo: item.title || item.titulo,
-          item_img: item.img || "",
-          detalhe: item.detalhe || null,
-        }),
-        headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
-      });
+      const corpo = {
+        user_id: uid,
+        tipo,
+        item_url: item.url,
+        item_titulo: item.title || item.titulo,
+        item_img: item.img || "",
+      };
+      if (item.detalhe) corpo.detalhe = item.detalhe;
+      try {
+        await pedir("/rest/v1/curtidas", {
+          method: "POST",
+          body: JSON.stringify(corpo),
+          headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+        });
+      } catch (e) {
+        if (String(e.message).includes("detalhe") || String(e.message).includes("PGRST204")) {
+          delete corpo.detalhe;
+          await pedir("/rest/v1/curtidas", {
+            method: "POST",
+            body: JSON.stringify(corpo),
+            headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+          });
+        } else throw e;
+      }
       return true;
     } catch (e) {
       const msg = String(e.message || "");
