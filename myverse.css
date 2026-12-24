@@ -209,3 +209,7 @@ body{padding-bottom:13rem}
 #pbpartes label:has(:focus-visible){outline:2px solid var(--violet);outline-offset:2px}
 #pbpublicar{background:var(--violet);color:#0c0a17;border-color:var(--violet);font-weight:800}
 #conta button,#pbver{margin:0 .3rem .4rem 0;padding:.55rem 1.1rem}#pbver{display:inline-block;border:1px solid var(--indigo);border-radius:99px;font-size:.95rem}#pbver[hidden]{display:none}
+
+.vitrine-destaque{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin:1rem 0 1.25rem;padding:1.4rem 1.5rem;border:1px solid var(--violet);border-radius:22px;background:linear-gradient(120deg,#2c2370,#181624);box-shadow:0 0 34px #9a7dff44}
+.vitrine-destaque[hidden]{display:none}.vitrine-destaque h2{margin:0}.vitrine-destaque p{margin:.3rem 0 0;color:var(--mist)}
+.vitrine-destaque a{background:var(--violet);color:#0c0a17;font-weight:800;text-decoration:none;border-radius:99px;padding:.9rem 1.6rem}
