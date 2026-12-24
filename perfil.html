@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MYVERSE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap">
+<style>body{margin:0;background:#0c0a17;color:#eeebfa;font-family:'Plus Jakarta Sans',system-ui,sans-serif}main{max-width:620px;margin:auto;padding:20px;text-align:center}
+.marca{font-weight:800;letter-spacing:.3em;color:#9a7dff;font-size:.8rem}.orbita{width:190px;height:190px;margin:16px auto;border:1px solid #3d3766;border-radius:50%;display:grid;place-items:center}
+.foto{width:120px;height:120px;border-radius:50%;border:2px solid #9a7dff;background:#2c2370 center/cover;display:grid;place-items:center;font-size:2.4rem;font-weight:800;box-shadow:0 0 30px #9a7dff55}
+h1{margin:0}.dim{color:#a7a2bf}h2{text-align:left;color:#b39dff;font-size:1rem;margin:28px 0 10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.item{background:#181624;border-radius:14px;overflow:hidden;font-size:.85rem;padding-bottom:8px}
+.item img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}.item div{padding:6px 8px 0}
+button,.criar{display:inline-block;margin:18px 4px 0;border:0;border-radius:99px;padding:.8rem 1.4rem;font:800 1rem inherit;background:#9a7dff;color:#0c0a17;cursor:pointer;text-decoration:none}
+.criar{background:#2c2370;color:#eeebfa}</style></head>
+<body><main><p class="marca">MYVERSE</p><div id="p" aria-live="polite">Carregando…</div></main>
+<script>
+const URL_SB="https://lzrdggdrvtslkfguxycj.supabase.co",CHAVE="sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0";
+const p=document.getElementById("p"),u=(new URLSearchParams(location.search).get("u")||"").toLowerCase().replace(/^@/,"");
+const el=(tag,pai,texto,classe)=>{const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;pai.append(e);return e};
+const seguro=s=>typeof s==="string"&&/^(https:\/\/|data:image\/)[^"\s]+$/.test(s);
+(async()=>{try{const r=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/perfis?usuario=eq.${u}&publico=is.true&select=usuario,vitrine`,{headers:{apikey:CHAVE}}):null;
+if(r&&!r.ok)throw 0;const d=r&&(await r.json())[0];
+if(!d||!d.vitrine){p.textContent="Este MYVERSE não existe ou é privado.";return}
+const v=d.vitrine;document.title=v.nome+" no MYVERSE";p.textContent="";
+const f=el("div",el("div",p,"","orbita"),"","foto");if(seguro(v.foto))f.style.backgroundImage=`url("${v.foto}")`;else f.textContent=String(v.nome)[0].toUpperCase();
+el("h1",p,v.nome);el("div",p,"@"+d.usuario,"dim");if(v.bio)el("p",p,v.bio);
+const b=el("button",p,"Compartilhar este MYVERSE");b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copiado"}}catch(e){}};
+for(const [k,n] of [["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","No repeat"],["geek","Universos e personagens"],["livros","Na estante"]]){
+if(!Array.isArray(v[k])||!v[k].length)continue;el("h2",p,n);const g=el("div",p,"","grade");
+for(const x of v[k]){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t);if(x.n>0)el("div",c,"★".repeat(Math.min(5,x.n)),"dim")}}
+el("a",p,"Criar o meu MYVERSE","criar").href="myverse-appv2.html"}
+catch(e){p.textContent="Não consegui abrir este perfil agora. Tente de novo em instantes."}})();
+</script></body></html>

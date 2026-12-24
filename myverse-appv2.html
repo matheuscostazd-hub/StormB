@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MYVERSE</title>
+<meta name="claude:search" content="Protótipo em português de uma página inicial pessoal no estilo revista digital, em tema escuro e violeta. Mostra saudação, relógio, destaque, música, lançamentos e atalhos para universos de interesse, com conteúdo demonstrativo.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="myverse.css">
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="#home" style="color:var(--mist)">MYVERSE</a><nav id="nav"></nav><div class="perfis"><select id="perfil" aria-label="Perfil"></select></div><div class="busca"><input id="busca" type="search" placeholder="Pesquisar filmes, músicas e tudo do seu perfil" aria-label="Pesquisar filmes, músicas e tudo do seu perfil" autocomplete="off"><div id="achados" hidden></div></div></header>
+
+
+<main id="home">
+<div class="hello">
+<h1><span id="greet">Olá</span>, <input id="name" autocomplete="off" readonly onfocus="this.readOnly=false" aria-label="Seu nome" placeholder="você"></h1>
+<p id="clock"></p>
+</div>
+<div id="vibe" class="vibe"></div>
+<section id="contas" style="margin-bottom:1.25rem"><h2>Conectar contas</h2>
+<p id="cmsg2" role="status" style="font-weight:700;color:var(--violet)"></p>
+<p><button type="button" class="spbtn" id="csp">Conectar com Spotify</button> <button type="button" class="spbtn" id="ctm" style="background:#01b4e4">Conectar com TMDB</button> <label class="spbtn" style="display:inline-block;width:auto;background:#ff8000">Importar do Letterboxd<input type="file" id="clb" accept=".zip,.csv" multiple hidden></label></p>
+<p id="ckey" class="key" hidden><label>Chave da API do TMDB <input id="ck" autocomplete="off"></label> <button type="button" id="cks">Salvar chave</button></p>
+<p><small>No Letterboxd, baixe seus dados em Settings, Data, Export your data, e escolha aqui o arquivo .zip.</small></p></section>
+
+<div class="cover"><article class="lead" id="lead"><p id="lstars" role="img" hidden></p><h2 id="ltitle"></h2><p id="ltext"></p></article>
+<div class="universo"><div class="orbit" id="orbit" aria-label="Seus universos"><label class="foto" id="foto" title="Trocar foto do perfil"><span>+ Foto</span><input id="fotoin" type="file" accept="image/*" aria-label="Enviar foto do perfil"></label></div><p id="resumo"></p><button type="button" id="gedit">Editar meus gostos</button></div></div>
+<section><h2>Meus favoritos</h2><div class="car" id="car"></div></section>
+<section><h2>Filmes assistidos</h2><p id="amsg"></p><div class="car" id="car11"></div></section>
+<div id="artsec" hidden><section><h2>Músicas que mais ouço</h2><div class="car artists" id="car3"></div></section>
+<section><h2>Álbuns que mais ouço</h2><div class="car artists" id="car4"></div></section>
+<section><h2>Artistas que mais ouço</h2><div class="car artists" id="car2"></div></section>
+<p><small>Dados do Spotify. Os álbuns são calculados a partir das suas músicas mais ouvidas.</small></p></div>
+<section><h2>Em cartaz nos cinemas</h2><p id="hmsg" role="status"></p><div class="car" id="car10"></div></section>
+</main>
+
+<main id="profile" hidden>
+
+<div id="ficha"></div>
+<div id="gcard"><h2>Meu card</h2><canvas id="gc" width="720" height="1080" role="img" aria-label="Card com o resumo dos meus gostos" style="display:block;width:100%;max-width:300px;height:auto;border-radius:16px;margin:.6rem 0"></canvas><fieldset id="gmetas"><legend>Minhas metas</legend><label>Este mês<span><input id="gmes" type="number" inputmode="numeric" min="1" max="999" placeholder="8">filmes</span></label><label>Este ano<span><input id="gano" type="number" inputmode="numeric" min="1" max="9999" placeholder="100">filmes</span></label></fieldset><button type="button" id="gshare">Compartilhar</button> <button type="button" id="gdown">Baixar para Stories</button></div>
+<div id="vitrine"></div>
+<div id="pmusica"><p id="pmsg"></p><button type="button" class="spbtn" id="spbig">Conectar com Spotify</button><section><h2>Minhas músicas</h2><div class="car artists" id="car12"></div></section><section><h2>Meus álbuns</h2><div class="car artists" id="car13"></div></section><section><h2>Meus artistas</h2><div class="car artists" id="car14"></div></section></div>
+<h2>Adicionar favoritos</h2>
+<div class="tabs" id="tabs"></div>
+<p class="key" id="keybox"><label>Chave da API do TMDB <input id="key" autocomplete="off"></label> <button type="button" id="keyok">Salvar chave</button></p>
+<p id="keysaved"><button type="button" id="keyedit">Trocar chave do TMDB</button></p>
+<form class="find" id="find"><input id="q" aria-label="Buscar" required><button>Buscar</button></form>
+<p id="msg" role="status"></p>
+<div class="posters" id="results"></div>
+<button id="export">Baixar cópia dos favoritos</button> <label>Restaurar cópia <input type="file" id="import" accept=".json" style="width:auto"></label>
+<p><small>Fontes: TMDB, Open Library e Wikipédia. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</small></p>
+</main>
+<dialog id="rev" aria-labelledby="rtitle"><form method="dialog">
+<div class="rtopo"><img id="rcapa" alt=""><h2 id="rtitle"></h2></div>
+<div class="rbaixo"><input type="hidden" id="rnota"><div id="rstars" role="group" aria-label="Nota"></div><p id="rfrase" aria-live="polite"></p>
+<label><span id="rlabel"></span><textarea id="rtext" rows="4" placeholder="Escreva com suas palavras"></textarea></label>
+<div class="rbotoes"><button value="no">Cancelar</button><button value="ok" class="salvar">Salvar avaliação</button></div></div></form></dialog>
+<main id="music" hidden>
+<div class="hello"><h1>Minha música</h1></div>
+<div id="spsetup"><p><button type="button" class="spbtn" id="splogin">Conectar com Spotify</button></p><details><summary>Configuração avançada</summary><p class="key"><label>Client ID do Spotify <input id="spid" autocomplete="off"></label></p>
+<p>Endereço de redirecionamento para cadastrar no Spotify: <strong id="spuri"></strong></p></details></div>
+<p id="spmsg" role="status"></p>
+<div class="tabs" id="spbar" hidden></div>
+<div id="spdata" hidden><section><h2>Músicas que mais ouço</h2><div class="car artists" id="car5"></div></section><section><h2>Álbuns que mais ouço</h2><div class="car artists" id="car6"></div></section><section><h2>Artistas que mais ouço</h2><div class="car artists" id="car7"></div></section><section><h2>Artistas que sigo</h2><div class="car artists" id="car8"></div></section><section><h2>Álbuns salvos</h2><div class="car artists" id="car9"></div></section></div>
+<p><small>Dados do Spotify. Cada capa abre no Spotify.</small></p>
+</main>
+<dialog id="tdlg" aria-labelledby="ttit"><h2 id="ttit"></h2><p id="tmsg" role="status"></p><iframe id="tframe" title="Trailer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe><p><a id="tlink" target="_blank" rel="noopener" hidden>Abrir no YouTube</a></p><button type="button" id="tfechar">Fechar</button></dialog>
+<div id="vdock" hidden><button type="button" class="icone" aria-label="Abrir o player">♪</button><button type="button" id="vfechar">Parar e fechar</button><div><div id="vframe"></div></div></div>
+<dialog id="gdlg" aria-labelledby="gtit"><form method="dialog"><h2 id="gtit">Meus gostos</h2><p><small>Escreva até dois, separados por vírgula. Em branco, o app preenche sozinho quando consegue.</small></p><div id="gcampos"></div><button value="ok">Salvar gostos</button> <button value="no">Cancelar</button></form></dialog>
+<div id="player" hidden><button type="button" class="icone" aria-label="Abrir o player">♪</button><button type="button" id="pclose">Fechar player</button><div id="pacoes" hidden><strong id="pnome"></strong><small id="psub"></small><div><button type="button" id="pavaliar"></button> <button type="button" id="ppref"></button></div></div><iframe id="pframe" title="Player do Spotify" height="152" allow="autoplay; encrypted-media"></iframe></div>
+<main id="cinema" hidden>
+<div class="hello"><h1>Cinema</h1></div>
+<div class="tabs" id="ctabs"></div>
+<p id="cmsg" role="status"></p>
+<div class="posters filmes" id="clista"></div>
+<p><small>Fonte: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</small></p>
+</main>
+<main id="page" class="soon" hidden><h2 id="ptitle"></h2><p id="ptext"></p></main>
+</div>
+<script src="myverse-dados.js"></script>
+<script src="myverse-app.js"></script>
+<script src="myverse-card.js"></script>
+<script src="myverse-conexoes.js"></script>
+<script src="myverse-popup.js"></script>
+<script src="myverse-conta.js"></script>
+<script src="myverse-publico.js"></script>
+</body>
+</html>

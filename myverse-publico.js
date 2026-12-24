@@ -1,0 +1,25 @@
+{const caixa=document.createElement("div");caixa.hidden=true;
+const PARTES=[["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","Músicas"],["geek","Universos e personagens"],["livros","Livros"]];
+caixa.innerHTML=`<h3>Perfil público</h3><p id="pbestado" role="status"></p><p><label>Sobre mim <input id="pbbio" maxlength="160" style="width:100%"></label></p>
+<fieldset id="pbpartes"><legend>O que aparece</legend>${PARTES.map(([k,n])=>`<label><input type="checkbox" value="${k}" checked> ${n}</label> `).join("")}</fieldset>
+<p><button type="button" id="pbpublicar">Publicar</button> <button type="button" id="pbocultar">Tornar privado</button> <button type="button" id="pblink">Copiar link</button> <a id="pbver" target="_blank">Ver meu perfil</a></p>`;
+$("ctdentro").append(caixa);
+let perfilSb=null;const estado=t=>$("pbestado").textContent=t;
+const link=()=>new URL("perfil.html?u="+perfilSb.usuario,location.href).href;
+function mostrar(t){const p=perfilSb.publico;estado(t||(p?`Público como @${perfilSb.usuario}.`:`Privado. Só você vê o @${perfilSb.usuario}.`));
+$("pbpublicar").textContent=p?"Atualizar perfil público":"Publicar";["pbocultar","pblink","pbver"].forEach(i=>$(i).hidden=!p);$("pbver").href=link()}
+async function carregar(){const s=conta.sessao();caixa.hidden=!s;if(!s)return;
+try{perfilSb=(await conta.pedir(`/rest/v1/perfis?id=eq.${s.uid}&select=usuario,publico,vitrine`,{token:await conta.token()}))[0];
+const v=perfilSb.vitrine;if(v){$("pbbio").value=v.bio||"";caixa.querySelectorAll("[type=checkbox]").forEach(c=>c.checked=c.value in v)}mostrar()}
+catch(e){caixa.hidden=false;estado(e.status===400?"Falta rodar o arquivo myverse-banco-etapa3.sql no Supabase.":"Não consegui carregar o perfil público agora.")}}
+function montar(){const item=x=>({t:x.title,i:x.img||"",n:x.nota||0}),lista=k=>[...(favs[k]||[])].sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,6).map(item);
+const vibe=get("mv-vibe",null),mus=Object.values(get("mv-notas",{})).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5);
+const tudo={filmes:lista("movie"),series:lista("tv"),musicas:[...(vibe?[vibe]:[]),...mus.filter(m=>m.url!==vibe?.url)].slice(0,5).map(item),geek:lista("char"),livros:lista("book")};
+const v={nome:get("mv-name","")||perfilSb.usuario,foto:get("mv-foto",""),bio:$("pbbio").value.trim()};
+caixa.querySelectorAll("[type=checkbox]:checked").forEach(c=>v[c.value]=tudo[c.value]);return v}
+async function gravar(corpo){try{const s=conta.sessao();perfilSb=(await conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:corpo,token:await conta.token(),prefer:"return=representation"}))[0];mostrar()}
+catch(e){estado("Não deu para salvar. Confira se o myverse-banco-etapa3.sql foi rodado.")}}
+$("pbpublicar").onclick=()=>perfilSb&&gravar({publico:true,vitrine:montar()});
+$("pbocultar").onclick=()=>gravar({publico:false});
+$("pblink").onclick=async()=>{try{await navigator.clipboard.writeText(link());estado(location.hostname==="127.0.0.1"?"Link copiado. Por enquanto ele só abre neste computador.":"Link copiado.")}catch(e){estado(link())}};
+addEventListener("conta",carregar);carregar()}
