@@ -151,7 +151,8 @@
           img.src = it.item_img; img.alt = ""; img.className = "n-img";
         }
         const body = el("div", card); body.className = "n-body";
-        const acao = it.tipo === "favorito" ? "favoritou" : it.tipo === "avaliacao" ? "avaliou" : "curtiu";
+        const mapa = {favorito:"favoritou",avaliacao:"avaliou",assistido:"assistiu",quero:"quer assistir",curtida:"curtiu",filme:"curtiu"};
+        const acao = mapa[it.tipo] || "curtiu";
         el("p", body, "@" + it.usuario + " " + acao).className = "n-meta";
         el("h3", body, it.item_titulo);
         if (it.detalhe) el("p", body, it.detalhe).className = "n-resumo";

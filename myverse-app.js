@@ -68,7 +68,9 @@ fv.onclick=()=>{const k=it.url.includes("/tv/")?"tv":"movie",atual=get("mv-filme
 if(f){if(tem(f)){atual[it.url]={...base,...a,nota:a.nota||f.nota,relato:a.relato||f.relato,visto:a.visto??true};set("mv-filmes",atual)}favs[k]=(favs[k]||[]).filter(x=>x.url!==it.url)}
 else{favs[k]=(favs[k]||[]).concat({...base,nota:a.nota,relato:a.relato});if(window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"favorito"})}
 atualizar()};
-flag.onclick=()=>{meus[it.url]={...m,...base,visto:visto!==true,quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);atualizar()};
+flag.onclick=()=>{const novo=visto!==true;meus[it.url]={...m,...base,visto:novo,quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);
+if(novo&&window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"assistido"});
+atualizar()};
 if(visto===true&&m.onde){const capa=d.querySelector(":scope>a>img,:scope>a>.ph");if(capa){const se=document.createElement("span");se.className="selo";se.textContent=m.onde==="cinema"?"🍿 Assisti no cinema":"🏠 Assisti em casa";capa.after(se)}}
 if(visto===true&&/\/movie\/|boxd\.it\//.test(it.url))[["cinema","🍿 No cinema"],["casa","🏠 Em casa"]].forEach(([v,t])=>{const sel=visto===true&&m.onde===v,o=el("button",box,t);o.type="button";o.className="onde";o.setAttribute("aria-pressed",sel);
 o.onclick=()=>{meus[it.url]={...m,...base,visto:true,onde:sel?null:v,ano:m.ano||new Date().getFullYear(),quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);atualizar()}});
@@ -310,7 +312,9 @@ const semChave="A lista de filmes do TMDB ainda não está disponível.";
 function jaVi(u){const m=get("mv-filmes",{})[u];return (m?.visto??(tem(achar(u))||tem(m)?true:null))===true}
 function filme(box,x){const {sinopse,...it}=x,lista=get("mv-lista",[]),na=lista.some(y=>y.url===it.url);
 const f=achar(it.url);
-card(box,it,na?"Tirar da lista":"Quero assistir",()=>{set("mv-lista",na?lista.filter(y=>y.url!==it.url):lista.concat({...it,sinopse}));cinema()});
+card(box,it,na?"Tirar da lista":"Quero assistir",()=>{set("mv-lista",na?lista.filter(y=>y.url!==it.url):lista.concat({...it,sinopse}));
+if(!na&&window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"quero"});
+cinema()});
 const d=box.lastChild,r=tem(f)?f:get("mv-filmes",{})[it.url];
 const qa=d.querySelector(":scope>button");if(jaVi(it.url))qa.remove();else qa.className="flag";
 if(r?.nota)el("p",d,"★".repeat(r.nota)+"☆".repeat(5-r.nota));if(r?.relato)el("p",d,r.relato).className="relato";
