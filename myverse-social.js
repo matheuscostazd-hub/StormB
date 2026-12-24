@@ -115,8 +115,10 @@
           img.src = it.item_img; img.alt = ""; img.className = "n-img";
         }
         const body = el("div", card); body.className = "n-body";
-        el("p", body, "@" + it.usuario + " curtiu").className = "n-meta";
+        const acao = it.tipo === "favorito" ? "favoritou" : it.tipo === "avaliacao" ? "avaliou" : "curtiu";
+        el("p", body, "@" + it.usuario + " " + acao).className = "n-meta";
         el("h3", body, it.item_titulo);
+        if (it.detalhe) el("p", body, it.detalhe).className = "n-resumo";
         const acoes = el("div", body); acoes.className = "n-cats";
         const fav = el("button", acoes, "Adicionar aos favoritos");
         fav.type = "button"; fav.className = "n-chip";
@@ -182,10 +184,11 @@
         method: "POST",
         body: JSON.stringify({
           user_id: s.uid || s.user?.id,
-          tipo: item.tipo || "filme",
+          tipo: item.tipo || "curtida",
           item_url: item.url,
           item_titulo: item.title || item.titulo,
           item_img: item.img || "",
+          detalhe: item.detalhe || null,
         }),
         headers: { Prefer: "return=minimal" },
       });

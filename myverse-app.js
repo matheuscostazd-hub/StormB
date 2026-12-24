@@ -66,13 +66,16 @@ const curtir=document.createElement("button");curtir.type="button";curtir.classN
 curtir.onclick=async()=>{if(!window.myverseCurtir)return;curtir.disabled=true;curtir.textContent="…";const ok=await window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"filme"});curtir.textContent=ok?"♥ Curtido":"♡ Curtir";curtir.disabled=!ok;};
 fv.onclick=()=>{const k=it.url.includes("/tv/")?"tv":"movie",atual=get("mv-filmes",{}),a=atual[it.url]||{};
 if(f){if(tem(f)){atual[it.url]={...base,...a,nota:a.nota||f.nota,relato:a.relato||f.relato,visto:a.visto??true};set("mv-filmes",atual)}favs[k]=(favs[k]||[]).filter(x=>x.url!==it.url)}
-else favs[k]=(favs[k]||[]).concat({...base,nota:a.nota,relato:a.relato});atualizar()};
+else{favs[k]=(favs[k]||[]).concat({...base,nota:a.nota,relato:a.relato});if(window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"favorito"})}
+atualizar()};
 flag.onclick=()=>{meus[it.url]={...m,...base,visto:visto!==true,quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);atualizar()};
 if(visto===true&&m.onde){const capa=d.querySelector(":scope>a>img,:scope>a>.ph");if(capa){const se=document.createElement("span");se.className="selo";se.textContent=m.onde==="cinema"?"🍿 Assisti no cinema":"🏠 Assisti em casa";capa.after(se)}}
 if(visto===true&&/\/movie\/|boxd\.it\//.test(it.url))[["cinema","🍿 No cinema"],["casa","🏠 Em casa"]].forEach(([v,t])=>{const sel=visto===true&&m.onde===v,o=el("button",box,t);o.type="button";o.className="onde";o.setAttribute("aria-pressed",sel);
 o.onclick=()=>{meus[it.url]={...m,...base,visto:true,onde:sel?null:v,ano:m.ano||new Date().getFullYear(),quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);atualizar()}});
 const b=el("button",box,tem(r)?"★ Editar avaliação":"★ Avaliar");b.type="button";b.className="avaliar";b.onclick=()=>{const alvo={...base,nota:r.nota,relato:r.relato};review(alvo,()=>{const nota={nota:alvo.nota,relato:alvo.relato},todos=get("mv-filmes",{});
-if(f){Object.assign(f,nota);todos[it.url]={...todos[it.url],...base,visto:true,quando:visto===true?m.quando:Date.now()}}else todos[it.url]={...todos[it.url],...base,...nota,visto:true,quando:visto===true?m.quando:Date.now()};set("mv-filmes",todos);atualizar()})}}
+if(f){Object.assign(f,nota);todos[it.url]={...todos[it.url],...base,visto:true,quando:visto===true?m.quando:Date.now()}}else todos[it.url]={...todos[it.url],...base,...nota,visto:true,quando:visto===true?m.quando:Date.now()};set("mv-filmes",todos);
+if(window.myverseCurtir&&alvo.nota)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"avaliacao",detalhe:alvo.nota+"★"+(alvo.relato?" — "+alvo.relato.slice(0,80):"")});
+atualizar()})}}
 function atualizar(){const a=$("car").scrollLeft,b=$("car10").scrollLeft;save();$("car").scrollLeft=a;cinema();homeChave=null;emCartaz().then(()=>$("car10").scrollLeft=b)}
 function carousel(){queueMicrotask(lead);const box=$("car");box.textContent="";
 const all=Object.entries(favs).flatMap(([k,l])=>l.map(it=>({...it,cat:tabs[k]})));
