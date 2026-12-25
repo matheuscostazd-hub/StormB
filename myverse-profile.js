@@ -193,7 +193,7 @@
     const salvar=()=>{localStorage.setItem("mv-pers",JSON.stringify(pers));location.reload()};
     el("p",persBox,"Fundo").style.margin="0 0 .3rem";
     const bgs=el("div",persBox);bgs.className="p-opts";
-    [["padrao","Padrão"],["roxo","Roxo"],["azul","Azul"],["verde","Verde"]].forEach(([v,l])=>{
+    [["padrao","Padrão"],["roxo","Violeta"],["azul","Oceano"],["verde","Floresta"],["rosa","Aurora"],["laranja","Pôr do sol"],["ciano","Neon"]].forEach(([v,l])=>{
       const b=el("button",bgs,l);b.className="p-opt"+(pers.bg===v?" on":"");
       b.onclick=()=>{pers.bg=v;salvar()};
     });
