@@ -159,7 +159,10 @@
     // Avaliações recentes
     const recBox=el("div",prof);recBox.className="p-box";
     el("h3",recBox,"Avaliações recentes");
-    const recentes=Object.values(get("mv-filmes",{})).filter(x=>x.nota||x.relato).slice(-5).reverse();
+    const filmes=get("mv-filmes",{});
+    const favs=get("mv-favs",{});
+    const todos=[...Object.values(filmes),...(favs.movie||[]),...(favs.tv||[])];
+    const recentes=todos.filter(x=>x.nota||x.relato).slice(-5).reverse();
     if(!recentes.length)el("p",recBox,"Nenhuma avaliação ainda.").style.color="var(--dim)";
     recentes.forEach(f=>{
       const item=el("div",recBox);item.className="p-aval";
@@ -174,10 +177,12 @@
     const conn=el("div",prof);conn.className="p-box";
     el("h3",conn,"Conectar contas");
     const cbtns=el("div",conn);cbtns.className="p-btns";
-    [["Spotify","spbig"],["TMDB","keyedit"],["Letterboxd","clb"]].forEach(([n,id])=>{
-      const b=el("button",cbtns,n);b.className="p-btn";
-      b.onclick=()=>document.getElementById(id)?.click();
-    });
+    const sp=el("button",cbtns,"Spotify");sp.className="p-btn";
+    sp.onclick=()=>{location.hash="#music";setTimeout(()=>document.getElementById("splogin")?.click()||document.getElementById("csp")?.click(),100)};
+    const tmdb=el("button",cbtns,"TMDB");tmdb.className="p-btn";
+    tmdb.onclick=()=>{const k=prompt("Cole sua chave do TMDB:");if(k){localStorage.setItem("mv-key",JSON.stringify(k));alert("Chave salva")}};
+    const lb=el("button",cbtns,"Letterboxd");lb.className="p-btn";
+    lb.onclick=()=>{const inp=document.createElement("input");inp.type="file";inp.accept=".zip,.csv";inp.onchange=e=>{if(e.target.files[0])alert("Arquivo selecionado: "+e.target.files[0].name+". Importe pelo Cinema.")};inp.click()};
   }
 
   addEventListener("hashchange",()=>{if(location.hash==="#profile")montar()});
