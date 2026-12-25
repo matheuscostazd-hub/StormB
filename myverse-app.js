@@ -214,12 +214,32 @@ if(p.has("code")||p.has("error")){history.replaceState(null,"",uri+"#music");rou
 if(p.has("code")&&saved&&p.get("state")===saved.st){try{await token({grant_type:"authorization_code",code:p.get("code"),redirect_uri:uri,code_verifier:saved.v})}catch(e){$("spmsg").textContent="O Spotify recusou o login. Confira o Client ID e o endereço cadastrado."}}
 else $("spmsg").textContent="Login cancelado ou expirado. Tente de novo."}
 music();queueMicrotask(loadArtists)})();
-function mostrarFoto(){const f=get("mv-foto","");$("foto").style.backgroundImage=f?`url("${f}")`:"";$("foto").classList.toggle("tem",!!f)}
-const fotoIn=$("fotoin");if(fotoIn){fotoIn.addEventListener("change",e=>{const file=e.target.files[0];if(!file){alert("Nenhum arquivo");return}alert("Selecionou: "+file.name+" ("+file.type+")");const img=new Image(),u=URL.createObjectURL(file);
-img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=320;const m=Math.min(img.width,img.height);
-c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);const data=c.toDataURL("image/jpeg",.85);set("mv-foto",data);URL.revokeObjectURL(u);mostrarFoto();alert("Foto salva localmente!");
-if(window.conta){conta.token().then(t=>conta.pedir("/rest/v1/perfis?id=eq."+conta.sessao().uid,{method:"PATCH",body:{foto:data},token:t}).then(()=>alert("Foto salva no banco!")).catch(e=>alert("Erro no banco: "+(e.texto||e.status||e.message||""))))}};
-img.onerror=()=>{URL.revokeObjectURL(u);alert("Não abriu: "+file.type)};img.src=u});}else alert("Input foto não encontrado");
+function mostrarFoto(){const f=get("mv-foto","");const el=$("foto");if(!el)return;el.style.backgroundImage=f?`url("${f}")`:"";el.classList.toggle("tem",!!f)}
+function processarFoto(file){
+  if(!file)return;
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+    const c=document.createElement("canvas");c.width=c.height=320;
+    const m=Math.min(img.width,img.height);
+    c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);
+    const data=c.toDataURL("image/jpeg",.85);
+    set("mv-foto",data);URL.revokeObjectURL(u);mostrarFoto();
+    if(window.conta){
+      conta.token().then(t=>conta.pedir("/rest/v1/perfis?id=eq."+conta.sessao().uid,{method:"PATCH",body:{foto:data},token:t}))
+        .then(()=>alert("Foto salva!"))
+        .catch(e=>alert("Erro ao salvar: "+(e.texto||e.status||"")));
+    }
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);alert("Não consegui abrir a imagem.")};
+  img.src=u;
+}
+document.addEventListener("change",e=>{
+  if(e.target&&e.target.id==="fotoin"){
+    const file=e.target.files&&e.target.files[0];
+    if(file)processarFoto(file);
+    e.target.value="";
+  }
+});
 mostrarFoto();
 const dica=el("div",document.body);dica.id="dica";dica.hidden=true;
 document.addEventListener("mouseover",e=>{const t=e.target.closest(".car h3,.car small");dica.hidden=!t||!t.textContent;if(dica.hidden)return;
