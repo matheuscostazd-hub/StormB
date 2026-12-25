@@ -63,32 +63,61 @@
     let ov = document.getElementById("ov-const");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "ov-const"; ov.className = "overlay";
-      ov.innerHTML = `<div class="popup"><button class="close-btn">×</button><div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div><div class="mini-constellation" id="pop-mini"></div><h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div><h4>Atividades recentes</h4><div class="activities" id="pop-at"></div><button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
+      ov.innerHTML = `<div class="popup"><button class="close-btn">×</button><div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div><h4>Constelação dela</h4><div class="mini-space" id="pop-mini" style="height:120px"></div><h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div><h4>Atividades</h4><div class="activities" id="pop-at"></div><button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
       document.body.append(ov);
       ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
       ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
     }
     document.getElementById("pop-nm").textContent = "@" + u.usuario;
-    document.getElementById("pop-af").textContent = u.em_comum ? u.em_comum + " interesses em comum" : "Descubra";
+    document.getElementById("pop-af").textContent = u.em_comum ? u.em_comum + " em comum com você" : "Descubra o universo";
     document.getElementById("pop-av").textContent = (u.usuario||"?")[0].toUpperCase();
-    document.getElementById("pop-conn").innerHTML = `<div class="conn-item">Vocês compartilham <strong>${u.em_comum||0}</strong> interesses.</div><div class="conn-item">Afinidade: <strong>${Math.round((u.afinidade||0)*100)}%</strong></div>`;
+    document.getElementById("pop-conn").innerHTML = `<div class="conn-item">Interesses em comum: <strong>${u.em_comum||0}</strong></div><div class="conn-item">Afinidade: <strong>${Math.round((u.afinidade||0)*100)}%</strong></div>`;
+    const mini = document.getElementById("pop-mini");
+    mini.innerHTML = '<svg class="lines"></svg>';
     const at = document.getElementById("pop-at");
     at.innerHTML = '<p class="sb-vazio">Carregando…</p>';
     ov.classList.add("open");
     try {
-      const ativ = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=tipo,item_titulo,item_img,detalhe&order=criado_em.desc&limit=6`) || [];
+      // Mini constelação: quem essa pessoa segue
+      const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=6`) || [];
+      const svg = mini.querySelector("svg");
+      criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true });
+      if (segue.length) {
+        const ids = segue.map(x => x.seguido_id).join(",");
+        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=usuario`) || [];
+        const pos = [[25,30],[75,28],[30,72],[70,70],[50,18]];
+        perfis.slice(0,5).forEach((p, i) => {
+          const [x, y] = pos[i] || [40, 50];
+          criarMini(mini, svg, { usuario: p.usuario, x, y });
+          linha(svg, 50, 50, x, y, 0.4);
+        });
+      }
+      // Atividades com nota e texto
+      const ativ = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=tipo,item_titulo,item_img,detalhe&order=criado_em.desc&limit=10`) || [];
       at.textContent = "";
       if (!ativ.length) { at.innerHTML = '<p class="sb-vazio">Sem atividades.</p>'; return; }
       ativ.forEach(a => {
         const c = el("div", at); c.className = "activity";
         if (a.item_img) { const img = el("div", c); img.className = "cover"; img.style.backgroundImage = `url(${a.item_img})`; }
         const info = el("div", c); info.className = "info";
-        el("div", info, (a.tipo==="avaliacao"?"avaliou":a.tipo==="favorito"?"favoritou":"curtiu")).className = "who";
+        const acao = a.tipo==="avaliacao"?"avaliou":a.tipo==="favorito"?"favoritou":a.tipo==="assistido"?"assistiu":"curtiu";
+        el("div", info, acao).className = "who";
         el("div", info, a.item_titulo).className = "title";
-        if (a.detalhe) el("div", info, a.detalhe).className = "synopsis";
+        if (a.detalhe) {
+          const m = String(a.detalhe).match(/^(\d)★/);
+          if (m) el("div", info, "★".repeat(+m[1]) + "☆".repeat(5-+m[1])).className = "who";
+          const txt = String(a.detalhe).replace(/^\d★\s*—?\s*/, "");
+          if (txt) el("div", info, txt).className = "synopsis";
+        }
       });
-    } catch { at.innerHTML = '<p class="sb-vazio">Erro.</p>'; }
+    } catch { at.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
     document.getElementById("pop-btn").onclick = () => { ov.classList.remove("open"); location.hash = "#profile"; };
+  }
+
+  function criarMini(pai, svg, u) {
+    const s = el("div", pai); s.className = "star"; s.style.left = u.x+"%"; s.style.top = u.y+"%";
+    const tam = u.me ? 36 : 24;
+    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;font-size:.6rem">${(u.usuario||"?")[0].toUpperCase()}</div>`;
   }
 
   addEventListener("hashchange", () => { if (location.hash === "#home" || !location.hash) montar(); });
