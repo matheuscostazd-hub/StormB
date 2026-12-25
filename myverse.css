@@ -367,3 +367,8 @@ svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .synopsis-box .links{display:flex;gap:.5rem}
 .synopsis-box .links a{flex:1;text-align:center;background:var(--violet);color:#0c0a17;text-decoration:none;border-radius:99px;padding:.5rem;font-weight:700;font-size:.85rem}
 .add-fav{width:100%;background:transparent;border:1px solid #9a7dff50;color:var(--mist);border-radius:99px;padding:.6rem;margin-top:.6rem;font-weight:600;cursor:pointer}
+
+@keyframes float{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 6px))}}
+.star .avatar{background-size:cover;background-position:center}
+svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-40}}
