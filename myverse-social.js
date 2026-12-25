@@ -132,6 +132,14 @@
     mostrarSeguindo();
   }
 
+  function criarNotif(userId, acao) {
+    if (!userId) return;
+    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
+    notifs[userId] = notifs[userId] || [];
+    notifs[userId].push({ acao, de: sessao()?.usuario || "alguém", em: Date.now() });
+    localStorage.setItem("mv-notifs", JSON.stringify(notifs));
+  }
+
   async function carregarFeed() {
     const s = sessao();
     const status = document.getElementById("social-status");
@@ -184,9 +192,9 @@
         ver.onclick = (e) => { e.preventDefault(); verQuemCurtiu(it.item_url); };
         // Curtir e comentar atividade
         const reagir = el("div", card); reagir.className = "ativ-reagir";
-        const likeBtn = el("button", reagir, "♡"); likeBtn.className = "ativ-like"; likeBtn.title = "Curtir";
+        const likeBtn = el("button", reagir, "♡ Curtir"); likeBtn.className = "ativ-like"; likeBtn.title = "Curtir";
         const likeCount = el("span", reagir, "0"); likeCount.className = "ativ-count";
-        const comBtn = el("button", reagir, "💬"); comBtn.className = "ativ-com"; comBtn.title = "Comentar";
+        const comBtn = el("button", reagir, "💬 Comentar"); comBtn.className = "ativ-com"; comBtn.title = "Comentar";
         const comCount = el("span", reagir, "0"); comCount.className = "ativ-count";
         const comBox = el("div", card); comBox.className = "ativ-combox"; comBox.hidden = true;
         const comList = el("div", comBox); comList.className = "ativ-coms";
@@ -199,13 +207,13 @@
         const aid = it.id;
         likeCount.textContent = likes[aid]?.length || 0;
         comCount.textContent = coms[aid]?.length || 0;
-        if (likes[aid]?.includes(sessao()?.uid)) likeBtn.textContent = "♥";
+        if (likes[aid]?.includes(sessao()?.uid)) { likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); }
         likeBtn.onclick = () => {
           const s = sessao(); if (!s) return alert("Entre para curtir");
           const uid = s.uid || s.user?.id;
           likes[aid] = likes[aid] || [];
-          if (likes[aid].includes(uid)) { likes[aid] = likes[aid].filter(x => x !== uid); likeBtn.textContent = "♡"; }
-          else { likes[aid].push(uid); likeBtn.textContent = "♥"; }
+          if (likes[aid].includes(uid)) { likes[aid] = likes[aid].filter(x => x !== uid); likeBtn.textContent = "♡ Curtir"; likeBtn.classList.remove("on"); }
+          else { likes[aid].push(uid); likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); criarNotif(it.user_id, "curtiu sua atividade"); }
           likeCount.textContent = likes[aid].length;
           localStorage.setItem("mv-ativ-likes", JSON.stringify(likes));
         };
@@ -218,7 +226,7 @@
           const s = sessao(); if (!s) return alert("Entre para comentar");
           const txt = comInp.value.trim(); if (!txt) return;
           coms[aid] = coms[aid] || [];
-          coms[aid].push({ u: s.usuario || "você", t: txt });
+          coms[aid].push({ u: s.usuario || "você", t: txt }); criarNotif(it.user_id, "comentou na sua atividade");
           localStorage.setItem("mv-ativ-coms", JSON.stringify(coms));
           comInp.value = ""; comCount.textContent = coms[aid].length; renderComs();
         };

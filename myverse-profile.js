@@ -79,6 +79,17 @@
     });
 
     // Stats
+    // Notificações
+    const notifs=JSON.parse(localStorage.getItem("mv-notifs")||"{}");
+    const minhas=notifs[sess?.uid]||[];
+    if(minhas.length){
+      const nBox=el("div",prof);nBox.className="p-box";
+      el("h3",nBox,"Notificações");
+      minhas.slice(-5).reverse().forEach(n=>{
+        const p=el("p",nBox);p.className="p-notif";
+        el("strong",p,"@"+n.de+" ");el("span",p,n.acao);
+      });
+    }
     const grid=el("div",prof);grid.className="p-grid";
     const abrirLista=(tipo)=>{
       const filmes=get("mv-filmes",{});
