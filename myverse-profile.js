@@ -47,6 +47,17 @@
     const soc=await social();
     const nome=get("mv-name","")||"Você";
     const foto=get("mv-foto","");
+    let usuario = nome;
+    let isPublic = false;
+    if(window.conta){
+      try{
+        const sess=conta.sessao();
+        if(sess){
+          const p=await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid+"&select=usuario,publico",{token:await conta.token()});
+          if(p&&p[0]){usuario=p[0].usuario; isPublic=!!p[0].publico; }
+        }
+      }catch{}
+    }
 
     // Topo
     const topo=el("div",prof);topo.className="p-topo";
@@ -95,25 +106,29 @@
       el("span",lb,f);
     });
     const btns=el("div",pub);btns.className="p-btns";
-    const atual=el("button",btns,"Atualizar perfil público");atual.className="p-btn primary";
-    const priv=el("button",btns,"Tornar privado");priv.className="p-btn";
+    const toggle=el("button",btns,isPublic?"Público":"Privado");
+    toggle.className="p-btn "+(isPublic?"pub":"priv");
+    const atual=el("button",btns,"Atualizar");atual.className="p-btn";
     const copiar=el("button",btns,"Copiar link");copiar.className="p-btn";
-    const ver=el("button",btns,"Ver meu perfil");ver.className="p-btn";
-    atual.onclick=async()=>{
-      if(!window.conta)return alert("Faça login");
-      const s=conta.sessao();if(!s)return alert("Faça login");
-      const vitrine={nome,foto,bio:bio.value,stats:s};
-      await conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
-      alert("Perfil público atualizado");
-    };
-    priv.onclick=async()=>{
+    const ver=el("button",btns,"Ver perfil");ver.className="p-btn";
+    toggle.onclick=async()=>{
       if(!window.conta)return;
-      const s=conta.sessao();if(!s)return;
-      await conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:{publico:false},token:await conta.token()});
-      alert("Perfil privado");
+      const sess=conta.sessao();if(!sess)return;
+      isPublic=!isPublic;
+      await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid,{method:"PATCH",body:{publico:isPublic},token:await conta.token()});
+      toggle.textContent=isPublic?"Público":"Privado";
+      toggle.className="p-btn "+(isPublic?"pub":"priv");
     };
-    copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+encodeURIComponent(nome));alert("Link copiado")};
-    ver.onclick=()=>{location.href="perfil.html?u="+encodeURIComponent(nome)};
+    atual.onclick=async()=>{
+      if(!window.conta)return;
+      const sess=conta.sessao();if(!sess)return;
+      const vitrine={nome,foto,bio:bio.value,stats:s};
+      await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
+      isPublic=true;toggle.textContent="Público";toggle.className="p-btn pub";
+      alert("Atualizado");
+    };
+    copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+encodeURIComponent(usuario));alert("Link copiado")};
+    ver.onclick=()=>{location.href="perfil.html?u="+encodeURIComponent(usuario)};
 
     // Avaliações
     const avBox=el("div",prof);avBox.className="p-box";
@@ -129,17 +144,16 @@
       if(f.relato)el("p",txt,f.relato).style.color="var(--dim)";
     });
 
-    // Card
-    const card=el("div",prof);card.className="p-box";
-    el("h3",card,"Meu card");
-    const canvas=el("canvas",card);canvas.width=720;canvas.height=1080;canvas.style.cssText="width:100%;max-width:280px;border-radius:16px;margin:.5rem 0";
-    const metas=el("div",card);metas.className="p-metas";
-    el("label",metas,"Meta do mês ").append(Object.assign(document.createElement("input"),{type:"number",placeholder:"8",style:"width:60px"}));
-    el("label",metas,"Meta do ano ").append(Object.assign(document.createElement("input"),{type:"number",placeholder:"100",style:"width:60px"}));
-    const share=el("button",card,"Compartilhar");share.className="p-btn primary";
-    const down=el("button",card,"Baixar");down.className="p-btn";
-    share.onclick=()=>alert("Card pronto para compartilhar");
-    down.onclick=()=>{const a=document.createElement("a");a.href=canvas.toDataURL();a.download="myverse-card.png";a.click()};
+    // Card (usa o sistema existente)
+    const cardBox=el("div",prof);cardBox.className="p-box";cardBox.id="gcard-wrap";
+    el("h3",cardBox,"Meu card");
+    const gc=el("canvas",cardBox);gc.id="gc";gc.width=720;gc.height=1080;gc.style.cssText="width:100%;max-width:280px;border-radius:16px;margin:.5rem 0;background:#181624";
+    const metas=el("div",cardBox);metas.className="p-metas";metas.id="gmetas";
+    const m1=el("label",metas,"Meta do mês ");const im=el("input",m1);im.id="gmes";im.type="number";im.placeholder="8";im.style.width="60px";
+    const m2=el("label",metas,"Meta do ano ");const ia=el("input",m2);ia.id="gano";ia.type="number";ia.placeholder="100";ia.style.width="60px";
+    const share=el("button",cardBox,"Compartilhar");share.className="p-btn primary";share.id="gshare";
+    const down=el("button",cardBox,"Baixar");down.className="p-btn";down.id="gdown";
+    setTimeout(()=>{if(window.cartao)window.cartao();else if(typeof cartao==="function")cartao()},100);
 
     // Conexões
     const conn=el("div",prof);conn.className="p-box";
