@@ -56,14 +56,31 @@
     el("h2",info,nome);
     const nums=el("div",info);nums.className="p-nums";
     [[soc.seguidores,"Seguidores"],[soc.seguindo,"Seguindo"]].forEach(([n,l])=>{
-      const d=el("div",nums);el("strong",d,String(n));el("small",d,l);
+      const d=el("div",nums);d.style.cursor="pointer";
+      el("strong",d,String(n));el("small",d,l);
+      d.onclick=()=>abrirSocial(l);
     });
 
     // Stats
     const grid=el("div",prof);grid.className="p-grid";
+    const abrirLista=(tipo)=>{
+      const filmes=get("mv-filmes",{});
+      const favs=get("mv-favs",{});
+      const lista=get("mv-lista",[]);
+      let items=[];
+      if(tipo==="Assistidos")items=Object.values(filmes).filter(x=>x.visto);
+      else if(tipo==="Avaliados")items=Object.values(filmes).filter(x=>x.nota);
+      else if(tipo==="Favoritos")items=favs.movie||[];
+      else if(tipo==="Quero ver")items=lista;
+      else if(tipo==="No cinema")items=Object.values(filmes).filter(x=>x.visto&&x.onde==="cinema");
+      else if(tipo==="Em casa")items=Object.values(filmes).filter(x=>x.visto&&x.onde==="casa");
+      else if(tipo==="Séries")items=favs.tv||[];
+      mostrarModal(tipo,items);
+    };
     [[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[s.fav,"Favoritos"],[s.quero,"Quero ver"],[s.cinema,"No cinema"],[s.casa,"Em casa"],[s.series,"Séries"],[s.musicas,"Músicas"]].forEach(([n,l])=>{
-      const c=el("div",grid);c.className="p-stat";
+      const c=el("div",grid);c.className="p-stat";c.style.cursor="pointer";
       el("strong",c,String(n));el("small",c,l);
+      c.onclick=()=>abrirLista(l);
     });
 
     // Público/Privado
@@ -82,8 +99,21 @@
     const priv=el("button",btns,"Tornar privado");priv.className="p-btn";
     const copiar=el("button",btns,"Copiar link");copiar.className="p-btn";
     const ver=el("button",btns,"Ver meu perfil");ver.className="p-btn";
-    copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+nome);alert("Link copiado")};
-    ver.onclick=()=>location.hash="#profile";
+    atual.onclick=async()=>{
+      if(!window.conta)return alert("Faça login");
+      const s=conta.sessao();if(!s)return alert("Faça login");
+      const vitrine={nome,foto,bio:bio.value,stats:s};
+      await conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
+      alert("Perfil público atualizado");
+    };
+    priv.onclick=async()=>{
+      if(!window.conta)return;
+      const s=conta.sessao();if(!s)return;
+      await conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:{publico:false},token:await conta.token()});
+      alert("Perfil privado");
+    };
+    copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+encodeURIComponent(nome));alert("Link copiado")};
+    ver.onclick=()=>{location.href="perfil.html?u="+encodeURIComponent(nome)};
 
     // Avaliações
     const avBox=el("div",prof);avBox.className="p-box";
@@ -123,4 +153,31 @@
 
   addEventListener("hashchange",()=>{if(location.hash==="#profile")montar()});
   if(location.hash==="#profile")setTimeout(montar,50);
+
+  function mostrarModal(titulo,items){
+    let m=document.getElementById("p-modal");
+    if(!m){m=document.createElement("div");m.id="p-modal";m.className="p-modal";document.body.append(m);m.onclick=e=>{if(e.target===m)m.classList.remove("open")}}
+    m.innerHTML=`<div class="p-modal-box"><button class="p-close">×</button><h3>${titulo}</h3><div class="p-lista"></div></div>`;
+    m.querySelector(".p-close").onclick=()=>m.classList.remove("open");
+    const lista=m.querySelector(".p-lista");
+    if(!items.length)lista.innerHTML="<p style='color:var(--dim)'>Nenhum item.</p>";
+    items.forEach(it=>{
+      const d=el("div",lista);d.className="p-item";
+      if(it.img){const img=el("div",d);img.className="p-cover";img.style.backgroundImage=`url(${it.img})`}
+      el("span",d,it.title||it.nome||"");
+    });
+    m.classList.add("open");
+  }
+  async function abrirSocial(tipo){
+    if(!window.conta)return;
+    const s=conta.sessao();if(!s)return;
+    const t=await conta.token();
+    const campo=tipo==="Seguidores"?"seguido_id":"seguidor_id";
+    const outro=tipo==="Seguidores"?"seguidor_id":"seguido_id";
+    const r=await conta.pedir(`/rest/v1/seguidores?${campo}=eq.${s.uid}&select=${outro}`,{token:t})||[];
+    const ids=r.map(x=>x[outro]).join(",");
+    const perfis=ids?await conta.pedir(`/rest/v1/perfis?id=in.(${ids})&select=usuario,foto`,{token:t})||[]:[];
+    mostrarModal(tipo,perfis.map(p=>({title:"@"+p.usuario,img:p.foto})));
+  }
+
 })();

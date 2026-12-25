@@ -475,3 +475,12 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-cover{width:48px;height:72px;border-radius:6px;background:#2c2370 center/cover;flex-shrink:0}
 .p-metas{display:flex;gap:1rem;margin:.5rem 0;font-size:.85rem}
 .p-metas input{background:#0c0a17;border:1px solid #9a7dff40;border-radius:8px;color:var(--mist);padding:.3rem;margin-left:.3rem}
+
+/* Modal de listas */
+.p-modal{position:fixed;inset:0;background:#0c0a17dd;z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.p-modal.open{display:flex}
+.p-modal-box{background:#15131f;border:1px solid #9a7dff50;border-radius:16px;padding:1rem;max-width:400px;width:100%;max-height:70vh;overflow-y:auto;position:relative}
+.p-close{position:absolute;top:.5rem;right:.8rem;background:none;border:0;color:var(--dim);font-size:1.4rem;cursor:pointer}
+.p-lista{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem}
+.p-item{display:flex;align-items:center;gap:.6rem;padding:.4rem;background:#0c0a17;border-radius:10px}
+.p-stat:hover,.p-nums>div:hover{background:#2c2370}
