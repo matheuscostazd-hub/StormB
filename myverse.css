@@ -531,3 +531,15 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-notif{font-size:.85rem;padding:.4rem 0;border-bottom:1px solid #2c2370;color:var(--mist)}
 .p-notif:last-child{border:none}
 .p-notif strong{color:#9a7dff}
+
+#notif-bell{position:fixed;top:1rem;right:1rem;z-index:9999;cursor:pointer}
+.bell-icon{font-size:1.5rem;filter:drop-shadow(0 0 4px #9a7dff)}
+.bell-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;background:#ff4d6a;border-radius:50%;border:2px solid #0c0a17}
+.bell-popup{position:absolute;top:2.2rem;right:0;width:280px;background:#181624;border:1px solid #9a7dff40;border-radius:12px;padding:.8rem;box-shadow:0 8px 32px #0008}
+.bell-popup h4{margin:0 0 .5rem;font-size:.9rem;color:#9a7dff}
+.bell-list{max-height:200px;overflow-y:auto}
+.bell-item{font-size:.8rem;padding:.4rem 0;border-bottom:1px solid #2c2370;color:var(--mist);margin:0}
+.bell-item:last-child{border:none}
+.bell-item.nova{background:#9a7dff15;margin:0 -.4rem;padding:.4rem;border-radius:6px}
+.bell-item strong{color:#9a7dff}
+.bell-vazio{font-size:.8rem;color:var(--dim);text-align:center;padding:.5rem}

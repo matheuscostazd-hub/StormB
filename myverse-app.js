@@ -9,7 +9,44 @@ $("nav").innerHTML='<a href="#home">Home</a>'+Object.entries(pages).map(([k,v])=
 Object.entries(pages).forEach(([k,v],i)=>{const a=document.createElement("a"),t=i*Math.PI/3-Math.PI/2;a.href="#"+k;a.textContent=v[0];a.style.left=50+39*Math.cos(t)+"%";a.style.top=50+39*Math.sin(t)+"%";$("orbit").append(a)});
 function route(){const k=location.hash.slice(1),p=pages[k];$("home").hidden=!!p;if(!p)$("home").hidden=false;$("profile").hidden=k!=="profile";$("music").hidden=k!=="music";$("cinema").hidden=k!=="cinema";const newsEl=$("news");if(newsEl)newsEl.hidden=k!=="news";$("page").hidden=!p||["profile","music","cinema","news"].includes(k);if(p&&k!=="news"){$("ptitle").textContent=p[0]+" chega nas próximas etapas";$("ptext").textContent=p[1]}
 document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+(p?k:"home")?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
-addEventListener("hashchange",route);route();document.documentElement.classList.add("ready");
+addEventListener("hashchange",route);route();
+
+// Sininho de notificações
+(function(){
+  const bell = document.createElement("div");
+  bell.id = "notif-bell";
+  bell.innerHTML = '<span class="bell-icon">🔔</span><span class="bell-dot" hidden></span><div class="bell-popup" hidden><h4>Notificações</h4><div class="bell-list"></div></div>';
+  document.body.appendChild(bell);
+  
+  const update = () => {
+    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
+    const sess = window.conta?.sessao?.() || {};
+    const minhas = notifs[sess.uid] || [];
+    const dot = bell.querySelector(".bell-dot");
+    const list = bell.querySelector(".bell-list");
+    const naoLidas = minhas.filter(n => !n.lida).length;
+    dot.hidden = naoLidas === 0;
+    list.innerHTML = "";
+    if (!minhas.length) { list.innerHTML = '<p class="bell-vazio">Nenhuma notificação</p>'; return; }
+    minhas.slice(-8).reverse().forEach(n => {
+      const p = document.createElement("p");
+      p.className = "bell-item" + (n.lida ? "" : " nova");
+      p.innerHTML = '<strong>@' + n.de + '</strong> ' + n.acao;
+      list.appendChild(p);
+    });
+  };
+  
+  bell.onmouseenter = () => { bell.querySelector(".bell-popup").hidden = false; };
+  bell.onmouseleave = () => { bell.querySelector(".bell-popup").hidden = true; };
+  bell.onclick = () => {
+    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
+    const sess = window.conta?.sessao?.() || {};
+    if (notifs[sess.uid]) { notifs[sess.uid].forEach(n => n.lida = true); localStorage.setItem("mv-notifs", JSON.stringify(notifs)); update(); }
+  };
+  
+  update();
+  setInterval(update, 5000);
+})();document.documentElement.classList.add("ready");
 function tick(){const d=new Date(),h=d.getHours();$("greet").textContent=h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";$("clock").textContent=d.toLocaleString("pt-BR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
 tick();setInterval(tick,10000);
 const n=$("name"),fit=()=>n.style.width=Math.max(4,n.value.length+1)+"ch";
