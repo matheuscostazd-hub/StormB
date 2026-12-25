@@ -217,7 +217,8 @@ music();queueMicrotask(loadArtists)})();
 function mostrarFoto(){const f=get("mv-foto","");$("foto").style.backgroundImage=f?`url("${f}")`:"";$("foto").classList.toggle("tem",!!f)}
 $("fotoin").onchange=e=>{const file=e.target.files[0];e.target.value="";if(!file)return;const img=new Image(),u=URL.createObjectURL(file);
 img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=320;const m=Math.min(img.width,img.height);
-c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);set("mv-foto",c.toDataURL("image/jpeg",.85));URL.revokeObjectURL(u);mostrarFoto()};
+c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);const data=c.toDataURL("image/jpeg",.85);set("mv-foto",data);URL.revokeObjectURL(u);mostrarFoto();
+if(window.conta){const s=conta.sessao();if(s)conta.pedir("/rest/v1/perfis?id=eq."+s.uid,{method:"PATCH",body:{foto:data}}).catch(()=>{})}};
 img.onerror=()=>{URL.revokeObjectURL(u);alert("Não consegui abrir essa imagem. Tente um JPG ou PNG.")};img.src=u};
 mostrarFoto();
 const dica=el("div",document.body);dica.id="dica";dica.hidden=true;

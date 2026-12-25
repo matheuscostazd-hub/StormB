@@ -49,7 +49,7 @@
     const cor = u.me ? "#c5b3ff" : "#9a7dff";
     const tam = u.me ? 58 : 44 + (u.afinidade || 0) * 10;
     const glow = 8 + (u.afinidade || 0) * 16;
-    const foto = u.me ? "" : `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`;
+    const foto = u.foto || (u.me ? "" : `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`);
     star.innerHTML = `<div class="glow" style="inset:-${glow}px;background:radial-gradient(circle,${cor}88,transparent 65%)"></div><div class="avatar" style="width:${tam}px;height:${tam}px;border-color:${cor};box-shadow:0 0 ${10+(u.afinidade||0)*14}px ${cor};background-image:url('${foto}')">${u.me ? "★" : ""}</div><span class="star-label">${u.usuario||"?"}</span>`;
     if (!u.me) star.onclick = () => popup(u);
   }
