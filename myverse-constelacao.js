@@ -166,6 +166,8 @@
         <div class="preview-cover" id="syn-cover"></div>
         <h4 id="syn-title"></h4>
         <p id="syn-text"></p>
+        <div id="syn-ratings" style="margin:.5rem 0;font-size:.85rem"></div>
+        <div id="syn-fala" style="margin:.4rem 0;font-size:.8rem;color:var(--dim)"></div>
         <div id="syn-trailer" style="margin:.6rem 0"></div>
         <div class="links">
           <a id="syn-tmdb" target="_blank">TMDB</a>
@@ -195,6 +197,25 @@
           if (d.overview) document.getElementById("syn-text").textContent = d.overview;
           const v = (d.videos?.results || []).find(x => x.site === "YouTube" && x.type === "Trailer");
           if (v) document.getElementById("syn-trailer").innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${v.key}" frameborder="0" allowfullscreen style="border-radius:10px"></iframe>`;
+          // OMDb ratings
+          const omdbKey = (typeof get === "function" && get("mv-omdb", "")) || "";
+          if (omdbKey && d.imdb_id) {
+            fetch(`https://www.omdbapi.com/?apikey=${omdbKey}&i=${d.imdb_id}`)
+              .then(r => r.json())
+              .then(o => {
+                if (o.Response === "True") {
+                  const rats = (o.Ratings || []).map(r => `${r.Source}: ${r.Value}`).join(" · ");
+                  document.getElementById("syn-ratings").innerHTML = rats || "";
+                  const imdb = parseFloat(o.imdbRating) || 0;
+                  let fala = "";
+                  if (imdb >= 8) fala = "O público está adorando. Muita gente chama de imperdível.";
+                  else if (imdb >= 7) fala = "Está sendo bem recebido. A maioria recomenda.";
+                  else if (imdb >= 6) fala = "Opiniões divididas, mas com pontos positivos.";
+                  else if (imdb > 0) fala = "Tem dividido o público. Alguns gostam, outros não tanto.";
+                  document.getElementById("syn-fala").textContent = fala;
+                }
+              }).catch(() => {});
+          }
         }).catch(() => {});
     }
   }
