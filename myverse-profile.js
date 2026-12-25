@@ -66,6 +66,10 @@
     const info=el("div",topo);
     el("h2",info,nome);
     const nums=el("div",info);nums.className="p-nums";
+    // Personalização
+    const pers=get("mv-pers",{bg:"padrao",borda:"nenhuma",part:"nenhuma"});
+    topo.dataset.bg=pers.bg;topo.dataset.borda=pers.borda;
+    if(pers.part!=="nenhuma")topo.classList.add("part-"+pers.part);
     [[soc.seguidores,"Seguidores"],[soc.seguindo,"Seguindo"]].forEach(([n,l])=>{
       const d=el("div",nums);d.style.cursor="pointer";
       el("strong",d,String(n));el("small",d,l);
@@ -183,6 +187,28 @@
     tmdb.onclick=()=>{const k=prompt("Cole sua chave do TMDB:");if(k){localStorage.setItem("mv-key",JSON.stringify(k));alert("Chave salva")}};
     const lb=el("button",cbtns,"Letterboxd");lb.className="p-btn";
     lb.onclick=()=>{const inp=document.createElement("input");inp.type="file";inp.accept=".zip,.csv";inp.onchange=e=>{if(e.target.files[0])alert("Arquivo selecionado: "+e.target.files[0].name+". Importe pelo Cinema.")};inp.click()};
+    // Painel de personalização
+    const persBox=el("div",prof);persBox.className="p-box";
+    el("h3",persBox,"Personalizar");
+    const salvar=()=>{localStorage.setItem("mv-pers",JSON.stringify(pers));location.reload()};
+    el("p",persBox,"Fundo").style.margin="0 0 .3rem";
+    const bgs=el("div",persBox);bgs.className="p-opts";
+    [["padrao","Padrão"],["roxo","Roxo"],["azul","Azul"],["verde","Verde"]].forEach(([v,l])=>{
+      const b=el("button",bgs,l);b.className="p-opt"+(pers.bg===v?" on":"");
+      b.onclick=()=>{pers.bg=v;salvar()};
+    });
+    el("p",persBox,"Borda").style.margin=".6rem 0 .3rem";
+    const bords=el("div",persBox);bords.className="p-opts";
+    [["nenhuma","Nenhuma"],["neon","Neon"],["dupla","Dupla"],["tracejada","Tracejada"]].forEach(([v,l])=>{
+      const b=el("button",bords,l);b.className="p-opt"+(pers.borda===v?" on":"");
+      b.onclick=()=>{pers.borda=v;salvar()};
+    });
+    el("p",persBox,"Partículas").style.margin=".6rem 0 .3rem";
+    const parts=el("div",persBox);parts.className="p-opts";
+    [["nenhuma","Nenhuma"],["estrelas","Estrelas"],["brilho","Brilho"]].forEach(([v,l])=>{
+      const b=el("button",parts,l);b.className="p-opt"+(pers.part===v?" on":"");
+      b.onclick=()=>{pers.part=v;salvar()};
+    });
   }
 
   addEventListener("hashchange",()=>{if(location.hash==="#profile")montar()});
