@@ -26,34 +26,32 @@ const el=(tag,pai,texto,classe)=>{const e=document.createElement(tag);if(texto)e
 const seguro=s=>typeof s==="string"&&/^(https:\/\/|data:image\/)[^"\s]+$/.test(s);
 const abrir=async src=>{if(!seguro(src))return null;try{let url=src;if(src.startsWith("https:")){const r=await fetch(src,{cache:"reload"});if(!r.ok)return null;url=URL.createObjectURL(await r.blob())}
 return await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=url})}catch(e){return null}};
-async function card(v,usuario,pai){const tela=el("canvas",pai);tela.width=1080;tela.height=1920;tela.setAttribute("role","img");tela.setAttribute("aria-label","Card de "+v.nome);
-const bC=el("button",pai,"Compartilhar meu card"),bB=el("button",pai,"Baixar card","mais");bC.disabled=bB.disabled=true;
-const lista=[...(v.filmes||[]),...(v.assistidos||[])].filter((x,i,l)=>l.findIndex(y=>y.t===x.t)===i).slice(0,4);
-const [foto,...capas]=await Promise.all([abrir(v.foto),...lista.map(x=>abrir(x.i))]);try{await document.fonts.ready}catch(e){}
-const c=tela.getContext("2d"),F="'Plus Jakarta Sans',system-ui,sans-serif";
-const txt=(t,x,y,tam,cor="#eeebfa",peso=800,max=960)=>{c.fillStyle=cor;c.font=`${peso} ${tam}px ${F}`;c.textAlign="center";c.fillText(t,x,y,max)};
-const cobre=(i,x,y,w,h)=>{const e=Math.max(w/i.width,h/i.height),sw=w/e,sh=h/e;c.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,x,y,w,h)};
-const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#2c2370");g.addColorStop(.5,"#0c0a17");c.fillStyle=g;c.fillRect(0,0,1080,1920);
-txt("MYVERSE",540,80,36,"#b39dff");
-c.save();c.beginPath();c.arc(200,180,70,0,7);c.fillStyle="#2c2370";c.fill();c.clip();if(foto)cobre(foto,130,110,140,140);else txt(String(v.nome)[0].toUpperCase(),200,200,60);c.restore();
-txt(v.nome,340,170,48,"#eeebfa",800,600);txt("Meu universo no MYVERSE",340,210,22,"#a7a2bf",400,600);
-let y=280;
-if((v.filmes||[]).length){txt("Top 5 filmes",80,y,24,"#9a7dff",700,900);c.textAlign="left";
-(v.filmes||[]).slice(0,5).forEach((f,i)=>{const x=80+i*190;c.fillStyle="#181624";c.fillRect(x,y+20,170,250);if(capas[i])cobre(capas[i],x,y+20,170,250);txt((i+1)+". "+(f.t||"").slice(0,12),x,y+290,16,"#eeebfa",400,160)});
-y+=340}
-if((v.musicas||[]).length){txt("Top 5 músicas",80,y,24,"#9a7dff",700,900);(v.musicas||[]).slice(0,5).forEach((m,i)=>txt((i+1)+". "+(m.t||""),80,y+40+i*32,22,"#eeebfa",500,900));y+=200}
-if(v.vibe){txt("Minha música preferida",80,y,24,"#9a7dff",700,900);txt(v.vibe.t||"",80,y+36,26,"#eeebfa",500,900);y+=80}
-if((v.recentes||[]).length){txt("Assistidos recentes",80,y,24,"#9a7dff",700,900);(v.recentes||[]).slice(0,4).forEach((r,i)=>txt("• "+(r.t||""),80,y+36+i*28,20,"#eeebfa",400,900));y+=160}
-txt("Filmes em "+new Date().getFullYear(),80,y,24,"#9a7dff",700,900);txt("Assistidos: "+(v.assistidos||[]).length,80,y+36,24,"#eeebfa",500,900);y+=70;
-if(v.meta&&v.progresso){const pm=v.meta.mes?Math.min(100,Math.round(v.progresso.mes/v.meta.mes*100)):0;const pa=v.meta.ano?Math.min(100,Math.round(v.progresso.ano/v.meta.ano*100)):0;
-if(v.meta.mes){txt("Meta do mês: "+v.progresso.mes+" de "+v.meta.mes,80,y,22,"#eeebfa",600,700);txt(pm+"%",900,y,22,"#9a7dff",700,100);c.fillStyle="#2c2370";c.fillRect(80,y+10,800,16);c.fillStyle=pm>=100?"#2d6a4f":"#9a7dff";c.fillRect(80,y+10,800*pm/100,16);y+=50}
-if(v.meta.ano){txt("Meta do ano: "+v.progresso.ano+" de "+v.meta.ano,80,y,22,"#eeebfa",600,700);txt(pa+"%",900,y,22,"#9a7dff",700,100);c.fillStyle="#2c2370";c.fillRect(80,y+10,800,16);c.fillStyle=pa>=100?"#2d6a4f":"#9a7dff";c.fillRect(80,y+10,800*pa/100,16);y+=50}}
-txt(location.host+"/perfil.html?u="+usuario,540,1880,24,"#a7a2bf",400);c.textAlign="center";
-const nome=`myverse-${usuario}.png`,blob=()=>new Promise(ok=>tela.toBlob(ok,"image/png"));
-const baixar=async()=>{const b=await blob();if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click()};
-let pronto=await blob();bC.disabled=bB.disabled=false;bB.onclick=baixar;
-bC.onclick=async()=>{const file=pronto&&new File([pronto],nome,{type:"image/png"});
-if(file&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],url:location.href})}catch(e){}}else baixar()}}
+async function card(v,usuario,pai){
+const tela=el("canvas",pai);tela.width=720;tela.height=1400;tela.style.cssText="width:100%;max-width:320px;border-radius:16px;margin:1rem auto;display:block";
+tela.setAttribute("role","img");tela.setAttribute("aria-label","Card de "+v.nome);
+const bC=el("button",pai,"Compartilhar"),bB=el("button",pai,"Baixar","mais");
+const capas=await Promise.all((v.filmes||[]).slice(0,5).map(f=>abrir(f.i)));
+const foto=await abrir(v.foto);
+const c=tela.getContext("2d");
+const g=c.createLinearGradient(0,0,0,1400);g.addColorStop(0,"#2c2370");g.addColorStop(.6,"#0c0a17");c.fillStyle=g;c.fillRect(0,0,720,1400);
+c.fillStyle="#b39dff";c.font="700 28px sans-serif";c.textAlign="center";c.fillText("MYVERSE",360,50);
+if(foto){c.save();c.beginPath();c.arc(100,130,50,0,7);c.clip();c.drawImage(foto,50,80,100,100);c.restore()}
+c.fillStyle="#eeebfa";c.font="800 36px sans-serif";c.textAlign="left";c.fillText(v.nome||"",170,120);
+c.fillStyle="#a7a2bf";c.font="400 18px sans-serif";c.fillText("@"+usuario,170,145);
+let y=200;
+if((v.filmes||[]).length){c.fillStyle="#9a7dff";c.font="700 20px sans-serif";c.fillText("Top 5 filmes",40,y);y+=15;
+(v.filmes||[]).slice(0,5).forEach((f,i)=>{const x=40+i*130;c.fillStyle="#181624";c.fillRect(x,y,120,170);if(capas[i]){c.save();c.beginPath();c.rect(x,y,120,170);c.clip();c.drawImage(capas[i],x,y,120,170);c.restore()}c.fillStyle="#eeebfa";c.font="400 12px sans-serif";c.fillText((i+1)+". "+(f.t||"").slice(0,14),x,y+185)});y+=210}
+if((v.musicas||[]).length){c.fillStyle="#9a7dff";c.font="700 20px sans-serif";c.fillText("Top 5 músicas",40,y);y+=25;(v.musicas||[]).slice(0,5).forEach((m,i)=>{c.fillStyle="#eeebfa";c.font="400 16px sans-serif";c.fillText((i+1)+". "+(m.t||"").slice(0,40),40,y);y+=24});y+=10}
+if(v.vibe){c.fillStyle="#9a7dff";c.font="700 18px sans-serif";c.fillText("Música preferida",40,y);y+=22;c.fillStyle="#eeebfa";c.font="400 16px sans-serif";c.fillText(v.vibe.t||"",40,y);y+=30}
+if((v.recentes||[]).length){c.fillStyle="#9a7dff";c.font="700 18px sans-serif";c.fillText("Assistidos recentes",40,y);y+=22;(v.recentes||[]).slice(0,4).forEach(r=>{c.fillStyle="#eeebfa";c.font="400 15px sans-serif";c.fillText("• "+(r.t||"").slice(0,35),40,y);y+=20});y+=10}
+if(v.meta&&v.progresso){const pm=v.meta.mes?Math.min(100,Math.round(v.progresso.mes/+v.meta.mes*100)):0;const pa=v.meta.ano?Math.min(100,Math.round(v.progresso.ano/+v.meta.ano*100)):0;
+if(v.meta.mes){c.fillStyle="#eeebfa";c.font="600 16px sans-serif";c.fillText("Meta mês: "+v.progresso.mes+"/"+v.meta.mes+" ("+pm+"%)",40,y);c.fillStyle="#2c2370";c.fillRect(40,y+8,400,12);c.fillStyle=pm>=100?"#2d6a4f":"#9a7dff";c.fillRect(40,y+8,400*pm/100,12);y+=35}
+if(v.meta.ano){c.fillStyle="#eeebfa";c.font="600 16px sans-serif";c.fillText("Meta ano: "+v.progresso.ano+"/"+v.meta.ano+" ("+pa+"%)",40,y);c.fillStyle="#2c2370";c.fillRect(40,y+8,400,12);c.fillStyle=pa>=100?"#2d6a4f":"#9a7dff";c.fillRect(40,y+8,400*pa/100,12);y+=35}}
+c.fillStyle="#a7a2bf";c.font="400 14px sans-serif";c.textAlign="center";c.fillText(location.host,360,1380);
+const blob=()=>new Promise(ok=>tela.toBlob(ok,"image/png"));
+bB.onclick=async()=>{const b=await blob();if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="myverse-"+usuario+".png";a.click()};
+bC.onclick=async()=>{const b=await blob();if(b&&navigator.canShare){try{await navigator.share({files:[new File([b],"card.png",{type:"image/png"})]})}catch(e){}}else bB.click()};
+}
 (async()=>{try{const r=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/perfis?usuario=eq.${u}&publico=is.true&select=usuario,vitrine`,{headers:{apikey:CHAVE}}):null;
 if(r&&!r.ok)throw 0;const d=r&&(await r.json())[0];
 if(!d||!d.vitrine){const rc=/^[a-z0-9_]{3,20}$/.test(u)?await fetch(`${URL_SB}/rest/v1/rpc/capa_perfil`,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({nome_usuario:u})}):null;
