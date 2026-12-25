@@ -34,12 +34,21 @@ const c=tela.getContext("2d"),F="'Plus Jakarta Sans',system-ui,sans-serif";
 const txt=(t,x,y,tam,cor="#eeebfa",peso=800,max=960)=>{c.fillStyle=cor;c.font=`${peso} ${tam}px ${F}`;c.textAlign="center";c.fillText(t,x,y,max)};
 const cobre=(i,x,y,w,h)=>{const e=Math.max(w/i.width,h/i.height),sw=w/e,sh=h/e;c.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,x,y,w,h)};
 const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#2c2370");g.addColorStop(.5,"#0c0a17");c.fillStyle=g;c.fillRect(0,0,1080,1920);
-txt("MYVERSE",540,110,42,"#b39dff");
-c.save();c.beginPath();c.arc(540,320,150,0,7);c.fillStyle="#2c2370";c.fill();c.clip();if(foto)cobre(foto,390,170,300,300);else txt(String(v.nome)[0].toUpperCase(),540,355,110);c.restore();
-txt(v.nome,540,565,68);txt("@"+usuario,540,625,36,"#a7a2bf",400);
-(v.stats||[]).slice(0,4).forEach(([n,r],i)=>{const x=165+i*250;txt(String(n),x,740,58,"#eeebfa",800,230);txt(r,x,790,26,"#a7a2bf",400,230)});
-capas.forEach((img,i)=>{const x=130+(i%2)*420,y=850+Math.floor(i/2)*480;if(img)cobre(img,x,y,400,460);else{c.fillStyle="#181624";c.fillRect(x,y,400,460);txt(lista[i].t,x+200,y+230,30,"#eeebfa",700,360)}});
-txt(location.host+"/perfil.html?u="+usuario,540,1870,30,"#a7a2bf",400);
+txt("MYVERSE",540,80,36,"#b39dff");
+c.save();c.beginPath();c.arc(200,180,70,0,7);c.fillStyle="#2c2370";c.fill();c.clip();if(foto)cobre(foto,130,110,140,140);else txt(String(v.nome)[0].toUpperCase(),200,200,60);c.restore();
+txt(v.nome,340,170,48,"#eeebfa",800,600);txt("Meu universo no MYVERSE",340,210,22,"#a7a2bf",400,600);
+let y=280;
+if((v.filmes||[]).length){txt("Top 5 filmes",80,y,24,"#9a7dff",700,900);c.textAlign="left";
+(v.filmes||[]).slice(0,5).forEach((f,i)=>{const x=80+i*190;c.fillStyle="#181624";c.fillRect(x,y+20,170,250);if(capas[i])cobre(capas[i],x,y+20,170,250);txt((i+1)+". "+(f.t||"").slice(0,12),x,y+290,16,"#eeebfa",400,160)});
+y+=340}
+if((v.musicas||[]).length){txt("Top 5 músicas",80,y,24,"#9a7dff",700,900);(v.musicas||[]).slice(0,5).forEach((m,i)=>txt((i+1)+". "+(m.t||""),80,y+40+i*32,22,"#eeebfa",500,900));y+=200}
+if(v.vibe){txt("Minha música preferida",80,y,24,"#9a7dff",700,900);txt(v.vibe.t||"",80,y+36,26,"#eeebfa",500,900);y+=80}
+if((v.recentes||[]).length){txt("Assistidos recentes",80,y,24,"#9a7dff",700,900);(v.recentes||[]).slice(0,4).forEach((r,i)=>txt("• "+(r.t||""),80,y+36+i*28,20,"#eeebfa",400,900));y+=160}
+txt("Filmes em "+new Date().getFullYear(),80,y,24,"#9a7dff",700,900);txt("Assistidos: "+(v.assistidos||[]).length,80,y+36,24,"#eeebfa",500,900);y+=70;
+if(v.meta&&v.progresso){const pm=v.meta.mes?Math.min(100,Math.round(v.progresso.mes/v.meta.mes*100)):0;const pa=v.meta.ano?Math.min(100,Math.round(v.progresso.ano/v.meta.ano*100)):0;
+if(v.meta.mes){txt("Meta do mês: "+v.progresso.mes+" de "+v.meta.mes,80,y,22,"#eeebfa",600,700);txt(pm+"%",900,y,22,"#9a7dff",700,100);c.fillStyle="#2c2370";c.fillRect(80,y+10,800,16);c.fillStyle=pm>=100?"#2d6a4f":"#9a7dff";c.fillRect(80,y+10,800*pm/100,16);y+=50}
+if(v.meta.ano){txt("Meta do ano: "+v.progresso.ano+" de "+v.meta.ano,80,y,22,"#eeebfa",600,700);txt(pa+"%",900,y,22,"#9a7dff",700,100);c.fillStyle="#2c2370";c.fillRect(80,y+10,800,16);c.fillStyle=pa>=100?"#2d6a4f":"#9a7dff";c.fillRect(80,y+10,800*pa/100,16);y+=50}}
+txt(location.host+"/perfil.html?u="+usuario,540,1880,24,"#a7a2bf",400);c.textAlign="center";
 const nome=`myverse-${usuario}.png`,blob=()=>new Promise(ok=>tela.toBlob(ok,"image/png"));
 const baixar=async()=>{const b=await blob();if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nome;a.click()};
 let pronto=await blob();bC.disabled=bB.disabled=false;bB.onclick=baixar;
