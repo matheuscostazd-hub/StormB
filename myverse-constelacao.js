@@ -63,55 +63,92 @@
     let ov = document.getElementById("ov-const");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "ov-const"; ov.className = "overlay";
-      ov.innerHTML = `<div class="popup"><button class="close-btn">×</button><div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div><h4>Constelação dela</h4><div class="mini-space" id="pop-mini" style="height:120px"></div><h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div><h4>Atividades</h4><div class="activities" id="pop-at"></div><button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
+      ov.innerHTML = `<div class="popup"><button class="close-btn">×</button>
+        <div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div>
+        <h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div>
+        <h4>Gostos em comum</h4><div class="top5" id="pop-comum"></div>
+        <h4>Recomendações do universo dela</h4><div class="top5" id="pop-recs"></div>
+        <h4>Atividades recentes</h4><div class="activities" id="pop-at"></div>
+        <button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
       document.body.append(ov);
       ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
       ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
     }
     document.getElementById("pop-nm").textContent = "@" + u.usuario;
-    document.getElementById("pop-af").textContent = u.em_comum ? u.em_comum + " em comum com você" : "Descubra o universo";
+    document.getElementById("pop-af").textContent = "O que conecta seus universos";
     document.getElementById("pop-av").textContent = (u.usuario||"?")[0].toUpperCase();
-    document.getElementById("pop-conn").innerHTML = `<div class="conn-item">Interesses em comum: <strong>${u.em_comum||0}</strong></div><div class="conn-item">Afinidade: <strong>${Math.round((u.afinidade||0)*100)}%</strong></div>`;
-    const mini = document.getElementById("pop-mini");
-    mini.innerHTML = '<svg class="lines"></svg>';
-    const at = document.getElementById("pop-at");
-    at.innerHTML = '<p class="sb-vazio">Carregando…</p>';
+    document.getElementById("pop-conn").innerHTML = `<div class="conn-item">Vocês compartilham <strong>${u.em_comum||0}</strong> interesses.</div><div class="conn-item">Afinidade: <strong>${Math.round((u.afinidade||0)*100)}%</strong></div>`;
+    document.getElementById("pop-comum").innerHTML = '<p class="sb-vazio">Carregando…</p>';
+    document.getElementById("pop-recs").innerHTML = "";
+    document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Carregando…</p>';
     ov.classList.add("open");
     try {
-      // Mini constelação: quem essa pessoa segue
-      const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=6`) || [];
-      const svg = mini.querySelector("svg");
-      criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true });
-      if (segue.length) {
-        const ids = segue.map(x => x.seguido_id).join(",");
-        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=usuario`) || [];
-        const pos = [[25,30],[75,28],[30,72],[70,70],[50,18]];
-        perfis.slice(0,5).forEach((p, i) => {
-          const [x, y] = pos[i] || [40, 50];
-          criarMini(mini, svg, { usuario: p.usuario, x, y });
-          linha(svg, 50, 50, x, y, 0.4);
-        });
-      }
-      // Atividades com nota e texto
-      const ativ = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=tipo,item_titulo,item_img,detalhe&order=criado_em.desc&limit=10`) || [];
+      const s = sessao();
+      const meuId = s?.uid || s?.user?.id;
+      // Meus filmes
+      const meus = await pedir(`/rest/v1/curtidas?user_id=eq.${meuId}&select=item_url,item_titulo,item_img`) || [];
+      const meusUrls = new Set(meus.map(x => x.item_url));
+      // Filmes dela
+      const delas = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=tipo,item_url,item_titulo,item_img,detalhe&order=criado_em.desc&limit=20`) || [];
+      // Gostos em comum
+      const comum = delas.filter(d => meusUrls.has(d.item_url));
+      const comumBox = document.getElementById("pop-comum");
+      comumBox.textContent = "";
+      if (!comum.length) comumBox.innerHTML = '<p class="sb-vazio">Nenhum em comum ainda.</p>';
+      else comum.slice(0,6).forEach(c => {
+        const item = el("div", comumBox); item.className = "top-item shared";
+        if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
+        el("p", item, c.item_titulo);
+      });
+      // Recomendações (ela tem, você não)
+      const recs = delas.filter(d => !meusUrls.has(d.item_url));
+      const recsBox = document.getElementById("pop-recs");
+      recsBox.textContent = "";
+      if (!recs.length) recsBox.innerHTML = '<p class="sb-vazio">Nenhuma nova por enquanto.</p>';
+      else recs.slice(0,6).forEach(c => {
+        const item = el("div", recsBox); item.className = "top-item";
+        if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
+        el("p", item, c.item_titulo);
+      });
+      // Atividades
+      const at = document.getElementById("pop-at");
       at.textContent = "";
-      if (!ativ.length) { at.innerHTML = '<p class="sb-vazio">Sem atividades.</p>'; return; }
-      ativ.forEach(a => {
+      if (!delas.length) { at.innerHTML = '<p class="sb-vazio">Sem atividades.</p>'; return; }
+      delas.slice(0,8).forEach(a => {
         const c = el("div", at); c.className = "activity";
         if (a.item_img) { const img = el("div", c); img.className = "cover"; img.style.backgroundImage = `url(${a.item_img})`; }
         const info = el("div", c); info.className = "info";
         const acao = a.tipo==="avaliacao"?"avaliou":a.tipo==="favorito"?"favoritou":a.tipo==="assistido"?"assistiu":"curtiu";
-        el("div", info, acao).className = "who";
+        el("div", info, "@"+u.usuario+" "+acao).className = "who";
         el("div", info, a.item_titulo).className = "title";
         if (a.detalhe) {
           const m = String(a.detalhe).match(/^(\d)★/);
-          if (m) el("div", info, "★".repeat(+m[1]) + "☆".repeat(5-+m[1])).className = "who";
+          if (m) el("div", info, "★".repeat(+m[1])+"☆".repeat(5-+m[1])).className = "who";
           const txt = String(a.detalhe).replace(/^\d★\s*—?\s*/, "");
           if (txt) el("div", info, txt).className = "synopsis";
         }
+        const btns = el("div", info); btns.className = "actions-mini";
+        const det = el("button", btns, "Detalhes");
+        det.onclick = (e) => { e.stopPropagation(); abrirDetalhe(a); };
       });
-    } catch { at.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+    } catch { document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
     document.getElementById("pop-btn").onclick = () => { ov.classList.remove("open"); location.hash = "#profile"; };
+  }
+
+  function abrirDetalhe(a) {
+    let mod = document.getElementById("syn-modal");
+    if (!mod) {
+      mod = document.createElement("div"); mod.id = "syn-modal"; mod.className = "synopsis-modal";
+      mod.innerHTML = `<div class="synopsis-box"><div class="preview-cover" id="syn-cover"></div><h4 id="syn-title"></h4><p id="syn-text"></p><div class="links"><a id="syn-tmdb" target="_blank">TMDB</a></div><button class="add-fav" id="syn-add">+ Adicionar aos favoritos</button><button onclick="document.getElementById('syn-modal').classList.remove('open')" style="margin-top:.6rem;width:100%;background:transparent;border:1px solid #9a7dff40;color:var(--mist);border-radius:99px;padding:.5rem;cursor:pointer">Fechar</button></div>`;
+      document.body.append(mod);
+      mod.onclick = (e) => { if (e.target === mod) mod.classList.remove("open"); };
+    }
+    document.getElementById("syn-title").textContent = a.item_titulo;
+    document.getElementById("syn-text").textContent = a.detalhe || "Sem sinopse disponível.";
+    if (a.item_img) document.getElementById("syn-cover").style.backgroundImage = `url(${a.item_img})`;
+    document.getElementById("syn-tmdb").href = a.item_url || "#";
+    document.getElementById("syn-add").onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: a.item_titulo, url: a.item_url, img: a.item_img, tipo: "favorito" }); alert("Adicionado!"); };
+    mod.classList.add("open");
   }
 
   function criarMini(pai, svg, u) {

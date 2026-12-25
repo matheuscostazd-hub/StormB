@@ -346,3 +346,24 @@ svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .activity .title{font-size:.95rem;font-weight:700;margin:.15rem 0}
 .activity .synopsis{font-size:.75rem;color:var(--dim);line-height:1.35}
 .profile-btn{display:block;width:100%;background:var(--violet);color:#0c0a17;border:0;border-radius:99px;padding:.8rem;font-weight:700;margin-top:1rem;cursor:pointer}
+
+/* Top5 e recomendações */
+.top5{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.5rem}
+.top5::-webkit-scrollbar{display:none}
+.top-item{flex:0 0 60px;background:#0c0a17;border:1px solid #9a7dff40;border-radius:8px;overflow:hidden}
+.top-item.shared{border-color:#9a7dff;box-shadow:0 0 6px #9a7dff40}
+.top-item .ph{aspect-ratio:2/3;background:#2c2370 center/cover}
+.top-item p{font-size:.6rem;padding:.2rem .3rem;margin:0;line-height:1.2}
+.actions-mini{margin-top:.4rem;display:flex;gap:.4rem}
+.actions-mini button{background:transparent;border:1px solid #9a7dff50;color:var(--mist);border-radius:99px;padding:.2rem .6rem;font-size:.65rem;cursor:pointer}
+
+/* Modal de detalhes */
+.synopsis-modal{position:fixed;inset:0;background:#0c0a17ee;z-index:200;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.synopsis-modal.open{display:flex}
+.synopsis-box{background:#15131f;border:1px solid #9a7dff50;border-radius:16px;padding:1.2rem;max-width:360px;width:100%;text-align:center}
+.preview-cover{width:140px;height:210px;border-radius:12px;background:#2c2370 center/cover;margin:0 auto .6rem;box-shadow:0 8px 24px #000a}
+.synopsis-box h4{margin-bottom:.4rem;font-size:1.1rem}
+.synopsis-box p{color:var(--dim);font-size:.9rem;line-height:1.5;margin-bottom:1rem;text-align:left}
+.synopsis-box .links{display:flex;gap:.5rem}
+.synopsis-box .links a{flex:1;text-align:center;background:var(--violet);color:#0c0a17;text-decoration:none;border-radius:99px;padding:.5rem;font-weight:700;font-size:.85rem}
+.add-fav{width:100%;background:transparent;border:1px solid #9a7dff50;color:var(--mist);border-radius:99px;padding:.6rem;margin-top:.6rem;font-weight:600;cursor:pointer}
