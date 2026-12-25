@@ -427,3 +427,18 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 #uni-canvas{border-radius:20px}
 .constellation{cursor:pointer}
 .constellation:hover{box-shadow:0 0 40px #9a7dff30}
+
+/* Profile reestruturado */
+.prof-topo{display:flex;gap:1.2rem;align-items:flex-start;padding:1rem;background:radial-gradient(ellipse at 30% 20%,#1a1630,#0c0a17);border-radius:20px;margin-bottom:1rem;border:1px solid #9a7dff30}
+.prof-foto{width:90px;height:90px;border-radius:50%;background:#2c2370 center/cover;border:2px solid #9a7dff;box-shadow:0 0 20px #9a7dff40;flex-shrink:0}
+.prof-info{flex:1;min-width:0}
+.prof-info h2{margin:0 0 .6rem;font-size:1.4rem}
+.prof-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:.5rem}
+.stat{background:#0c0a17;border:1px solid #9a7dff30;border-radius:12px;padding:.5rem;text-align:center}
+.stat strong{display:block;font-size:1.2rem;color:#c5b3ff}
+.stat small{font-size:.65rem;color:var(--dim)}
+.prof-conn{margin:1rem 0;padding:1rem;background:#15131f;border-radius:16px;border:1px solid #9a7dff30}
+.prof-conn h3{margin:0 0 .6rem;font-size:.95rem}
+.conn-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.conn-btns button{background:#2c2370;border:1px solid #9a7dff50;color:var(--mist);border-radius:99px;padding:.5rem 1rem;font-weight:600;cursor:pointer}
+.conn-btns button:hover{background:#9a7dff;color:#0c0a17}
