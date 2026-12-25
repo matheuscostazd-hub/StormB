@@ -298,3 +298,13 @@ body{padding-bottom:13rem}
 .n-stars{margin:0;color:var(--violet);font-size:.95rem;letter-spacing:.05em}
 .n-relato{margin:0;color:var(--dim);font-size:.88rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .n-resenha .n-body{padding:.2rem 1rem 1rem}
+
+
+/* Stats de seguidores no perfil */
+.perfil-stats{display:flex;gap:1rem;justify-content:center;margin:1rem 0}
+.perfil-stats .stat{background:#15131f;border:1px solid #9a7dff30;border-radius:14px;padding:.7rem 1.2rem;cursor:pointer;color:var(--mist);text-align:center}
+.perfil-stats .stat:hover{border-color:var(--violet)}
+.perfil-stats .stat strong{display:block;font-size:1.3rem;color:var(--violet)}
+.perfil-stats .stat span{font-size:.8rem;color:var(--dim)}
+#lista-social{border:0;padding:0;background:transparent;max-width:92vw}
+#lista-social::backdrop{background:#0c0a17dd}

@@ -282,4 +282,74 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   addEventListener("hashchange", () => { if (location.hash === "#home" || location.hash === "") carregarFeed(); });
+
+  // ——— Stats no Profile ———
+  async function carregarStatsPerfil() {
+    const s = sessao();
+    if (!s) return;
+    const uid = s.uid || s.user?.id;
+    if (!uid) return;
+    const ficha = document.getElementById("ficha");
+    if (!ficha || ficha.dataset.stats) return;
+    ficha.dataset.stats = "1";
+    try {
+      const [seguindo, seguidores] = await Promise.all([
+        pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&select=seguido_id`),
+        pedir(`/rest/v1/seguidores?seguido_id=eq.${uid}&select=seguidor_id`),
+      ]);
+      const nSeguindo = seguindo?.length || 0;
+      const nSeguidores = seguidores?.length || 0;
+      const box = document.createElement("div");
+      box.className = "perfil-stats";
+      box.innerHTML = `<button type="button" class="stat" id="stat-seguindo"><strong>${nSeguindo}</strong><span>seguindo</span></button><button type="button" class="stat" id="stat-seguidores"><strong>${nSeguidores}</strong><span>seguidores</span></button>`;
+      ficha.prepend(box);
+      box.querySelector("#stat-seguindo").onclick = () => abrirLista("seguindo", uid);
+      box.querySelector("#stat-seguidores").onclick = () => abrirLista("seguidores", uid);
+    } catch {}
+  }
+
+  async function abrirLista(tipo, uid) {
+    let dlg = document.getElementById("lista-social");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "lista-social";
+      dlg.innerHTML = `<div class="sb-box"><button type="button" class="sb-fechar">×</button><h3 id="lista-titulo"></h3><div id="lista-conteudo"></div></div>`;
+      document.body.append(dlg);
+      dlg.querySelector(".sb-fechar").onclick = () => dlg.close();
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    const titulo = dlg.querySelector("#lista-titulo");
+    const conteudo = dlg.querySelector("#lista-conteudo");
+    titulo.textContent = tipo === "seguindo" ? "Seguindo" : "Seguidores";
+    conteudo.innerHTML = '<p class="sb-vazio">Carregando…</p>';
+    dlg.showModal();
+    try {
+      const campo = tipo === "seguindo" ? "seguidor_id" : "seguido_id";
+      const outro = tipo === "seguindo" ? "seguido_id" : "seguidor_id";
+      const rel = await pedir(`/rest/v1/seguidores?${campo}=eq.${uid}&select=${outro}`);
+      if (!rel?.length) { conteudo.innerHTML = '<p class="sb-vazio">Ninguém ainda.</p>'; return; }
+      const ids = rel.map(x => x[outro]).join(",");
+      const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario`);
+      conteudo.textContent = "";
+      (perfis || []).forEach((p) => {
+        const linha = el("div", conteudo); linha.className = "sb-user";
+        el("span", linha, "@" + p.usuario).className = "sb-nome";
+        if (tipo === "seguindo") {
+          const btn = el("button", linha, "Deixar de seguir");
+          btn.type = "button"; btn.className = "sb-seguir";
+          btn.onclick = async () => {
+            btn.disabled = true; btn.textContent = "…";
+            try {
+              await pedir(`/rest/v1/seguidores?seguidor_id=eq.${uid}&seguido_id=eq.${p.id}`, { method: "DELETE" });
+              linha.remove();
+            } catch { btn.disabled = false; btn.textContent = "Deixar de seguir"; }
+          };
+        }
+      });
+    } catch { conteudo.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+  }
+
+  addEventListener("hashchange", () => { if (location.hash === "#profile") carregarStatsPerfil(); });
+  if (location.hash === "#profile") carregarStatsPerfil();
+
 })();
