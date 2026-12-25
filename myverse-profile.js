@@ -69,6 +69,8 @@
     // Personalização
     const pers=get("mv-pers",{bg:"padrao",borda:"nenhuma",part:"nenhuma"});
     topo.dataset.bg=pers.bg;topo.dataset.borda=pers.borda;
+    if(pers.bg==="custom"&&pers.cor)topo.style.background=pers.cor;
+    if(pers.bg==="img"&&pers.img)topo.style.backgroundImage=`url(${pers.img})`;
     if(pers.part!=="nenhuma")topo.classList.add("part-"+pers.part);
     [[soc.seguidores,"Seguidores"],[soc.seguindo,"Seguindo"]].forEach(([n,l])=>{
       const d=el("div",nums);d.style.cursor="pointer";
@@ -197,6 +199,17 @@
       const b=el("button",bgs,l);b.className="p-opt"+(pers.bg===v?" on":"");
       b.onclick=()=>{pers.bg=v;salvar()};
     });
+    const corBox=el("div",persBox);corBox.style.marginTop=".5rem";
+    el("span",corBox,"Cor personalizada: ");
+    const corInp=el("input",corBox);corInp.type="color";corInp.value=pers.cor||"#1a1630";
+    corInp.oninput=()=>{pers.bg="custom";pers.cor=corInp.value;salvar()};
+    const imgBox=el("div",persBox);imgBox.style.marginTop=".5rem";
+    const imgBtn=el("button",imgBox,"Enviar imagem de fundo");imgBtn.className="p-opt";
+    imgBtn.onclick=()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.onchange=e=>{
+      const f=e.target.files[0];if(!f)return;
+      const r=new FileReader();r.onload=()=>{pers.bg="img";pers.img=r.result;salvar()};r.readAsDataURL(f);
+    };inp.click()};
+    if(pers.bg==="img"&&pers.img){const limpar=el("button",imgBox,"Remover imagem");limpar.className="p-opt";limpar.style.marginLeft=".4rem";limpar.onclick=()=>{pers.bg="padrao";delete pers.img;salvar()}}
     el("p",persBox,"Borda").style.margin=".6rem 0 .3rem";
     const bords=el("div",persBox);bords.className="p-opts";
     [["nenhuma","Nenhuma"],["neon","Neon"],["dupla","Dupla"],["tracejada","Tracejada"]].forEach(([v,l])=>{
