@@ -24,9 +24,11 @@
 
     const sec = document.createElement("section");
     sec.className = "constellation";
-    sec.innerHTML = `<h2>Constelações</h2><p class="sub">Toque em uma estrela para ver os gostos</p><div class="mini-space" id="mini-space"><svg class="lines" id="lines"></svg></div>`;
+    sec.innerHTML = `<canvas id="uni-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas><h2>Constelações</h2><p class="sub">Toque em uma estrela para ver os gostos</p><div class="mini-space" id="mini-space"><svg class="lines" id="lines"></svg></div>`;
+    sec.style.cursor = "pointer";
+    sec.onclick = (e) => { if (e.target.closest(".star")) return; expandir(); };
     const feed = document.getElementById("social-feed");
-    if (feed) feed.before(sec); else home.prepend(sec);
+    if (feed) feed.before(sec); else home.prepend(sec); setTimeout(iniciarParticulas, 50);
 
     try {
       const dados = await pedir("/rest/v1/rpc/constelacao", { method: "POST", body: "{}" }) || [];
@@ -119,7 +121,7 @@
       else comum.slice(0,6).forEach(c => {
         const item = el("div", comumBox); item.className = "top-item shared"; item.dataset.url = c.item_url || "";
         if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
-        el("p", item, c.item_titulo);
+        el("p", item, c.item_titulo); item.onclick = () => abrirDetalhe(c); item.onclick = () => abrirDetalhe(c);
       });
       // Recomendações (ela tem, você não)
       const recs = delas.filter(d => !meusUrls.has(d.item_url));
@@ -149,7 +151,7 @@
           if (txt) el("div", info, txt).className = "synopsis";
         }
         const btns = el("div", info); btns.className = "actions-mini";
-        const det = el("button", btns, "Detalhes");
+        const det = el("button", btns, "Detalhes"); c.onclick = () => abrirDetalhe(a);
         det.onclick = (e) => { e.stopPropagation(); abrirDetalhe(a); };
       });
     } catch { document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
@@ -160,16 +162,41 @@
     let mod = document.getElementById("syn-modal");
     if (!mod) {
       mod = document.createElement("div"); mod.id = "syn-modal"; mod.className = "synopsis-modal";
-      mod.innerHTML = `<div class="synopsis-box"><div class="preview-cover" id="syn-cover"></div><h4 id="syn-title"></h4><p id="syn-text"></p><div class="links"><a id="syn-tmdb" target="_blank">TMDB</a></div><button class="add-fav" id="syn-add">+ Adicionar aos favoritos</button><button onclick="document.getElementById('syn-modal').classList.remove('open')" style="margin-top:.6rem;width:100%;background:transparent;border:1px solid #9a7dff40;color:var(--mist);border-radius:99px;padding:.5rem;cursor:pointer">Fechar</button></div>`;
+      mod.innerHTML = `<div class="synopsis-box">
+        <div class="preview-cover" id="syn-cover"></div>
+        <h4 id="syn-title"></h4>
+        <p id="syn-text"></p>
+        <div id="syn-trailer" style="margin:.6rem 0"></div>
+        <div class="links">
+          <a id="syn-tmdb" target="_blank">TMDB</a>
+          <a id="syn-lb" target="_blank">Letterboxd</a>
+        </div>
+        <button class="add-fav" id="syn-add">+ Adicionar aos favoritos</button>
+        <button onclick="document.getElementById('syn-modal').classList.remove('open')" style="margin-top:.6rem;width:100%;background:transparent;border:1px solid #9a7dff40;color:var(--mist);border-radius:99px;padding:.5rem;cursor:pointer">Fechar</button>
+      </div>`;
       document.body.append(mod);
       mod.onclick = (e) => { if (e.target === mod) mod.classList.remove("open"); };
     }
     document.getElementById("syn-title").textContent = a.item_titulo;
-    document.getElementById("syn-text").textContent = a.detalhe || "Sem sinopse disponível.";
+    document.getElementById("syn-text").textContent = a.detalhe || "Carregando sinopse…";
     if (a.item_img) document.getElementById("syn-cover").style.backgroundImage = `url(${a.item_img})`;
     document.getElementById("syn-tmdb").href = a.item_url || "#";
+    document.getElementById("syn-lb").href = "https://letterboxd.com/search/" + encodeURIComponent(a.item_titulo || "");
+    document.getElementById("syn-trailer").innerHTML = "";
     document.getElementById("syn-add").onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: a.item_titulo, url: a.item_url, img: a.item_img, tipo: "favorito" }); alert("Adicionado!"); };
     mod.classList.add("open");
+    // Busca sinopse e trailer
+    const m = (a.item_url || "").match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
+    const chave = (typeof get === "function" && get("mv-key", "")) || "";
+    if (m && chave) {
+      fetch(`https://api.themoviedb.org/3/${m[1]}/${m[2]}?api_key=${chave}&language=pt-BR&append_to_response=videos`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.overview) document.getElementById("syn-text").textContent = d.overview;
+          const v = (d.videos?.results || []).find(x => x.site === "YouTube" && x.type === "Trailer");
+          if (v) document.getElementById("syn-trailer").innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${v.key}" frameborder="0" allowfullscreen style="border-radius:10px"></iframe>`;
+        }).catch(() => {});
+    }
   }
 
   function criarMini(pai, svg, u) {
@@ -177,7 +204,22 @@
     const tam = u.me ? 36 : 24;
     const foto = u.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=64`;
     s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;background-image:url('${foto}');background-size:cover"></div><span class="star-label" style="font-size:.55rem">${u.usuario||""}</span>`;
-    if (!u.me && u.id) s.onclick = (e) => { e.stopPropagation(); popup({ id: u.id, usuario: u.usuario, em_comum: 0, afinidade: 0, foto: u.foto }); };
+    if (!u.me && u.id) s.onclick = async (e) => { 
+      e.stopPropagation(); 
+      const s = sessao();
+      const meuId = s?.uid || s?.user?.id;
+      let afinidade = 0, em_comum = 0;
+      if (meuId && u.id) {
+        try {
+          const meus = await pedir(`/rest/v1/curtidas?user_id=eq.${meuId}&select=item_url`) || [];
+          const deles = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=item_url`) || [];
+          const set = new Set(meus.map(x => x.item_url));
+          em_comum = deles.filter(d => set.has(d.item_url)).length;
+          afinidade = deles.length ? Math.min(em_comum / deles.length, 1) : 0;
+        } catch {}
+      }
+      popup({ id: u.id, usuario: u.usuario, em_comum, afinidade, foto: u.foto }); 
+    };
   }
 
   function tentar() {
@@ -224,5 +266,61 @@
   document.addEventListener("mouseout", e => {
     if (!e.relatedTarget?.closest?.(".top-item, .activity")) dica.style.display = "none";
   });
+
+
+  function iniciarParticulas() {
+    const c = document.getElementById("uni-canvas");
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+    resize();
+    const pts = Array.from({length: 80}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 1.5 + 0.3, s: Math.random() * 0.3 + 0.05,
+      a: Math.random() * 0.5 + 0.2
+    }));
+    function loop() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      pts.forEach(p => {
+        p.y -= p.s; if (p.y < 0) p.y = c.height;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+        ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+    addEventListener("resize", resize);
+  }
+
+  function expandir() {
+    let ov = document.getElementById("uni-expand");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "uni-expand";
+      ov.style.cssText = "position:fixed;inset:0;background:#05040c;z-index:90;display:none";
+      ov.innerHTML = `<canvas id="uni-full" style="position:absolute;inset:0;width:100%;height:100%"></canvas><button style="position:absolute;top:1rem;right:1rem;background:#9a7dff;border:0;border-radius:99px;padding:.5rem 1rem;color:#0c0a17;font-weight:700;cursor:pointer;z-index:2">Fechar</button>`;
+      document.body.append(ov);
+      ov.querySelector("button").onclick = () => ov.style.display = "none";
+    }
+    ov.style.display = "block";
+    const c = document.getElementById("uni-full");
+    const ctx = c.getContext("2d");
+    c.width = innerWidth; c.height = innerHeight;
+    const pts = Array.from({length: 200}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 2 + 0.3, s: Math.random() * 0.5 + 0.1,
+      a: Math.random() * 0.6 + 0.2
+    }));
+    function loop() {
+      if (ov.style.display === "none") return;
+      ctx.fillStyle = "rgba(5,4,12,0.15)"; ctx.fillRect(0, 0, c.width, c.height);
+      pts.forEach(p => {
+        p.y -= p.s; if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+        ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
 
 })();

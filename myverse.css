@@ -421,3 +421,9 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .mini-space{position:relative;height:220px;z-index:2}
 .constellation h2,.constellation .sub{position:relative;z-index:2}
 .star{z-index:5}
+
+/* Universo expandido */
+#uni-expand{background:radial-gradient(ellipse at 50% 50%,#0d0a1a,#05040c)}
+#uni-canvas{border-radius:20px}
+.constellation{cursor:pointer}
+.constellation:hover{box-shadow:0 0 40px #9a7dff30}
