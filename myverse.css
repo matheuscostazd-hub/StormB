@@ -451,3 +451,27 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .rate-row .bar{flex:1;height:6px;background:#2c2370;border-radius:99px;overflow:hidden}
 .rate-row .bar div{height:100%;background:#9a7dff;border-radius:99px}
 .rate-row strong{width:40px;text-align:right;color:#c5b3ff}
+
+/* Profile limpo */
+.p-topo{display:flex;gap:1rem;align-items:center;padding:1rem;background:radial-gradient(ellipse at 30% 20%,#1a1630,#0c0a17);border-radius:20px;margin-bottom:1rem;border:1px solid #9a7dff30}
+.p-av{width:80px;height:80px;border-radius:50%;background:#2c2370 center/cover;border:2px solid #9a7dff;flex-shrink:0}
+.p-nums{display:flex;gap:1rem;margin-top:.4rem}
+.p-nums strong{display:block;font-size:1.3rem;color:#c5b3ff}
+.p-nums small{font-size:.7rem;color:var(--dim)}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.5rem;margin-bottom:1rem}
+.p-stat{background:#15131f;border:1px solid #9a7dff30;border-radius:14px;padding:.6rem;text-align:center}
+.p-stat strong{display:block;font-size:1.3rem;color:#c5b3ff}
+.p-stat small{font-size:.65rem;color:var(--dim)}
+.p-box{background:#15131f;border:1px solid #9a7dff30;border-radius:16px;padding:1rem;margin-bottom:1rem}
+.p-box h3{margin:0 0 .6rem;font-size:1rem}
+.p-box textarea{width:100%;background:#0c0a17;border:1px solid #9a7dff40;border-radius:10px;color:var(--mist);padding:.5rem;resize:none;height:60px}
+.p-filtros{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.p-flag{display:flex;align-items:center;gap:.3rem;background:#2c2370;border-radius:99px;padding:.3rem .7rem;font-size:.8rem;cursor:pointer}
+.p-btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.p-btn{background:#2c2370;border:1px solid #9a7dff50;color:var(--mist);border-radius:99px;padding:.5rem 1rem;font-weight:600;cursor:pointer}
+.p-btn.primary{background:#9a7dff;color:#0c0a17;border-color:#9a7dff}
+.p-aval{display:flex;gap:.7rem;padding:.6rem 0;border-bottom:1px solid #9a7dff20}
+.p-aval:last-child{border:0}
+.p-cover{width:48px;height:72px;border-radius:6px;background:#2c2370 center/cover;flex-shrink:0}
+.p-metas{display:flex;gap:1rem;margin:.5rem 0;font-size:.85rem}
+.p-metas input{background:#0c0a17;border:1px solid #9a7dff40;border-radius:8px;color:var(--mist);padding:.3rem;margin-left:.3rem}
