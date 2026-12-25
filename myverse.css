@@ -324,3 +324,25 @@ body{padding-bottom:13rem}
 svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #popup-const{border:0;padding:0;background:transparent}
 #popup-const::backdrop{background:#0c0a17dd}
+
+/* Overlay e Popup da constelação */
+.overlay{position:fixed;inset:0;background:#0c0a17aa;backdrop-filter:blur(10px);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.popup{background:#15131fee;backdrop-filter:blur(16px);border:1px solid #9a7dff40;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:75vh;overflow-y:auto;padding:1rem .9rem 1.5rem;position:relative}
+.close-btn{position:absolute;top:.8rem;right:1rem;background:none;border:none;color:var(--dim);font-size:1.5rem;cursor:pointer}
+.popup-header{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.popup-header .avatar{width:56px;height:56px;border-radius:50%;background:#2c2370;border:2px solid #9a7dff;display:grid;place-items:center;font-weight:700;color:var(--mist)}
+.popup-header h3{font-size:1.2rem;margin:0}
+.affinity{color:var(--violet);font-size:.85rem}
+.mini-constellation{height:60px;background:radial-gradient(ellipse at 50% 50%,#1a1630,#0f0d1c);border-radius:10px;margin-bottom:.8rem;border:1px solid #9a7dff30}
+.connections{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.8rem}
+.conn-item{background:#0c0a17;border:1px solid #9a7dff30;border-radius:12px;padding:.6rem .8rem;font-size:.85rem}
+.conn-item strong{color:var(--violet)}
+.activities{display:flex;flex-direction:column;gap:.7rem}
+.activity{background:#0c0a17;border:1px solid #9a7dff30;border-radius:14px;padding:.8rem;display:flex;gap:.8rem}
+.activity .cover{width:64px;height:96px;border-radius:8px;background:#2c2370 center/cover;flex-shrink:0}
+.activity .info{flex:1;min-width:0}
+.activity .who{color:var(--violet);font-size:.75rem;font-weight:600}
+.activity .title{font-size:.95rem;font-weight:700;margin:.15rem 0}
+.activity .synopsis{font-size:.75rem;color:var(--dim);line-height:1.35}
+.profile-btn{display:block;width:100%;background:var(--violet);color:#0c0a17;border:0;border-radius:99px;padding:.8rem;font-weight:700;margin-top:1rem;cursor:pointer}
