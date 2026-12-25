@@ -122,10 +122,22 @@
     atual.onclick=async()=>{
       if(!window.conta)return;
       const sess=conta.sessao();if(!sess)return;
-      const vitrine={nome,foto,bio:bio.value,stats:s};
+      const filmes=get("mv-filmes",{});
+      const favs=get("mv-favs",{});
+      const assist=Object.values(filmes).filter(x=>x.visto).map(x=>({t:x.title,i:x.img,u:x.url}));
+      const avals=Object.values(filmes).filter(x=>x.nota||x.relato).map(x=>({t:x.title,i:x.img,n:x.nota,r:x.relato}));
+      const topFilmes=Object.values(filmes).filter(x=>x.nota).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5).map(x=>({t:x.title,i:x.img}));
+      const vitrine={
+        nome,foto,bio:bio.value,
+        stats:[[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[s.fav,"Favoritos"],[s.quero,"Quero ver"]],
+        assistidos:assist,
+        avaliacoes:avals,
+        filmes:topFilmes,
+        series:(favs.tv||[]).slice(0,5).map(x=>({t:x.title,i:x.img}))
+      };
       await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
       isPublic=true;toggle.textContent="Público";toggle.className="p-btn pub";
-      alert("Atualizado");
+      alert("Perfil público atualizado");
     };
     copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+encodeURIComponent(usuario));alert("Link copiado")};
     ver.onclick=()=>{location.href="perfil.html?u="+encodeURIComponent(usuario)};
