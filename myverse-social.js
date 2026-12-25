@@ -132,12 +132,17 @@
     mostrarSeguindo();
   }
 
-  function criarNotif(userId, acao) {
+  async function criarNotif(userId, acao) {
     if (!userId) return;
-    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
-    notifs[userId] = notifs[userId] || [];
-    notifs[userId].push({ acao, de: sessao()?.usuario || "alguém", em: Date.now() });
-    localStorage.setItem("mv-notifs", JSON.stringify(notifs));
+    const s = sessao();
+    if (!s) return;
+    try {
+      await pedir("/rest/v1/notificacoes", {
+        method: "POST",
+        body: JSON.stringify({ user_id: userId, de_usuario: s.usuario || "alguém", acao, lida: false }),
+        headers: { Prefer: "return=minimal" }
+      });
+    } catch (e) { console.log("notif error", e); }
   }
 
   async function carregarFeed() {

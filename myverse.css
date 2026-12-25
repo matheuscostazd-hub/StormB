@@ -516,7 +516,8 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-topo[data-bg="laranja"] .p-stat strong,.p-topo[data-bg="laranja"] .p-nums strong{color:#ffd4b3}
 .p-topo[data-bg="ciano"] .p-stat strong,.p-topo[data-bg="ciano"] .p-nums strong{color:#b3fff0}
 
-.ativ-reagir{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;padding-top:.5rem;border-top:1px solid #2c2370}
+.ativ-reagir{display:flex;align-items:center;gap:.4rem;margin-top:.5rem;padding-top:.4rem;border-top:1px solid #2c2370;flex-wrap:wrap}
+.n-card{overflow:hidden}
 .ativ-like,.ativ-com{background:#2c2370;border:1px solid #9a7dff40;border-radius:99px;padding:.3rem .6rem;font-size:.9rem;cursor:pointer;color:#9a7dff;display:flex;align-items:center;gap:.3rem}
 .ativ-like:hover,.ativ-com:hover{background:#9a7dff;color:#0c0a17}
 .ativ-like.on{background:#9a7dff;color:#0c0a17}
@@ -533,7 +534,7 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-notif strong{color:#9a7dff}
 
 #notif-bell{position:fixed;top:1rem;right:1rem;z-index:9999;cursor:pointer}
-.bell-icon{font-size:1.5rem;filter:drop-shadow(0 0 4px #9a7dff)}
+.bell-icon{font-size:1.4rem;color:#9a7dff;filter:drop-shadow(0 0 6px #9a7dff80)}
 .bell-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;background:#ff4d6a;border-radius:50%;border:2px solid #0c0a17}
 .bell-popup{position:absolute;top:2.2rem;right:0;width:280px;background:#181624;border:1px solid #9a7dff40;border-radius:12px;padding:.8rem;box-shadow:0 8px 32px #0008}
 .bell-popup h4{margin:0 0 .5rem;font-size:.9rem;color:#9a7dff}

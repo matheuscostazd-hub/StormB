@@ -18,20 +18,26 @@ addEventListener("hashchange",route);route();
   bell.innerHTML = '<span class="bell-icon">🔔</span><span class="bell-dot" hidden></span><div class="bell-popup" hidden><h4>Notificações</h4><div class="bell-list"></div></div>';
   document.body.appendChild(bell);
   
-  const update = () => {
-    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
+  const update = async () => {
     const sess = window.conta?.sessao?.() || {};
-    const minhas = notifs[sess.uid] || [];
+    if (!sess.uid) return;
+    let minhas = [];
+    try {
+      const r = await fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + sess.uid + "&order=criado_em.desc&limit=10", {
+        headers: { apikey: "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0", Authorization: "Bearer " + (sess.t || "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0") }
+      });
+      minhas = await r.json() || [];
+    } catch { return; }
     const dot = bell.querySelector(".bell-dot");
     const list = bell.querySelector(".bell-list");
     const naoLidas = minhas.filter(n => !n.lida).length;
     dot.hidden = naoLidas === 0;
     list.innerHTML = "";
     if (!minhas.length) { list.innerHTML = '<p class="bell-vazio">Nenhuma notificação</p>'; return; }
-    minhas.slice(-8).reverse().forEach(n => {
+    minhas.slice(0, 8).forEach(n => {
       const p = document.createElement("p");
       p.className = "bell-item" + (n.lida ? "" : " nova");
-      p.innerHTML = '<strong>@' + n.de + '</strong> ' + n.acao;
+      p.innerHTML = '<strong>@' + n.de_usuario + '</strong> ' + n.acao;
       list.appendChild(p);
     });
   };
@@ -39,9 +45,8 @@ addEventListener("hashchange",route);route();
   bell.onmouseenter = () => { bell.querySelector(".bell-popup").hidden = false; };
   bell.onmouseleave = () => { bell.querySelector(".bell-popup").hidden = true; };
   bell.onclick = () => {
-    const notifs = JSON.parse(localStorage.getItem("mv-notifs") || "{}");
     const sess = window.conta?.sessao?.() || {};
-    if (notifs[sess.uid]) { notifs[sess.uid].forEach(n => n.lida = true); localStorage.setItem("mv-notifs", JSON.stringify(notifs)); update(); }
+    if (sess.uid) { fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + sess.uid, { method: "PATCH", headers: { apikey: "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0", Authorization: "Bearer " + (sess.t || ""), "Content-Type": "application/json" }, body: JSON.stringify({ lida: true }) }).then(() => update()); }
   };
   
   update();
