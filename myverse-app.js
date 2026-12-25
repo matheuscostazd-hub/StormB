@@ -32,13 +32,7 @@ return Object.values(todos).filter(x=>x.visto===true&&/(themoviedb\.org\/movie|b
 function fileira(box,l){l.forEach(it=>{const d=el("div",box),a=el("a",d);a.href=it.url;a.target="_blank";a.rel="noopener";
 if(it.img){const i=el("img",a);i.src=it.img;i.alt=""}else el("div",a).className="ph";el("h3",a,it.title);if(it.nota)el("p",d,"★".repeat(it.nota)+"☆".repeat(5-it.nota)).className="estrelas";if(it.relato)el("p",d,"“"+it.relato+"”").className="aspas";acoes(d,it)})}
 const vazio="Marque um filme como “Já assisti” para ele aparecer aqui.";
-function ficha(){const box=$("ficha");box.textContent="";queueMicrotask(()=>{if(box.querySelector(".vibe"))return;const v=el("div",box);v.className="vibe";montarVibe(v)});const av=el("div",box);av.className="avatar";const f=get("mv-foto","");if(f)av.style.backgroundImage=`url("${f}")`;
-const t=el("div",box);el("h2",t,get("mv-name","")||"Meu perfil");const q=k=>(favs[k]||[]).length;
-const film=u=>/(themoviedb\.org\/movie|boxd\.it)\//.test(u),todos={...get("mv-filmes",{})};(favs.movie||[]).forEach(f=>{if(tem(f))todos[f.url]=f});
-const aval=Object.values(todos).filter(x=>film(x.url)&&tem(x)),notas=aval.map(x=>x.nota).filter(Boolean),g=el("div",box);g.id="contadores";
-[[q("movie"),"Filmes favoritos"],[assistidos().length,"Filmes assistidos"],[aval.length,"Filmes avaliados"],
-[notas.length?(notas.reduce((a,b)=>a+b,0)/notas.length).toLocaleString("pt-BR",{maximumFractionDigits:1})+" ★":"–","Nota média dos filmes"],
-[get("mv-lista",[]).length,"Quero assistir"],[q("tv"),"Séries favoritas"],[Object.keys(get("mv-notas",{})).length,"Músicas avaliadas"]].forEach(([n,nome])=>{const c=el("div",g);el("strong",c,String(n));el("small",c,nome)});resumoAno(box)}
+function ficha(){const box=$("ficha");box.textContent="";queueMicrotask(()=>{if(box.querySelector(".vibe"))return;const v=el("div",box);v.className="vibe";montarVibe(v)});}
 function resumoAno(box){const l=Object.values(get("mv-filmes",{})).filter(x=>x.visto===true&&x.onde),anos=[...new Set([new Date().getFullYear(),...l.map(x=>x.ano)])].sort((a,b)=>b-a);
 anos.forEach(ano=>{const q=v=>l.filter(x=>x.ano===ano&&x.onde===v).length,c=el("div",box);c.className="ano";el("h3",c,"Meus filmes em "+ano);el("p",c,"🍿 No cinema: "+q("cinema"));el("p",c,"🏠 Em casa: "+q("casa"));el("p",c,"Total: "+(q("cinema")+q("casa")))})}
 function drawFavs(){ficha();setTimeout(gostos);shelves($("vitrine"),true);carousel();const l=assistidos(),box=$("car11"),x=box.scrollLeft;box.textContent="";$("amsg").textContent=l.length?"":vazio;fileira(box,l);box.scrollLeft=x;

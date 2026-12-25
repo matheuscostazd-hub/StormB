@@ -86,6 +86,10 @@
     document.getElementById("conn-sp").onclick=()=>document.getElementById("spbig")?.click();
     document.getElementById("conn-tmdb").onclick=()=>document.getElementById("keyedit")?.click();
     document.getElementById("conn-lb").onclick=()=>document.getElementById("clb")?.click();
+    // Esconde duplicatas
+    const orig = document.querySelector("#profile > p");
+    if(orig && orig.textContent.includes("Conectar")) orig.style.display="none";
+    document.querySelectorAll("#profile .spbtn").forEach(b=>{if(b.id!=="spbig")b.style.display="none"});
   }
 
   addEventListener("hashchange",()=>{if(location.hash==="#profile")montar()});
