@@ -117,7 +117,7 @@
       comumBox.textContent = "";
       if (!comum.length) comumBox.innerHTML = '<p class="sb-vazio">Nenhum em comum ainda.</p>';
       else comum.slice(0,6).forEach(c => {
-        const item = el("div", comumBox); item.className = "top-item shared";
+        const item = el("div", comumBox); item.className = "top-item shared"; item.dataset.url = c.item_url || "";
         if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
         el("p", item, c.item_titulo);
       });
@@ -127,7 +127,7 @@
       recsBox.textContent = "";
       if (!recs.length) recsBox.innerHTML = '<p class="sb-vazio">Nenhuma nova por enquanto.</p>';
       else recs.slice(0,6).forEach(c => {
-        const item = el("div", recsBox); item.className = "top-item";
+        const item = el("div", recsBox); item.className = "top-item"; item.dataset.url = c.item_url || "";
         if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
         el("p", item, c.item_titulo);
       });
@@ -136,7 +136,7 @@
       at.textContent = "";
       if (!delas.length) { at.innerHTML = '<p class="sb-vazio">Sem atividades.</p>'; return; }
       delas.slice(0,8).forEach(a => {
-        const c = el("div", at); c.className = "activity";
+        const c = el("div", at); c.className = "activity"; c.dataset.url = a.item_url || "";
         if (a.item_img) { const img = el("div", c); img.className = "cover"; img.style.backgroundImage = `url(${a.item_img})`; }
         const info = el("div", c); info.className = "info";
         const acao = a.tipo==="avaliacao"?"avaliou":a.tipo==="favorito"?"favoritou":a.tipo==="assistido"?"assistiu":"curtiu";
@@ -189,4 +189,40 @@
   addEventListener("hashchange", tentar);
   addEventListener("DOMContentLoaded", tentar);
   setTimeout(tentar, 50);
+
+  // Hover nas capas dos filmes
+  const dica = document.createElement("div");
+  dica.id = "dica-const";
+  dica.style.cssText = "position:fixed;z-index:300;background:#15131fee;backdrop-filter:blur(8px);border:1px solid #9a7dff50;border-radius:12px;padding:.7rem .9rem;max-width:280px;font-size:.85rem;color:var(--mist);pointer-events:none;display:none;line-height:1.4";
+  document.body.append(dica);
+  const sinopses = {};
+  document.addEventListener("mouseover", async e => {
+    const card = e.target.closest(".top-item, .activity");
+    if (!card) { dica.style.display = "none"; return; }
+    const titulo = card.querySelector("p, .title")?.textContent || "";
+    const url = card.dataset.url || "";
+    const m = url.match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
+    dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Carregando…</span>`;
+    dica.style.display = "block";
+    const r = card.getBoundingClientRect();
+    dica.style.left = Math.min(r.left, innerWidth - 290) + "px";
+    dica.style.top = Math.max(8, r.top - 10) + "px";
+    if (!m) { dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Sem sinopse</span>`; return; }
+    const chave = (typeof get === "function" && get("mv-key", "")) || "";
+    if (!chave) { dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Salve a chave TMDB para ver a sinopse</span>`; return; }
+    if (sinopses[url] === undefined) {
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/${m[1]}/${m[2]}?api_key=${encodeURIComponent(chave)}&language=pt-BR`);
+        const d = await r.json();
+        sinopses[url] = d.overview || "";
+      } catch { sinopses[url] = ""; }
+    }
+    const sin = sinopses[url] || "Sem sinopse em português.";
+    const lb = `https://letterboxd.com/search/${encodeURIComponent(titulo)}`;
+    dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim);font-size:.8rem">${sin.slice(0,180)}${sin.length>180?"…":""}</span><br><a href="${url}" target="_blank" style="color:#9a7dff;margin-right:.6rem">TMDB</a><a href="${lb}" target="_blank" style="color:#9a7dff">Letterboxd</a>`;
+  });
+  document.addEventListener("mouseout", e => {
+    if (!e.relatedTarget?.closest?.(".top-item, .activity")) dica.style.display = "none";
+  });
+
 })();
