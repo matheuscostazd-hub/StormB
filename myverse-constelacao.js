@@ -32,7 +32,10 @@
       const dados = await pedir("/rest/v1/rpc/constelacao", { method: "POST", body: "{}" }) || [];
       const space = document.getElementById("mini-space");
       const svg = document.getElementById("lines");
-      criarEstrela(space, { usuario: "Você", x: 50, y: 50, me: true, afinidade: 1 });
+      let minhaFoto = "";
+      try { const me = await pedir("/rest/v1/perfis?id=eq." + (s.uid||s.user.id) + "&select=foto"); if (me && me[0]) minhaFoto = me[0].foto || ""; } catch {}
+      if (!minhaFoto && typeof get === "function") minhaFoto = get("mv-foto", "");
+      criarEstrela(space, { usuario: "Você", x: 50, y: 50, me: true, afinidade: 1, foto: minhaFoto });
       const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,42],[65,58],[18,52],[82,48]];
       dados.slice(0, 8).forEach((u, i) => {
         const [x, y] = pos[i] || [30 + i * 7, 45];
@@ -93,11 +96,11 @@
       const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=8`) || [];
       if (segue.length) {
         const ids = segue.map(x => x.seguido_id).join(",");
-        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario`) || [];
+        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario,foto`) || [];
         const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,40],[65,60],[20,55]];
         perfis.slice(0,7).forEach((p, i) => {
           const [x, y] = pos[i] || [40, 50];
-          criarMini(mini, svg, { usuario: p.usuario, x, y, id: p.id });
+          criarMini(mini, svg, { usuario: p.usuario, x, y, id: p.id, foto: p.foto });
           linha(svg, 50, 50, x, y, 0.35);
         });
       }
@@ -172,8 +175,9 @@
   function criarMini(pai, svg, u) {
     const s = el("div", pai); s.className = "star"; s.style.left = u.x+"%"; s.style.top = u.y+"%";
     const tam = u.me ? 36 : 24;
-    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;font-size:.6rem">${(u.usuario||"?")[0].toUpperCase()}</div><span class="star-label" style="font-size:.55rem">${u.usuario||""}</span>`;
-    if (!u.me && u.id) s.onclick = (e) => { e.stopPropagation(); popup({ id: u.id, usuario: u.usuario, em_comum: 0, afinidade: 0 }); };
+    const foto = u.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=64`;
+    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;background-image:url('${foto}');background-size:cover"></div><span class="star-label" style="font-size:.55rem">${u.usuario||""}</span>`;
+    if (!u.me && u.id) s.onclick = (e) => { e.stopPropagation(); popup({ id: u.id, usuario: u.usuario, em_comum: 0, afinidade: 0, foto: u.foto }); };
   }
 
   function tentar() {
