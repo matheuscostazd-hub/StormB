@@ -65,7 +65,7 @@
       ov = document.createElement("div"); ov.id = "ov-const"; ov.className = "overlay";
       ov.innerHTML = `<div class="popup"><button class="close-btn">×</button>
         <div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div>
-        <h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div>
+        <h4>Constelação dela</h4><div class="mini-space" id="pop-mini" style="height:140px;cursor:pointer"></div><h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div>
         <h4>Gostos em comum</h4><div class="top5" id="pop-comum"></div>
         <h4>Recomendações do universo dela</h4><div class="top5" id="pop-recs"></div>
         <h4>Atividades recentes</h4><div class="activities" id="pop-at"></div>
@@ -83,6 +83,22 @@
     document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Carregando…</p>';
     ov.classList.add("open");
     try {
+      // Constelação dela (quem ela segue)
+      const mini = document.getElementById("pop-mini");
+      mini.innerHTML = '<svg class="lines"></svg>';
+      const svg = mini.querySelector("svg");
+      criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true, id: u.id });
+      const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=8`) || [];
+      if (segue.length) {
+        const ids = segue.map(x => x.seguido_id).join(",");
+        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario`) || [];
+        const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,40],[65,60],[20,55]];
+        perfis.slice(0,7).forEach((p, i) => {
+          const [x, y] = pos[i] || [40, 50];
+          criarMini(mini, svg, { usuario: p.usuario, x, y, id: p.id });
+          linha(svg, 50, 50, x, y, 0.35);
+        });
+      }
       const s = sessao();
       const meuId = s?.uid || s?.user?.id;
       // Meus filmes
@@ -154,7 +170,8 @@
   function criarMini(pai, svg, u) {
     const s = el("div", pai); s.className = "star"; s.style.left = u.x+"%"; s.style.top = u.y+"%";
     const tam = u.me ? 36 : 24;
-    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;font-size:.6rem">${(u.usuario||"?")[0].toUpperCase()}</div>`;
+    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;font-size:.6rem">${(u.usuario||"?")[0].toUpperCase()}</div><span class="star-label" style="font-size:.55rem">${u.usuario||""}</span>`;
+    if (!u.me && u.id) s.onclick = (e) => { e.stopPropagation(); popup({ id: u.id, usuario: u.usuario, em_comum: 0, afinidade: 0 }); };
   }
 
   function tentar() {
