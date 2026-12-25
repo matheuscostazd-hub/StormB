@@ -3,7 +3,7 @@
 const guardadas={};
 const abrir=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const foto=src=>!src?Promise.resolve(null):guardadas[src]||(guardadas[src]=fetch(src,{cache:"reload"}).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>abrir(URL.createObjectURL(b))).catch(()=>{delete guardadas[src];return null}));
-window.cartao=async function cartao(){$("spbig").hidden=!!get("mv-sp",null);const id=++vez,sp=get("mv-sp",null)?get("mv-music",{}):{},mus=Object.values(get("mv-notas",{}));
+window.cartao=async function cartao(){if($("spbig"))$("spbig").hidden=!!get("mv-sp",null);const id=++vez,sp=get("mv-sp",null)?get("mv-music",{}):{},mus=Object.values(get("mv-notas",{}));
 const melhores=l=>[...l].sort((a,b)=>(b.nota||0)-(a.nota||0));
 const series=melhores(favs.tv||[]).slice(0,3);
 const vistos={...get("mv-filmes",{})};[...(favs.movie||[]),...(favs.tv||[])].forEach(f=>{if(tem(f))vistos[f.url]=f});
@@ -52,5 +52,5 @@ $("gshare").onclick=async()=>{const f=await imagem();if(navigator.canShare?.({fi
 const antes=ficha;ficha=()=>{antes();cartao()};
 const metas=()=>{const m=get("mv-meta",{});$("gmes").value=m.mes||"";$("gano").value=m.ano||""};
 $("gmes").oninput=$("gano").oninput=()=>{set("mv-meta",{mes:$("gmes").value,ano:$("gano").value});cartao()};metas();
-$("spbig").onclick=()=>{location.hash="music";$("splogin").click()};
-addEventListener("hashchange",cartao);$("name").addEventListener("input",cartao);document.fonts.ready.then(cartao);cartao()}
+if($("spbig"))$("spbig").onclick=()=>{location.hash="music";$("splogin")?.click()};
+addEventListener("hashchange",cartao);if($("name"))$("name").addEventListener("input",cartao);document.fonts.ready.then(cartao);cartao()}
