@@ -120,6 +120,13 @@
     s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;font-size:.6rem">${(u.usuario||"?")[0].toUpperCase()}</div>`;
   }
 
-  addEventListener("hashchange", () => { if (location.hash === "#home" || !location.hash) montar(); });
-  if (location.hash === "#home" || !location.hash) montar();
+  function tentar() {
+    if (location.hash === "#home" || !location.hash) {
+      if (document.getElementById("home")) montar();
+      else setTimeout(tentar, 100);
+    }
+  }
+  addEventListener("hashchange", tentar);
+  addEventListener("DOMContentLoaded", tentar);
+  setTimeout(tentar, 50);
 })();
