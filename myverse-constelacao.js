@@ -166,7 +166,8 @@
         <div class="preview-cover" id="syn-cover"></div>
         <h4 id="syn-title"></h4>
         <p id="syn-text"></p>
-        <div id="syn-ratings" style="margin:.5rem 0;font-size:.85rem"></div>
+        <div id="syn-genres" class="genre-flags"></div>
+        <div id="syn-ratings" class="rating-box"></div>
         <div id="syn-fala" style="margin:.4rem 0;font-size:.8rem;color:var(--dim)"></div>
         <div id="syn-trailer" style="margin:.6rem 0"></div>
         <div class="links">
@@ -197,6 +198,14 @@
           if (d.overview) document.getElementById("syn-text").textContent = d.overview;
           const v = (d.videos?.results || []).find(x => x.site === "YouTube" && x.type === "Trailer");
           if (v) document.getElementById("syn-trailer").innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${v.key}" frameborder="0" allowfullscreen style="border-radius:10px"></iframe>`;
+          const genres = document.getElementById("syn-genres");
+          genres.innerHTML = "";
+          (d.genres || []).forEach(g => {
+            const f = document.createElement("span");
+            f.className = "gflag";
+            f.textContent = g.name;
+            genres.append(f);
+          });
           // OMDb ratings
           const omdbKey = (typeof get === "function" && get("mv-omdb", "")) || "";
           if (omdbKey && d.imdb_id) {
@@ -204,8 +213,16 @@
               .then(r => r.json())
               .then(o => {
                 if (o.Response === "True") {
-                  const rats = (o.Ratings || []).map(r => `${r.Source}: ${r.Value}`).join(" · ");
-                  document.getElementById("syn-ratings").innerHTML = rats || "";
+                  const box = document.getElementById("syn-ratings");
+                  box.innerHTML = "";
+                  (o.Ratings || []).forEach(r => {
+                    const row = document.createElement("div");
+                    row.className = "rate-row";
+                    const val = parseFloat(r.Value) || 0;
+                    const pct = r.Value.includes("%") ? val : (val / 10) * 100;
+                    row.innerHTML = `<span>${r.Source}</span><div class="bar"><div style="width:${pct}%"></div></div><strong>${r.Value}</strong>`;
+                    box.append(row);
+                  });
                   const imdb = parseFloat(o.imdbRating) || 0;
                   let fala = "";
                   if (imdb >= 8) fala = "O público está adorando. Muita gente chama de imperdível.";
