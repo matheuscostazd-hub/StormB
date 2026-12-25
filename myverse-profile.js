@@ -42,6 +42,8 @@
       </div>
     `;
     const ficha=document.getElementById("ficha");
+    const pub = document.querySelector("#profile .publico, #pbcaixa, [id*=pb]");
+    if(pub) prof.prepend(pub);
     if(ficha)ficha.before(topo);else prof.prepend(topo);
 
     const foto=get("mv-foto","");
@@ -90,6 +92,10 @@
     const orig = document.querySelector("#profile > p");
     if(orig && orig.textContent.includes("Conectar")) orig.style.display="none";
     document.querySelectorAll("#profile .spbtn").forEach(b=>{if(b.id!=="spbig")b.style.display="none"});
+    setTimeout(()=>{
+      const caixa = document.querySelector("#profile > div");
+      if(caixa && caixa.textContent.includes("Perfil público")) prof.prepend(caixa);
+    }, 200);
   }
 
   addEventListener("hashchange",()=>{if(location.hash==="#profile")montar()});
