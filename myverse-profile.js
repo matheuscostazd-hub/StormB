@@ -81,7 +81,8 @@
     // Stats
     // Notificações
     const notifs=JSON.parse(localStorage.getItem("mv-notifs")||"{}");
-    const minhas=notifs[sess?.uid]||[];
+    const sessaoAtual=window.conta?.sessao?.()||{};
+    const minhas=notifs[sessaoAtual.uid]||[];
     if(minhas.length){
       const nBox=el("div",prof);nBox.className="p-box";
       el("h3",nBox,"Notificações");
