@@ -3,6 +3,7 @@
 const TMDB_KEY="49cf3897b86c2f44b30e8018c4e2493f";
 const $=id=>document.getElementById(id);
 if(TMDB_KEY){set("mv-key",TMDB_KEY);document.documentElement.classList.add("chave-do-app")}
+if(!get("mv-omdb",""))set("mv-omdb","ccbed6fc");
 const pages={music:["Music","Artistas, álbuns, músicas e lançamentos. Mais tarde, conexão com o Spotify."],cinema:["Cinema","Favoritos, lista para assistir, estreias, filmes em cartaz e suas notas."],geekverse:["Geekverse","Marvel, DC, quadrinhos, personagens e games."],books:["Books","Leituras, autores favoritos e livros desejados."],news:["News","Um feed com fontes reais, filtrado pelos seus interesses."],profile:["Profile","Seu retrato: favoritos, universos fictícios e interesses."]};
 $("nav").innerHTML='<a href="#home">Home</a>'+Object.entries(pages).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join("");
 Object.entries(pages).forEach(([k,v],i)=>{const a=document.createElement("a"),t=i*Math.PI/3-Math.PI/2;a.href="#"+k;a.textContent=v[0];a.style.left=50+39*Math.cos(t)+"%";a.style.top=50+39*Math.sin(t)+"%";$("orbit").append(a)});
