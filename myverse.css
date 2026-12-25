@@ -308,3 +308,19 @@ body{padding-bottom:13rem}
 .perfil-stats .stat span{font-size:.8rem;color:var(--dim)}
 #lista-social{border:0;padding:0;background:transparent;max-width:92vw}
 #lista-social::backdrop{background:#0c0a17dd}
+
+
+/* Constelação */
+.constellation{background:radial-gradient(ellipse at 50% 40%,#1a1630 0%,#0f0d1c 100%);border-radius:20px;padding:1rem;margin:1rem 0;position:relative}
+.constellation h2{font-size:1rem;margin:0 0 .2rem}
+.constellation .sub{color:var(--dim);font-size:.8rem;margin:0 0 .6rem}
+.mini-space{position:relative;height:200px}
+.star{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:10}
+.star:hover{transform:translate(-50%,-50%) scale(1.08)}
+.star .avatar{border-radius:50%;background:#2c2370;border:2px solid #9a7dff;display:grid;place-items:center;font-weight:700;color:var(--mist)}
+.star.me .avatar{animation:pulse-glow 2.8s ease-out infinite}
+@keyframes pulse-glow{0%{box-shadow:0 0 0 0 #9a7dff80}70%{box-shadow:0 0 0 14px #9a7dff00}100%{box-shadow:0 0 0 0 #9a7dff00}}
+.star-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:.65rem;color:#c5b3ff;white-space:nowrap}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#popup-const{border:0;padding:0;background:transparent}
+#popup-const::backdrop{background:#0c0a17dd}
