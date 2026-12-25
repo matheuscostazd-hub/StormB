@@ -515,3 +515,14 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-topo[data-bg="rosa"] .p-stat strong,.p-topo[data-bg="rosa"] .p-nums strong{color:#ffb3d4}
 .p-topo[data-bg="laranja"] .p-stat strong,.p-topo[data-bg="laranja"] .p-nums strong{color:#ffd4b3}
 .p-topo[data-bg="ciano"] .p-stat strong,.p-topo[data-bg="ciano"] .p-nums strong{color:#b3fff0}
+
+.ativ-reagir{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;padding-top:.5rem;border-top:1px solid #2c2370}
+.ativ-like,.ativ-com{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--mist)}
+.ativ-like:hover{color:#ff6b8a}.ativ-com:hover{color:#9a7dff}
+.ativ-count{font-size:.8rem;color:var(--dim)}
+.ativ-combox{margin-top:.5rem;padding:.5rem;background:#181624;border-radius:8px}
+.ativ-coms{max-height:120px;overflow-y:auto;margin-bottom:.4rem}
+.ativ-com-item{font-size:.8rem;margin:.2rem 0;color:var(--mist)}
+.ativ-form{display:flex;gap:.4rem}
+.ativ-inp{flex:1;background:#0c0a17;border:1px solid #2c2370;border-radius:6px;padding:.3rem .5rem;color:var(--mist);font-size:.85rem}
+.ativ-send{background:#9a7dff;border:none;border-radius:6px;padding:.3rem .6rem;color:#0c0a17;font-weight:600;cursor:pointer;font-size:.8rem}

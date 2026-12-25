@@ -182,6 +182,47 @@
         const ver = el("a", acoes, "Ver quem curtiu");
         ver.href = "#"; ver.className = "n-chip";
         ver.onclick = (e) => { e.preventDefault(); verQuemCurtiu(it.item_url); };
+        // Curtir e comentar atividade
+        const reagir = el("div", card); reagir.className = "ativ-reagir";
+        const likeBtn = el("button", reagir, "♡"); likeBtn.className = "ativ-like"; likeBtn.title = "Curtir";
+        const likeCount = el("span", reagir, "0"); likeCount.className = "ativ-count";
+        const comBtn = el("button", reagir, "💬"); comBtn.className = "ativ-com"; comBtn.title = "Comentar";
+        const comCount = el("span", reagir, "0"); comCount.className = "ativ-count";
+        const comBox = el("div", card); comBox.className = "ativ-combox"; comBox.hidden = true;
+        const comList = el("div", comBox); comList.className = "ativ-coms";
+        const comForm = el("div", comBox); comForm.className = "ativ-form";
+        const comInp = el("input", comForm); comInp.placeholder = "Comentar..."; comInp.className = "ativ-inp";
+        const comSend = el("button", comForm, "Enviar"); comSend.className = "ativ-send";
+        // Estado local
+        const likes = JSON.parse(localStorage.getItem("mv-ativ-likes") || "{}");
+        const coms = JSON.parse(localStorage.getItem("mv-ativ-coms") || "{}");
+        const aid = it.id;
+        likeCount.textContent = likes[aid]?.length || 0;
+        comCount.textContent = coms[aid]?.length || 0;
+        if (likes[aid]?.includes(sessao()?.uid)) likeBtn.textContent = "♥";
+        likeBtn.onclick = () => {
+          const s = sessao(); if (!s) return alert("Entre para curtir");
+          const uid = s.uid || s.user?.id;
+          likes[aid] = likes[aid] || [];
+          if (likes[aid].includes(uid)) { likes[aid] = likes[aid].filter(x => x !== uid); likeBtn.textContent = "♡"; }
+          else { likes[aid].push(uid); likeBtn.textContent = "♥"; }
+          likeCount.textContent = likes[aid].length;
+          localStorage.setItem("mv-ativ-likes", JSON.stringify(likes));
+        };
+        comBtn.onclick = () => { comBox.hidden = !comBox.hidden; if (!comBox.hidden) renderComs(); };
+        const renderComs = () => {
+          comList.textContent = "";
+          (coms[aid] || []).forEach(c => { const p = el("p", comList); p.className = "ativ-com-item"; el("strong", p, "@" + c.u + " "); el("span", p, c.t); });
+        };
+        comSend.onclick = () => {
+          const s = sessao(); if (!s) return alert("Entre para comentar");
+          const txt = comInp.value.trim(); if (!txt) return;
+          coms[aid] = coms[aid] || [];
+          coms[aid].push({ u: s.usuario || "você", t: txt });
+          localStorage.setItem("mv-ativ-coms", JSON.stringify(coms));
+          comInp.value = ""; comCount.textContent = coms[aid].length; renderComs();
+        };
+        renderComs();
       });
     } catch (e) {
       if (status) status.textContent = "Não foi possível carregar o feed. " + (e.message || "");
