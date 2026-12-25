@@ -156,16 +156,19 @@
       if(f.relato)el("p",txt,f.relato).style.color="var(--dim)";
     });
 
-    // Card (usa o sistema existente)
-    const cardBox=el("div",prof);cardBox.className="p-box";cardBox.id="gcard-wrap";
-    el("h3",cardBox,"Meu card");
-    const gc=el("canvas",cardBox);gc.id="gc";gc.width=720;gc.height=1080;gc.style.cssText="width:100%;max-width:280px;border-radius:16px;margin:.5rem 0;background:#181624";
-    const metas=el("div",cardBox);metas.className="p-metas";metas.id="gmetas";
-    const m1=el("label",metas,"Meta do mês ");const im=el("input",m1);im.id="gmes";im.type="number";im.placeholder="8";im.style.width="60px";
-    const m2=el("label",metas,"Meta do ano ");const ia=el("input",m2);ia.id="gano";ia.type="number";ia.placeholder="100";ia.style.width="60px";
-    const share=el("button",cardBox,"Compartilhar");share.className="p-btn primary";share.id="gshare";
-    const down=el("button",cardBox,"Baixar");down.className="p-btn";down.id="gdown";
-    setTimeout(()=>{if(window.cartao)window.cartao();else if(typeof cartao==="function")cartao()},100);
+    // Avaliações recentes
+    const recBox=el("div",prof);recBox.className="p-box";
+    el("h3",recBox,"Avaliações recentes");
+    const recentes=Object.values(get("mv-filmes",{})).filter(x=>x.nota||x.relato).slice(-5).reverse();
+    if(!recentes.length)el("p",recBox,"Nenhuma avaliação ainda.").style.color="var(--dim)";
+    recentes.forEach(f=>{
+      const item=el("div",recBox);item.className="p-aval";
+      if(f.img){const img=el("div",item);img.className="p-cover";img.style.backgroundImage=`url(${f.img})`}
+      const txt=el("div",item);
+      el("strong",txt,f.title||"");
+      if(f.nota)el("div",txt,"★".repeat(f.nota)+"☆".repeat(5-f.nota)).style.color="#ffcb5c";
+      if(f.relato)el("p",txt,f.relato.slice(0,80)+(f.relato.length>80?"…":"")).style.cssText="color:var(--dim);font-size:.8rem;margin:.2rem 0";
+    });
 
     // Conexões
     const conn=el("div",prof);conn.className="p-box";
