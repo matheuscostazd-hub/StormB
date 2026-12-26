@@ -82,13 +82,38 @@
     busca.oninput = () => { 
       clearTimeout(timer); 
       const q = busca.value.trim();
-      if (q.length < 3) { document.getElementById("gk-grid").innerHTML = '<p class="gk-loading">Digite pelo menos 3 letras</p>'; return; }
-      if (!getKey()) { document.getElementById("gk-grid").innerHTML = '<p class="gk-loading">Configure a chave do TMDB no Profile primeiro</p>'; return; }
-      timer = setTimeout(() => buscar(q), 600); 
+      const sug = document.getElementById("gk-sug");
+      if (q.length < 2) { sug.hidden = true; return; }
+      timer = setTimeout(async () => {
+        const key = getKey();
+        if (!key) return;
+        try {
+          const r = await fetch("https://api.themoviedb.org/3/search/movie?api_key=" + key + "&language=pt-BR&query=" + encodeURIComponent(q));
+          const d = await r.json();
+          sug.innerHTML = "";
+          (d.results || []).slice(0, 5).forEach(f => {
+            const item = el("div", sug, f.title); item.className = "gk-sug-item";
+            item.onclick = () => { busca.value = f.title; sug.hidden = true; buscar(f.title); };
+          });
+          sug.hidden = !d.results?.length;
+        } catch { sug.hidden = true; }
+      }, 300);
     };
+    busca.onblur = () => setTimeout(() => document.getElementById("gk-sug").hidden = true, 200);
 
+    const sugestoes = el("div", page); sugestoes.id = "gk-sug"; sugestoes.className = "gk-sug"; sugestoes.hidden = true;
     const grid = el("div", page); grid.id = "gk-grid"; grid.className = "gk-grid";
-    grid.innerHTML = '<p class="gk-loading">Digite o nome de um personagem para buscar</p>';
+    
+    // Recomendações baseadas no onboarding
+    const interesses = JSON.parse(localStorage.getItem("mv-interesses") || "[]");
+    const mapa = { marvel: "Marvel", dc: "Batman", anime: "Goku", cinema: "Star Wars", games: "Mario", scifi: "Alien", terror: "Freddy", fantasia: "Gandalf" };
+    const recs = interesses.map(i => mapa[i]).filter(Boolean);
+    if (recs.length) {
+      grid.innerHTML = '<p class="gk-loading">Carregando recomendações...</p>';
+      buscar(recs[0]);
+    } else {
+      grid.innerHTML = '<p class="gk-loading">Digite o nome de um personagem para buscar</p>';
+    }
   }
 
   function render() {

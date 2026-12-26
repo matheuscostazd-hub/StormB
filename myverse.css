@@ -610,3 +610,8 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .gk-filme strong{font-size:.85rem;color:var(--mist)}
 .gk-filme small{color:var(--dim);font-size:.75rem}
 .gk-loading{text-align:center;color:var(--dim);padding:2rem}
+
+.gk-sug{position:absolute;background:#181624;border:1px solid #9a7dff40;border-radius:8px;width:calc(100% - 2rem);max-width:400px;z-index:100;margin-top:-.5rem}
+.gk-sug-item{padding:.5rem .8rem;cursor:pointer;color:var(--mist);font-size:.9rem}
+.gk-sug-item:hover{background:#9a7dff30}
+.gk-busca{position:relative}
