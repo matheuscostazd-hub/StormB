@@ -368,3 +368,12 @@
   }
 
 })();
+
+  window.atualizarConstelacao = function() {
+    const home = document.getElementById("home");
+    if (!home) return;
+    delete home.dataset.const2;
+    document.querySelector(".constellation")?.remove();
+    montar();
+  };
+  window.addEventListener("hashchange", () => setTimeout(window.atualizarConstelacao, 100));
