@@ -22,7 +22,6 @@
   }
 
   function mostrar() {
-    if (jaFez()) return;
     const sess = typeof get === "function" ? get("mv-sessao", null) : null;
     if (!sess) return;
 
@@ -64,7 +63,8 @@
   // Mostra após login se ainda não fez
   function verificar() {
     const sess = typeof get === "function" ? get("mv-sessao", null) : null;
-    if (sess && !jaFez()) setTimeout(mostrar, 500);
+    const interesses = localStorage.getItem("mv-interesses");
+    if (sess && (!interesses || interesses === "[]")) setTimeout(mostrar, 800);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", verificar);
