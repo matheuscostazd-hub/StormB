@@ -174,6 +174,20 @@
       if(f.relato)el("p",txt,f.relato).style.color="var(--dim)";
     });
 
+    // Personagens favoritos
+    const chars = window.getCharFavs ? window.getCharFavs() : [];
+    if (chars.length) {
+      const charBox = el("div", prof); charBox.className = "p-box";
+      el("h3", charBox, "Personagens favoritos");
+      const charGrid = el("div", charBox); charGrid.className = "p-chars";
+      chars.forEach(c => {
+        const item = el("div", charGrid); item.className = "p-char";
+        const img = el("div", item); img.className = "p-char-img";
+        img.style.backgroundImage = "url(" + c.img + ")";
+        el("span", item, c.nome);
+      });
+    }
+
     // Avaliações recentes
     const recBox=el("div",prof);recBox.className="p-box";
     el("h3",recBox,"Avaliações recentes");
