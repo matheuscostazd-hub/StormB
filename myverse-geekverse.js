@@ -123,17 +123,25 @@
     } catch { return []; }
   }
 
-  function correlacionar(listas) {
+  function correlacionar(listas, termo) {
     const todos = listas.flat();
-    const grupos = new Map();
+    const termoLower = termo.toLowerCase();
     
-    todos.forEach(p => {
+    // Prioriza resultados que contêm o termo exato
+    const relevantes = todos.filter(p => 
+      p.nome.toLowerCase().includes(termoLower) ||
+      p.tipo === "heroi" || p.tipo === "anime" || p.tipo === "quadrinho"
+    );
+    
+    const grupos = new Map();
+    relevantes.forEach(p => {
       const chave = p.nome.toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!grupos.has(chave)) grupos.set(chave, []);
       grupos.get(chave).push(p);
     });
 
-    return [...grupos.values()].map(grupo => {
+    // Ordena por relevância (termo exato primeiro, depois heróis/personagens)
+    const resultado = [...grupos.values()].map(grupo => {
       const principal = grupo.find(p => p.img) || grupo[0];
       return {
         ...principal,
@@ -141,9 +149,12 @@
         todasObras: [...new Set(grupo.flatMap(p => p.obras || []))].slice(0, 5),
         bio: grupo.find(p => p.bio)?.bio || "",
         poderes: grupo.find(p => p.poderes)?.poderes || [],
-        universo: grupo.find(p => p.universo)?.universo || ""
+        universo: grupo.find(p => p.universo)?.universo || "",
+        relevancia: p.nome.toLowerCase() === termoLower ? 100 : (p.nome.toLowerCase().includes(termoLower) ? 50 : 10) + (p.tipo === "heroi" ? 30 : 0)
       };
     });
+    
+    return resultado.sort((a, b) => b.relevancia - a.relevancia).slice(0, 12);
   }
 
   async function buscar(q) {
@@ -161,7 +172,7 @@
         buscarWikidata(q),
         buscarComicVine(q)
       ]);
-      resultados = correlacionar([tmdb, sh, jikan, al, wd, cv]);
+      resultados = correlacionar([tmdb, sh, jikan, al, wd, cv], q);
     } catch (e) { console.error(e); resultados = []; }
     
     buscando = false;
