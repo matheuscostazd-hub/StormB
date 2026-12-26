@@ -10,6 +10,17 @@
   let personagens = [];
   let carregando = false;
 
+  async function buscarImagemTMDB(nome) {
+    try {
+      const key = localStorage.getItem("mv-key")?.replace(/"/g, "") || "";
+      if (!key) return "";
+      const r = await fetch("https://api.themoviedb.org/3/search/person?api_key=" + key + "&query=" + encodeURIComponent(nome));
+      const d = await r.json();
+      if (d.results?.[0]?.profile_path) return "https://image.tmdb.org/t/p/w300" + d.results[0].profile_path;
+    } catch {}
+    return "";
+  }
+
   async function buscarPersonagens(nome = "") {
     if (carregando) return;
     carregando = true;
@@ -24,15 +35,16 @@
       const data = await r.json();
       
       if (data.response === "success" && data.results) {
-        personagens = data.results.slice(0, 20).map(p => ({
+        const results = data.results.slice(0, 12);
+        personagens = await Promise.all(results.map(async p => ({
           id: p.id,
           nome: p.name,
           universo: p.biography?.publisher || "Desconhecido",
-          img: p.image?.url || "",
+          img: await buscarImagemTMDB(p.name) || "",
           sinopse: `${p.name} é um personagem ${p.biography?.alignment === "good" ? "herói" : p.biography?.alignment === "bad" ? "vilão" : ""} publicado pela ${p.biography?.publisher || "editora desconhecida"}. Primeira aparição: ${p.biography?.["first-appearance"] || "desconhecida"}.`,
           poderes: Object.entries(p.powerstats || {}).filter(([k,v]) => v !== "null").map(([k,v]) => `${k}: ${v}`),
           aparencia: p.appearance
-        }));
+        })));
       } else {
         personagens = [];
       }
