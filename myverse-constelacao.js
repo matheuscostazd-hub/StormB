@@ -1,99 +1,379 @@
-// MYVERSE — Constelações de Conexões e Interesses
+// MYVERSE — Constelação completa
 (function () {
-  const INTERESSES = {
-    cinema: { nome: "Cinema", subs: ["Ficção científica", "Terror", "Ação", "Drama", "Fantasia", "Suspense"] },
-    musica: { nome: "Música", subs: ["Rock", "Pop", "Metal", "Eletrônica", "Hip-Hop", "Indie"] },
-    games: { nome: "Games", subs: ["RPG", "FPS", "Estratégia", "Aventura", "Indie", "Simulação"] },
-    geek: { nome: "Cultura geek", subs: ["Marvel", "DC", "Anime", "Quadrinhos", "Sci-Fi", "Fantasia"] },
-    livros: { nome: "Literatura", subs: ["Fantasia", "Suspense", "Ficção científica", "Romance", "Terror", "Biografia"] }
-  };
+  const URL_SB = "https://lzrdggdrvtslkfguxycj.supabase.co";
+  const CHAVE = "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0";
 
-  function el(t, p, txt) { const e = document.createElement(t); if (txt) e.textContent = txt; if (p) p.append(e); return e; }
+  function sessao() {
+    if (typeof get === "function") return get("mv-sessao", null);
+    try { return JSON.parse(localStorage.getItem("mv-sessao") || "null"); } catch { return null; }
+  }
+  async function pedir(path, opts = {}) {
+    const s = sessao();
+    const token = s?.t || CHAVE;
+    const r = await fetch(URL_SB + path, { ...opts, headers: { apikey: CHAVE, Authorization: "Bearer " + token, "Content-Type": "application/json" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  }
+  function el(tag, pai, txt) { const e = document.createElement(tag); if (txt) e.textContent = txt; if (pai) pai.append(e); return e; }
 
-  function montar() {
+  async function montar() {
     const home = document.getElementById("home");
-    if (!home || home.dataset.constInter) return;
-    home.dataset.constInter = "1";
+    if (!home || home.dataset.const2) return;
+    const s = sessao(); if (!s) return;
+    home.dataset.const2 = "1";
 
-    // Seção de interesses
     const sec = document.createElement("section");
-    sec.className = "const-interesses";
-    sec.innerHTML = `<h2>Explore outras constelações</h2><p class="sub">Descubra pessoas e conteúdos por interesse</p><div class="int-grid" id="int-grid"></div>`;
-    
-    const constSec = document.querySelector(".constellation");
-    if (constSec) constSec.after(sec); else home.append(sec);
+    sec.className = "constellation";
+    sec.innerHTML = `<canvas id="uni-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas><h2>Constelações</h2><p class="sub">Toque em uma estrela para ver os gostos</p><div class="mini-space" id="mini-space"><svg class="lines" id="lines"></svg></div>`;
+    sec.style.cursor = "pointer";
+    sec.onclick = (e) => { if (e.target.closest(".star")) return; expandir(); };
+    const feed = document.getElementById("social-feed");
+    const hello = home.querySelector(".hello");
+    if (hello) hello.after(sec);
+    else if (feed) feed.before(sec);
+    else home.prepend(sec);
+    sec.style.display = "block";
+    sec.style.minHeight = "220px";
+    setTimeout(iniciarParticulas, 50);
 
-    const grid = document.getElementById("int-grid");
-    const meus = JSON.parse(localStorage.getItem("mv-interesses") || "[]");
-    const ordem = [...Object.entries(INTERESSES)].sort((a, b) => {
-      const aSel = meus.includes(a[0]) ? 0 : 1;
-      const bSel = meus.includes(b[0]) ? 0 : 1;
-      return aSel - bSel;
-    });
-    ordem.forEach(([k, v]) => {
-      const card = el("div", grid); card.className = "int-card" + (meus.includes(k) ? " selecionado" : "");
-      el("h3", card, v.nome);
-      const subs = el("div", card); subs.className = "int-subs";
-      v.subs.slice(0, 4).forEach(s => {
-        const chip = el("span", subs, s); chip.className = "int-chip";
-        chip.onclick = () => abrirInteresse(k, s);
-      });
-      card.onclick = (e) => { if (!e.target.classList.contains("int-chip")) abrirInteresse(k); };
-    });
-  }
-
-  function abrirInteresse(cat, sub) {
-    const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "ov-int";
-    ov.innerHTML = `<div class="popup int-popup">
-      <button class="close-btn">×</button>
-      <h3>${INTERESSES[cat]?.nome || cat}${sub ? " — " + sub : ""}</h3>
-      <p class="sub">Pessoas e conteúdos relacionados</p>
-      <div class="int-pessoas" id="int-pessoas"><p class="sb-vazio">Carregando...</p></div>
-      <h4>Atividades recentes</h4>
-      <div class="int-ativ" id="int-ativ"></div>
-    </div>`;
-    document.body.append(ov);
-    ov.querySelector(".close-btn").onclick = () => ov.remove();
-    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
-    carregarInteresse(cat, sub);
-  }
-
-  async function carregarInteresse(cat, sub) {
-    const box = document.getElementById("int-pessoas");
-    const ativ = document.getElementById("int-ativ");
-    const tema = sub || INTERESSES[cat]?.nome || cat;
-    box.innerHTML = '<p class="sb-vazio">Buscando pessoas que gostam de ' + tema + '...</p>';
-    
     try {
-      const URL_SB = "https://lzrdggdrvtslkfguxycj.supabase.co";
-      const CHAVE = "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0";
-      const r = await fetch(URL_SB + "/rest/v1/perfis?select=id,usuario,vitrine&limit=20", {
-        headers: { apikey: CHAVE, Authorization: "Bearer " + CHAVE }
+      const dados = await pedir("/rest/v1/rpc/constelacao", { method: "POST", body: "{}" }) || [];
+      const space = document.getElementById("mini-space");
+      const svg = document.getElementById("lines");
+      let minhaFoto = "";
+      try { const me = await pedir("/rest/v1/perfis?id=eq." + (s.uid||s.user.id) + "&select=foto"); if (me && me[0]) minhaFoto = me[0].foto || ""; } catch {}
+      if (!minhaFoto && typeof get === "function") minhaFoto = get("mv-foto", "");
+      criarEstrela(space, { usuario: "Você", x: 50, y: 50, me: true, afinidade: 1, foto: minhaFoto });
+      const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,42],[65,58],[18,52],[82,48]];
+      dados.slice(0, 8).forEach((u, i) => {
+        const [x, y] = pos[i] || [30 + i * 7, 45];
+        criarEstrela(space, { ...u, x, y });
+        linha(svg, 50, 50, x, y, 0.15 + (u.afinidade || 0) * 0.55);
       });
-      const perfis = await r.json();
-      
-      // Filtra por interesse (busca no vitrine ou mostra todos por enquanto)
-      const filtrados = perfis.filter(p => p.usuario).slice(0, 6);
-      
-      box.innerHTML = "";
-      if (!filtrados.length) { box.innerHTML = '<p class="sb-vazio">Ninguém encontrado ainda.</p>'; return; }
-      
-      filtrados.forEach(p => {
-        const card = document.createElement("div");
-        card.className = "int-pessoa";
-        card.innerHTML = '<span class="int-av">' + (p.usuario[0] || "?").toUpperCase() + '</span><span>@' + p.usuario + '</span>';
-        card.onclick = () => { location.href = "perfil.html?u=" + p.usuario; };
-        box.append(card);
+    } catch { document.getElementById("mini-space").innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+  }
+
+  function criarEstrela(pai, u) {
+    const star = el("div", pai); star.className = "star" + (u.me ? " me" : "");
+    star.style.left = u.x + "%"; star.style.top = u.y + "%";
+    star.style.animationDelay = (Math.random() * 2) + "s";
+    const cor = u.me ? "#c5b3ff" : "#9a7dff";
+    const tam = u.me ? 58 : 44 + (u.afinidade || 0) * 10;
+    const glow = 8 + (u.afinidade || 0) * 16;
+    const foto = u.foto || (u.me ? "" : `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`);
+    star.innerHTML = `<div class="glow" style="inset:-${glow}px;background:radial-gradient(circle,${cor}88,transparent 65%)"></div><div class="avatar" style="width:${tam}px;height:${tam}px;border-color:${cor};box-shadow:0 0 ${10+(u.afinidade||0)*14}px ${cor};background-image:url('${foto}')">${u.me ? "★" : ""}</div><span class="star-label">${u.usuario||"?"}</span>`;
+    if (!u.me) star.onclick = () => popup(u);
+  }
+
+  function linha(svg, x1, y1, x2, y2, op) {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", x1+"%"); l.setAttribute("y1", y1+"%"); l.setAttribute("x2", x2+"%"); l.setAttribute("y2", y2+"%");
+    l.setAttribute("stroke", "#9a7dff"); l.setAttribute("stroke-opacity", op); l.setAttribute("stroke-width", "1");
+    svg.append(l);
+  }
+
+  async function popup(u) {
+    let ov = document.getElementById("ov-const");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "ov-const"; ov.className = "overlay";
+      ov.innerHTML = `<div class="popup"><button class="close-btn">×</button>
+        <div class="popup-header"><div class="avatar" id="pop-av"></div><div><h3 id="pop-nm"></h3><div class="affinity" id="pop-af"></div></div></div>
+        <h4>Constelação dela</h4><div class="mini-space" id="pop-mini" style="height:140px;cursor:pointer"></div><h4>Pontos de conexão</h4><div class="connections" id="pop-conn"></div>
+        <h4>Gostos em comum</h4><div class="top5" id="pop-comum"></div>
+        <h4>Recomendações do universo dela</h4><div class="top5" id="pop-recs"></div>
+        <h4>Atividades recentes</h4><div class="activities" id="pop-at"></div>
+        <button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
+      document.body.append(ov);
+      ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
+      ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
+    }
+    document.getElementById("pop-nm").textContent = "@" + u.usuario;
+    document.getElementById("pop-af").textContent = "O que conecta seus universos";
+    document.getElementById("pop-av").textContent = (u.usuario||"?")[0].toUpperCase();
+    document.getElementById("pop-conn").innerHTML = `<div class="conn-item">Vocês compartilham <strong>${u.em_comum||0}</strong> interesses.</div><div class="conn-item">Afinidade: <strong>${Math.round((u.afinidade||0)*100)}%</strong></div>`;
+    document.getElementById("pop-comum").innerHTML = '<p class="sb-vazio">Carregando…</p>';
+    document.getElementById("pop-recs").innerHTML = "";
+    document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Carregando…</p>';
+    ov.classList.add("open");
+    try {
+      // Constelação dela (quem ela segue)
+      const mini = document.getElementById("pop-mini");
+      mini.innerHTML = '<svg class="lines"></svg>';
+      const svg = mini.querySelector("svg");
+      criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true, id: u.id });
+      const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=8`) || [];
+      if (segue.length) {
+        const ids = segue.map(x => x.seguido_id).join(",");
+        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario,foto`) || [];
+        const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,40],[65,60],[20,55]];
+        perfis.slice(0,7).forEach((p, i) => {
+          const [x, y] = pos[i] || [40, 50];
+          criarMini(mini, svg, { usuario: p.usuario, x, y, id: p.id, foto: p.foto });
+          linha(svg, 50, 50, x, y, 0.35);
+        });
+      }
+      const s = sessao();
+      const meuId = s?.uid || s?.user?.id;
+      // Meus filmes
+      const meus = await pedir(`/rest/v1/curtidas?user_id=eq.${meuId}&select=item_url,item_titulo,item_img`) || [];
+      const meusUrls = new Set(meus.map(x => x.item_url));
+      // Filmes dela
+      const delas = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=tipo,item_url,item_titulo,item_img,detalhe&order=criado_em.desc&limit=20`) || [];
+      // Gostos em comum
+      const comum = delas.filter(d => meusUrls.has(d.item_url));
+      const comumBox = document.getElementById("pop-comum");
+      comumBox.textContent = "";
+      if (!comum.length) comumBox.innerHTML = '<p class="sb-vazio">Nenhum em comum ainda.</p>';
+      else comum.slice(0,6).forEach(c => {
+        const item = el("div", comumBox); item.className = "top-item shared"; item.dataset.url = c.item_url || "";
+        if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
+        el("p", item, c.item_titulo); item.onclick = () => abrirDetalhe(c); item.onclick = () => abrirDetalhe(c);
       });
-      
-      ativ.innerHTML = '<p class="sb-vazio">Atividades de ' + tema + ' aparecerão conforme as pessoas interagirem.</p>';
-    } catch (e) {
-      box.innerHTML = '<p class="sb-vazio">Erro ao buscar. Tente novamente.</p>';
+      // Recomendações (ela tem, você não)
+      const recs = delas.filter(d => !meusUrls.has(d.item_url));
+      const recsBox = document.getElementById("pop-recs");
+      recsBox.textContent = "";
+      if (!recs.length) recsBox.innerHTML = '<p class="sb-vazio">Nenhuma nova por enquanto.</p>';
+      else recs.slice(0,6).forEach(c => {
+        const item = el("div", recsBox); item.className = "top-item"; item.dataset.url = c.item_url || "";
+        if (c.item_img) { const ph = el("div", item); ph.className = "ph"; ph.style.backgroundImage = `url(${c.item_img})`; }
+        el("p", item, c.item_titulo);
+      });
+      // Atividades
+      const at = document.getElementById("pop-at");
+      at.textContent = "";
+      if (!delas.length) { at.innerHTML = '<p class="sb-vazio">Sem atividades.</p>'; return; }
+      delas.slice(0,8).forEach(a => {
+        const c = el("div", at); c.className = "activity"; c.dataset.url = a.item_url || "";
+        if (a.item_img) { const img = el("div", c); img.className = "cover"; img.style.backgroundImage = `url(${a.item_img})`; }
+        const info = el("div", c); info.className = "info";
+        const acao = a.tipo==="avaliacao"?"avaliou":a.tipo==="favorito"?"favoritou":a.tipo==="assistido"?"assistiu":"curtiu";
+        el("div", info, "@"+u.usuario+" "+acao).className = "who";
+        el("div", info, a.item_titulo).className = "title";
+        if (a.detalhe) {
+          const m = String(a.detalhe).match(/^(\d)★/);
+          if (m) el("div", info, "★".repeat(+m[1])+"☆".repeat(5-+m[1])).className = "who";
+          const txt = String(a.detalhe).replace(/^\d★\s*—?\s*/, "");
+          if (txt) el("div", info, txt).className = "synopsis";
+        }
+        const btns = el("div", info); btns.className = "actions-mini";
+        const det = el("button", btns, "Detalhes"); c.onclick = () => abrirDetalhe(a);
+        det.onclick = (e) => { e.stopPropagation(); abrirDetalhe(a); };
+      });
+    } catch { document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+    document.getElementById("pop-btn").onclick = () => { ov.classList.remove("open"); location.hash = "#profile"; };
+  }
+
+  function abrirDetalhe(a) {
+    let mod = document.getElementById("syn-modal");
+    if (!mod) {
+      mod = document.createElement("div"); mod.id = "syn-modal"; mod.className = "synopsis-modal";
+      mod.innerHTML = `<div class="synopsis-box">
+        <div class="preview-cover" id="syn-cover"></div>
+        <h4 id="syn-title"></h4>
+        <p id="syn-text"></p>
+        <div id="syn-genres" class="genre-flags"></div>
+        <div id="syn-ratings" class="rating-box"></div>
+        <div id="syn-fala" style="margin:.4rem 0;font-size:.8rem;color:var(--dim)"></div>
+        <div id="syn-trailer" style="margin:.6rem 0"></div>
+        <div class="links">
+          <a id="syn-tmdb" target="_blank">TMDB</a>
+          <a id="syn-lb" target="_blank">Letterboxd</a>
+        </div>
+        <button class="add-fav" id="syn-add">+ Adicionar aos favoritos</button>
+        <button onclick="document.getElementById('syn-modal').classList.remove('open')" style="margin-top:.6rem;width:100%;background:transparent;border:1px solid #9a7dff40;color:var(--mist);border-radius:99px;padding:.5rem;cursor:pointer">Fechar</button>
+      </div>`;
+      document.body.append(mod);
+      mod.onclick = (e) => { if (e.target === mod) mod.classList.remove("open"); };
+    }
+    document.getElementById("syn-title").textContent = a.item_titulo;
+    document.getElementById("syn-text").textContent = a.detalhe || "Carregando sinopse…";
+    if (a.item_img) document.getElementById("syn-cover").style.backgroundImage = `url(${a.item_img})`;
+    document.getElementById("syn-tmdb").href = a.item_url || "#";
+    document.getElementById("syn-lb").href = "https://letterboxd.com/search/" + encodeURIComponent(a.item_titulo || "");
+    document.getElementById("syn-trailer").innerHTML = "";
+    document.getElementById("syn-add").onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: a.item_titulo, url: a.item_url, img: a.item_img, tipo: "favorito" }); alert("Adicionado!"); };
+    mod.classList.add("open");
+    // Busca sinopse e trailer
+    const m = (a.item_url || "").match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
+    const chave = (typeof get === "function" && get("mv-key", "")) || "";
+    if (m && chave) {
+      fetch(`https://api.themoviedb.org/3/${m[1]}/${m[2]}?api_key=${chave}&language=pt-BR&append_to_response=videos`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.overview) document.getElementById("syn-text").textContent = d.overview;
+          const v = (d.videos?.results || []).find(x => x.site === "YouTube" && x.type === "Trailer");
+          if (v) document.getElementById("syn-trailer").innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${v.key}" frameborder="0" allowfullscreen style="border-radius:10px"></iframe>`;
+          const genres = document.getElementById("syn-genres");
+          genres.innerHTML = "";
+          (d.genres || []).forEach(g => {
+            const f = document.createElement("span");
+            f.className = "gflag";
+            f.textContent = g.name;
+            genres.append(f);
+          });
+          // OMDb ratings
+          const omdbKey = (typeof get === "function" && get("mv-omdb", "")) || "";
+          if (omdbKey && d.imdb_id) {
+            fetch(`https://www.omdbapi.com/?apikey=${omdbKey}&i=${d.imdb_id}`)
+              .then(r => r.json())
+              .then(o => {
+                if (o.Response === "True") {
+                  const box = document.getElementById("syn-ratings");
+                  box.innerHTML = "";
+                  (o.Ratings || []).forEach(r => {
+                    const row = document.createElement("div");
+                    row.className = "rate-row";
+                    const val = parseFloat(r.Value) || 0;
+                    const pct = r.Value.includes("%") ? val : (val / 10) * 100;
+                    row.innerHTML = `<span>${r.Source}</span><div class="bar"><div style="width:${pct}%"></div></div><strong>${r.Value}</strong>`;
+                    box.append(row);
+                  });
+                  const imdb = parseFloat(o.imdbRating) || 0;
+                  let fala = "";
+                  if (imdb >= 8) fala = "O público está adorando. Muita gente chama de imperdível.";
+                  else if (imdb >= 7) fala = "Está sendo bem recebido. A maioria recomenda.";
+                  else if (imdb >= 6) fala = "Opiniões divididas, mas com pontos positivos.";
+                  else if (imdb > 0) fala = "Tem dividido o público. Alguns gostam, outros não tanto.";
+                  document.getElementById("syn-fala").textContent = fala;
+                }
+              }).catch(() => {});
+          }
+        }).catch(() => {});
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
-  else setTimeout(montar, 100);
-  window.addEventListener("hashchange", () => { if (!document.getElementById("home")?.hidden) setTimeout(montar, 50); });
-  window.atualizarConstelacoes = () => { const h = document.getElementById("home"); if (h) { delete h.dataset.constInter; document.querySelector(".const-interesses")?.remove(); montar(); } };
+  function criarMini(pai, svg, u) {
+    const s = el("div", pai); s.className = "star"; s.style.left = u.x+"%"; s.style.top = u.y+"%";
+    const tam = u.me ? 36 : 24;
+    const foto = u.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.usuario||"?")}&background=2c2370&color=c5b3ff&size=64`;
+    s.innerHTML = `<div class="avatar" style="width:${tam}px;height:${tam}px;background-image:url('${foto}');background-size:cover"></div><span class="star-label" style="font-size:.55rem">${u.usuario||""}</span>`;
+    if (!u.me && u.id) s.onclick = async (e) => { 
+      e.stopPropagation(); 
+      const s = sessao();
+      const meuId = s?.uid || s?.user?.id;
+      let afinidade = 0, em_comum = 0;
+      if (meuId && u.id) {
+        try {
+          const meus = await pedir(`/rest/v1/curtidas?user_id=eq.${meuId}&select=item_url`) || [];
+          const deles = await pedir(`/rest/v1/curtidas?user_id=eq.${u.id}&select=item_url`) || [];
+          const set = new Set(meus.map(x => x.item_url));
+          em_comum = deles.filter(d => set.has(d.item_url)).length;
+          afinidade = deles.length ? Math.min(em_comum / deles.length, 1) : 0;
+        } catch {}
+      }
+      popup({ id: u.id, usuario: u.usuario, em_comum, afinidade, foto: u.foto }); 
+    };
+  }
+
+  function tentar() {
+    if (location.hash === "#home" || !location.hash) {
+      if (document.getElementById("home")) montar();
+      else setTimeout(tentar, 100);
+    }
+  }
+  addEventListener("hashchange", tentar);
+  addEventListener("DOMContentLoaded", tentar);
+  setTimeout(tentar, 50);
+
+  // Hover nas capas dos filmes
+  const dica = document.createElement("div");
+  dica.id = "dica-const";
+  dica.style.cssText = "position:fixed;z-index:300;background:#15131fee;backdrop-filter:blur(8px);border:1px solid #9a7dff50;border-radius:12px;padding:.7rem .9rem;max-width:280px;font-size:.85rem;color:var(--mist);pointer-events:none;display:none;line-height:1.4";
+  document.body.append(dica);
+  const sinopses = {};
+  document.addEventListener("mouseover", async e => {
+    const card = e.target.closest(".top-item, .activity");
+    if (!card) { dica.style.display = "none"; return; }
+    const titulo = card.querySelector("p, .title")?.textContent || "";
+    const url = card.dataset.url || "";
+    const m = url.match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
+    dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Carregando…</span>`;
+    dica.style.display = "block";
+    const r = card.getBoundingClientRect();
+    dica.style.left = Math.min(r.left, innerWidth - 290) + "px";
+    dica.style.top = Math.max(8, r.top - 10) + "px";
+    if (!m) { dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Sem sinopse</span>`; return; }
+    const chave = (typeof get === "function" && get("mv-key", "")) || "";
+    if (!chave) { dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim)">Salve a chave TMDB para ver a sinopse</span>`; return; }
+    if (sinopses[url] === undefined) {
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/${m[1]}/${m[2]}?api_key=${encodeURIComponent(chave)}&language=pt-BR`);
+        const d = await r.json();
+        sinopses[url] = d.overview || "";
+      } catch { sinopses[url] = ""; }
+    }
+    const sin = sinopses[url] || "Sem sinopse em português.";
+    const lb = `https://letterboxd.com/search/${encodeURIComponent(titulo)}`;
+    dica.innerHTML = `<strong>${titulo}</strong><br><span style="color:var(--dim);font-size:.8rem">${sin.slice(0,180)}${sin.length>180?"…":""}</span><br><a href="${url}" target="_blank" style="color:#9a7dff;margin-right:.6rem">TMDB</a><a href="${lb}" target="_blank" style="color:#9a7dff">Letterboxd</a>`;
+  });
+  document.addEventListener("mouseout", e => {
+    if (!e.relatedTarget?.closest?.(".top-item, .activity")) dica.style.display = "none";
+  });
+
+
+  function iniciarParticulas() {
+    const c = document.getElementById("uni-canvas");
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+    resize();
+    const pts = Array.from({length: 80}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 1.5 + 0.3, s: Math.random() * 0.3 + 0.05,
+      a: Math.random() * 0.5 + 0.2
+    }));
+    function loop() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      pts.forEach(p => {
+        p.y -= p.s; if (p.y < 0) p.y = c.height;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+        ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+    addEventListener("resize", resize);
+  }
+
+  function expandir() {
+    let ov = document.getElementById("uni-expand");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "uni-expand";
+      ov.style.cssText = "position:fixed;inset:0;background:#05040c;z-index:90;display:none";
+      ov.innerHTML = `<canvas id="uni-full" style="position:absolute;inset:0;width:100%;height:100%"></canvas><button style="position:absolute;top:1rem;right:1rem;background:#9a7dff;border:0;border-radius:99px;padding:.5rem 1rem;color:#0c0a17;font-weight:700;cursor:pointer;z-index:2">Fechar</button>`;
+      document.body.append(ov);
+      ov.querySelector("button").onclick = () => ov.style.display = "none";
+    }
+    ov.style.display = "block";
+    const c = document.getElementById("uni-full");
+    const ctx = c.getContext("2d");
+    c.width = innerWidth; c.height = innerHeight;
+    const pts = Array.from({length: 200}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 2 + 0.3, s: Math.random() * 0.5 + 0.1,
+      a: Math.random() * 0.6 + 0.2
+    }));
+    function loop() {
+      if (ov.style.display === "none") return;
+      ctx.fillStyle = "rgba(5,4,12,0.15)"; ctx.fillRect(0, 0, c.width, c.height);
+      pts.forEach(p => {
+        p.y -= p.s; if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+        ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
 })();
+
+  window.atualizarConstelacao = function() {
+    const home = document.getElementById("home");
+    if (!home) return;
+    delete home.dataset.const2;
+    document.querySelector(".constellation")?.remove();
+    montar();
+  };
+  window.addEventListener("hashchange", () => setTimeout(window.atualizarConstelacao, 100));
