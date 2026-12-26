@@ -544,3 +544,15 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .bell-item.nova{background:#9a7dff15;margin:0 -.4rem;padding:.4rem;border-radius:6px}
 .bell-item strong{color:#9a7dff}
 .bell-vazio{font-size:.8rem;color:var(--dim);text-align:center;padding:.5rem}
+
+.const-interesses{margin:2rem 0;padding:1rem}
+.const-interesses h2{font-size:1.2rem;margin:0 0 .3rem}
+.int-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-top:1rem}
+.int-card{background:linear-gradient(135deg,#1a1630,#2c2370);border:1px solid #9a7dff30;border-radius:16px;padding:1rem;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.int-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #9a7dff30}
+.int-card h3{margin:0 0 .5rem;font-size:1rem;color:#c5b3ff}
+.int-subs{display:flex;flex-wrap:wrap;gap:.3rem}
+.int-chip{background:#9a7dff20;color:#c5b3ff;font-size:.75rem;padding:.2rem .5rem;border-radius:99px}
+.int-chip:hover{background:#9a7dff;color:#0c0a17}
+.int-popup{max-width:480px}
+.int-pessoas,.int-ativ{min-height:60px;margin:.5rem 0}
