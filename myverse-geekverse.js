@@ -1,7 +1,10 @@
 // MYVERSE — Geekverse com TMDB
 (function () {
   function getKey() {
-    try { return JSON.parse(localStorage.getItem("mv-key") || '""'); } catch { return ""; }
+    try { 
+      const saved = JSON.parse(localStorage.getItem("mv-key") || '""');
+      return saved || "49cf3897b86c2f44b30e8018c4e2493f";
+    } catch { return "49cf3897b86c2f44b30e8018c4e2493f"; }
   }
 
   function el(t, p, txt) { const e = document.createElement(t); if (txt) e.textContent = txt; if (p) p.append(e); return e; }
@@ -76,7 +79,13 @@
 
     const busca = el("input", page); busca.type = "search"; busca.placeholder = "Buscar personagem (ex: Batman, Spider-Man)..."; busca.className = "gk-busca";
     let timer;
-    busca.oninput = () => { clearTimeout(timer); if (busca.value.length > 2) timer = setTimeout(() => buscar(busca.value), 600); };
+    busca.oninput = () => { 
+      clearTimeout(timer); 
+      const q = busca.value.trim();
+      if (q.length < 3) { document.getElementById("gk-grid").innerHTML = '<p class="gk-loading">Digite pelo menos 3 letras</p>'; return; }
+      if (!getKey()) { document.getElementById("gk-grid").innerHTML = '<p class="gk-loading">Configure a chave do TMDB no Profile primeiro</p>'; return; }
+      timer = setTimeout(() => buscar(q), 600); 
+    };
 
     const grid = el("div", page); grid.id = "gk-grid"; grid.className = "gk-grid";
     grid.innerHTML = '<p class="gk-loading">Digite o nome de um personagem para buscar</p>';
