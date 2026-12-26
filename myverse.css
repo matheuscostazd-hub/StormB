@@ -556,3 +556,21 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .int-chip:hover{background:#9a7dff;color:#0c0a17}
 .int-popup{max-width:480px}
 .int-pessoas,.int-ativ{min-height:60px;margin:.5rem 0}
+
+.onb-overlay{z-index:10000}
+.onb-box{background:#181624;border:1px solid #9a7dff40;border-radius:20px;padding:1.5rem;max-width:420px;width:90%;text-align:center}
+.onb-box h2{margin:0 0 .3rem;font-size:1.3rem}
+.onb-grid{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0}
+.onb-chip{background:#2c2370;border:1px solid #9a7dff30;color:var(--mist);border-radius:99px;padding:.4rem .8rem;font-size:.85rem;cursor:pointer;transition:all .2s}
+.onb-chip:hover{border-color:#9a7dff}
+.onb-chip.on{background:#9a7dff;color:#0c0a17;border-color:#9a7dff}
+.onb-btns{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+.onb-skip{background:transparent;border:1px solid #9a7dff40;color:var(--dim);border-radius:99px;padding:.5rem 1rem;cursor:pointer}
+.onb-ok{background:#9a7dff;border:none;color:#0c0a17;border-radius:99px;padding:.5rem 1.2rem;font-weight:600;cursor:pointer}
+
+.int-card.selecionado{border-color:#9a7dff;box-shadow:0 0 12px #9a7dff40}
+.int-card.selecionado h3::after{content:" ✓";color:#9a7dff}
+
+.int-pessoa{display:flex;align-items:center;gap:.6rem;padding:.5rem;background:#2c2370;border-radius:10px;margin:.3rem 0;cursor:pointer}
+.int-pessoa:hover{background:#9a7dff30}
+.int-av{width:32px;height:32px;border-radius:50%;background:#9a7dff;color:#0c0a17;display:flex;align-items:center;justify-content:center;font-weight:700}
