@@ -17,23 +17,27 @@
 
   function el(t, p, txt) { const e = document.createElement(t); if (txt) e.textContent = txt; if (p) p.append(e); return e; }
 
-  function jaFez() {
-    return localStorage.getItem("mv-onboarding") === "done";
+  function getSessao() {
+    try {
+      if (typeof get === "function") return get("mv-sessao", null);
+      const raw = localStorage.getItem("mv-sessao");
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
   }
 
   function mostrar() {
-    const sess = typeof get === "function" ? get("mv-sessao", null) : null;
-    if (!sess) return;
-
+    if (document.getElementById("onb-overlay")) return;
     const ov = document.createElement("div");
+    ov.id = "onb-overlay";
     ov.className = "overlay onb-overlay";
-    ov.innerHTML = `<div class="onb-box">
-      <h2>O que você gosta?</h2>
-      <p class="sub">Selecione seus interesses para personalizar sua experiência</p>
-      <div class="onb-grid" id="onb-grid"></div>
-      <div class="onb-btns">
-        <button class="onb-skip">Pular</button>
-        <button class="onb-ok">Continuar</button>
+    ov.style.cssText = "position:fixed;inset:0;background:#000a;z-index:99999;display:flex;align-items:center;justify-content:center";
+    ov.innerHTML = `<div class="onb-box" style="background:#181624;border:1px solid #9a7dff;border-radius:20px;padding:1.5rem;max-width:420px;width:90%;text-align:center">
+      <h2 style="margin:0 0 .3rem;color:#eeebfa">O que você gosta?</h2>
+      <p style="color:#a7a2bf;font-size:.9rem;margin:0 0 1rem">Selecione seus interesses</p>
+      <div id="onb-grid" style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0"></div>
+      <div style="display:flex;gap:.5rem;justify-content:center">
+        <button id="onb-skip" style="background:transparent;border:1px solid #9a7dff40;color:#a7a2bf;border-radius:99px;padding:.5rem 1rem;cursor:pointer">Pular</button>
+        <button id="onb-ok" style="background:#9a7dff;border:none;color:#0c0a17;border-radius:99px;padding:.5rem 1.2rem;font-weight:600;cursor:pointer">Continuar</button>
       </div>
     </div>`;
     document.body.append(ov);
@@ -42,33 +46,40 @@
     const selecionados = new Set();
 
     INTERESSES.forEach(i => {
-      const chip = el("button", grid, i.icon + " " + i.nome);
-      chip.className = "onb-chip";
+      const chip = document.createElement("button");
+      chip.textContent = i.icon + " " + i.nome;
+      chip.style.cssText = "background:#2c2370;border:1px solid #9a7dff30;color:#eeebfa;border-radius:99px;padding:.4rem .8rem;font-size:.85rem;cursor:pointer";
       chip.onclick = () => {
-        if (selecionados.has(i.id)) { selecionados.delete(i.id); chip.classList.remove("on"); }
-        else { selecionados.add(i.id); chip.classList.add("on"); }
+        if (selecionados.has(i.id)) { selecionados.delete(i.id); chip.style.background = "#2c2370"; chip.style.color = "#eeebfa"; }
+        else { selecionados.add(i.id); chip.style.background = "#9a7dff"; chip.style.color = "#0c0a17"; }
       };
+      grid.append(chip);
     });
 
-    ov.querySelector(".onb-skip").onclick = () => { localStorage.setItem("mv-onboarding", "done"); ov.remove(); };
-    ov.querySelector(".onb-ok").onclick = () => {
+    ov.querySelector("#onb-skip").onclick = () => { localStorage.setItem("mv-onboarding", "done"); ov.remove(); };
+    ov.querySelector("#onb-ok").onclick = () => {
       localStorage.setItem("mv-interesses", JSON.stringify([...selecionados]));
       localStorage.setItem("mv-onboarding", "done");
       ov.remove();
-      // Recarrega constelações com os interesses
       if (window.atualizarConstelacoes) window.atualizarConstelacoes();
     };
   }
 
-  // Mostra após login se ainda não fez
   function verificar() {
-    const sess = typeof get === "function" ? get("mv-sessao", null) : null;
+    const sess = getSessao();
     const interesses = localStorage.getItem("mv-interesses");
-    if (sess && (!interesses || interesses === "[]")) setTimeout(mostrar, 800);
+    const fez = localStorage.getItem("mv-onboarding");
+    console.log("Onboarding check:", { sess: !!sess, interesses, fez });
+    if (sess && fez !== "done") {
+      setTimeout(mostrar, 1000);
+    }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", verificar);
-  else setTimeout(verificar, 200);
-
+  // Múltiplas tentativas
+  setTimeout(verificar, 500);
+  setTimeout(verificar, 1500);
+  setTimeout(verificar, 3000);
+  window.addEventListener("hashchange", () => setTimeout(verificar, 300));
   window.mostrarOnboarding = mostrar;
+  window.forcarOnboarding = () => { localStorage.removeItem("mv-onboarding"); mostrar(); };
 })();
