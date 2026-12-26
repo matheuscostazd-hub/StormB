@@ -24,8 +24,14 @@
     if (constSec) constSec.after(sec); else home.append(sec);
 
     const grid = document.getElementById("int-grid");
-    Object.entries(INTERESSES).forEach(([k, v]) => {
-      const card = el("div", grid); card.className = "int-card";
+    const meus = JSON.parse(localStorage.getItem("mv-interesses") || "[]");
+    const ordem = [...Object.entries(INTERESSES)].sort((a, b) => {
+      const aSel = meus.includes(a[0]) ? 0 : 1;
+      const bSel = meus.includes(b[0]) ? 0 : 1;
+      return aSel - bSel;
+    });
+    ordem.forEach(([k, v]) => {
+      const card = el("div", grid); card.className = "int-card" + (meus.includes(k) ? " selecionado" : "");
       el("h3", card, v.nome);
       const subs = el("div", card); subs.className = "int-subs";
       v.subs.slice(0, 4).forEach(s => {
@@ -63,4 +69,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar);
   else setTimeout(montar, 100);
   window.addEventListener("hashchange", () => { if (!document.getElementById("home")?.hidden) setTimeout(montar, 50); });
+  window.atualizarConstelacoes = () => { const h = document.getElementById("home"); if (h) { delete h.dataset.constInter; document.querySelector(".const-interesses")?.remove(); montar(); } };
 })();
