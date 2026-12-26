@@ -584,7 +584,7 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .gk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;margin-top:1rem}
 .gk-card{background:#181624;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s;border:1px solid #9a7dff20}
 .gk-card:hover{transform:scale(1.03);border-color:#9a7dff}
-.gk-img{height:140px;background-size:cover;background-position:center}
+.gk-img{height:140px;background:#2c2370;overflow:hidden}.gk-img img{width:100%;height:100%;object-fit:cover}
 .gk-info{padding:.6rem;position:relative}
 .gk-info h3{margin:0;font-size:.9rem}
 .gk-uni{font-size:.75rem;color:#9a7dff}

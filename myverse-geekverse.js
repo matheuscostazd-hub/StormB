@@ -92,9 +92,9 @@
     const favs = getFavs();
     lista.forEach(p => {
       const card = el("div", grid); card.className = "gk-card";
-      const img = el("div", card); img.className = "gk-img";
-      if (p.img) img.style.backgroundImage = "url(" + p.img + ")";
-      else img.style.background = "#2c2370";
+      const imgWrap = el("div", card); imgWrap.className = "gk-img";
+      if (p.img) { const img = el("img", imgWrap); img.src = p.img; img.alt = p.nome; img.onerror = () => { img.style.display = "none"; imgWrap.style.background = "#2c2370"; }; }
+      else imgWrap.style.background = "#2c2370";
       const info = el("div", card); info.className = "gk-info";
       el("h3", info, p.nome);
       el("span", info, p.universo).className = "gk-uni";
@@ -114,14 +114,14 @@
   }
 
   function abrirDetalhe(p) {
-    const ov = document.createElement("div"); ov.className = "overlay";
+    const ov = document.createElement("div"); ov.className = "overlay"; ov.style.cssText = "position:fixed;inset:0;background:#000c;z-index:9999;display:flex;align-items:center;justify-content:center";
     const poderes = (p.poderes || []).slice(0, 6).map(x => "<li>" + x + "</li>").join("");
-    ov.innerHTML = `<div class="popup gk-popup">
-      <button class="close-btn">×</button>
-      <div class="gk-det-img" style="background-image:url(${p.img || ''})"></div>
-      <h2>${p.nome}</h2>
-      <span class="gk-uni">${p.universo}</span>
-      <p class="gk-sinopse">${p.sinopse}</p>
+    ov.innerHTML = `<div class="popup gk-popup" style="display:block;background:#181624;padding:1.5rem;border-radius:16px;max-width:360px">
+      <button class="close-btn" style="position:absolute;top:.5rem;right:.5rem;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer">×</button>
+      <img src="${p.img || ''}" alt="${p.nome}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;background:#2c2370" onerror="this.style.display='none'">
+      <h2 style="margin:.5rem 0 0;color:#eeebfa">${p.nome}</h2>
+      <span class="gk-uni" style="color:#9a7dff;font-size:.85rem">${p.universo}</span>
+      <p class="gk-sinopse" style="color:#a7a2bf;font-size:.9rem;line-height:1.4;margin:.5rem 0">${p.sinopse || "Sem descrição disponível."}</p>
       ${poderes ? '<h4 style="margin:.8rem 0 .3rem;font-size:.9rem;color:#9a7dff">Atributos</h4><ul class="gk-filmes">' + poderes + '</ul>' : ''}
       <button class="gk-fav-btn" id="gk-fav-det">${getFavs().find(f => f.id === p.id) ? "♥ Favoritado" : "♡ Favoritar"}</button>
     </div>`;
