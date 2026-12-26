@@ -604,3 +604,9 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .gk-filmes li{font-size:.8rem;padding:.2rem 0;color:var(--mist);border-bottom:1px solid #2c2370}
 .gk-filmes li:last-child{border:none}
 .gk-det-img{height:180px;background-size:cover;background-position:center top;border-radius:12px;margin-bottom:.5rem;background-color:#2c2370}
+
+.gk-filme{display:flex;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px solid #2c2370}
+.gk-filme img{width:40px;height:60px;object-fit:cover;border-radius:4px;background:#2c2370}
+.gk-filme strong{font-size:.85rem;color:var(--mist)}
+.gk-filme small{color:var(--dim);font-size:.75rem}
+.gk-loading{text-align:center;color:var(--dim);padding:2rem}
