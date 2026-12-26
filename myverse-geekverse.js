@@ -17,25 +17,48 @@
     const key = getKey();
     if (!key) { alert("Configure sua chave do TMDB no Profile"); return; }
     const grid = document.getElementById("gk-grid");
-    if (grid) grid.innerHTML = '<p class="gk-loading">Buscando...</p>';
+    if (grid) grid.innerHTML = '<p class="gk-loading">Buscando personagens...</p>';
 
     try {
-      // Busca filmes com o nome do personagem
-      const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${key}&language=pt-BR&query=${encodeURIComponent(nome)}`);
+      // Busca personagens (não atores)
+      const r = await fetch("https://api.themoviedb.org/3/search/person?api_key=" + key + "&language=pt-BR&query=" + encodeURIComponent(nome));
       const data = await r.json();
       
-      if (!data.results?.length) { personagens = []; render(); return; }
+      if (!data.results?.length) { 
+        // Tenta buscar como filme e pegar personagens
+        const fR = await fetch("https://api.themoviedb.org/3/search/movie?api_key=" + key + "&language=pt-BR&query=" + encodeURIComponent(nome));
+        const fData = await fR.json();
+        if (fData.results?.[0]) {
+          const credR = await fetch("https://api.themoviedb.org/3/movie/" + fData.results[0].id + "/credits?api_key=" + key);
+          const cred = await credR.json();
+          personagens = (cred.cast || []).slice(0, 12).map(c => ({
+            id: c.id,
+            nome: c.character || c.name,
+            ator: c.name,
+            img: c.profile_path ? "https://image.tmdb.org/t/p/w300" + c.profile_path : "",
+            bio: "Personagem de " + fData.results[0].title,
+            filmes: []
+          }));
+          render();
+          return;
+        }
+        personagens = []; render(); return; 
+      }
 
-      // Pega o primeiro filme e busca o elenco
-      const filme = data.results[0];
-      const credR = await fetch(`https://api.themoviedb.org/3/movie/${filme.id}/credits?api_key=${key}&language=pt-BR`);
-      const cred = await credR.json();
+      // Mostra as pessoas encontradas (atores que interpretam personagens)
+      personagens = data.results.slice(0, 12).map(p => ({
+        id: p.id,
+        nome: p.name,
+        ator: p.known_for_department || "Ator",
+        img: p.profile_path ? "https://image.tmdb.org/t/p/w300" + p.profile_path : "",
+        bio: "",
+        filmes: (p.known_for || []).slice(0, 4).map(f => ({ titulo: f.title || f.name, poster: f.poster_path ? "https://image.tmdb.org/t/p/w200" + f.poster_path : "" }))
+      }));
+      render();
+      return;
 
-      // Filtra personagens que combinam com a busca
-      const chars = (cred.cast || []).filter(c => 
-        c.character?.toLowerCase().includes(nome.toLowerCase()) ||
-        c.name?.toLowerCase().includes(nome.toLowerCase())
-      ).slice(0, 10);
+      // Código antigo abaixo (não executado)
+      const chars = [];
 
       // Busca detalhes de cada ator/personagem
       personagens = await Promise.all(chars.map(async c => {
