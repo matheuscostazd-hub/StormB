@@ -380,18 +380,43 @@
     const c = document.getElementById("uni-full");
     const ctx = c.getContext("2d");
     c.width = innerWidth; c.height = innerHeight;
-    const pts = Array.from({length: 150}, () => ({
+    const pts = Array.from({length: 200}, () => ({
       x: Math.random() * c.width, y: Math.random() * c.height,
       r: Math.random() * 1.5 + 0.3, s: Math.random() * 0.3 + 0.05,
-      a: Math.random() * 0.5 + 0.2
+      a: Math.random() * 0.5 + 0.2, angle: Math.random() * 6.28
     }));
+    const bh = { x: c.width * 0.5, y: c.height * 0.5, r: 40 };
     function loop() {
       if (ov.style.display === "none") return;
-      ctx.fillStyle = "rgba(5,4,12,0.2)"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "rgba(5,4,12,0.15)"; ctx.fillRect(0, 0, c.width, c.height);
+      // Buraco negro
+      const grd = ctx.createRadialGradient(bh.x, bh.y, 0, bh.x, bh.y, bh.r * 3);
+      grd.addColorStop(0, "#000");
+      grd.addColorStop(0.3, "#1a0530");
+      grd.addColorStop(0.5, "#4a1a7a");
+      grd.addColorStop(0.7, "rgba(154,125,255,0.3)");
+      grd.addColorStop(1, "transparent");
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(bh.x, bh.y, bh.r * 3, 0, 6.28); ctx.fill();
+      // Disco de acreção
+      ctx.strokeStyle = "rgba(180,100,255,0.4)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(bh.x, bh.y, bh.r * 2, bh.r * 0.6, 0, 0, 6.28); ctx.stroke();
+      // Partículas atraídas
       pts.forEach(p => {
-        p.y -= p.s; if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
-        ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+        const dx = bh.x - p.x, dy = bh.y - p.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < bh.r * 4 && dist > bh.r) {
+          p.x += dx * 0.01; p.y += dy * 0.01;
+          p.angle += 0.05;
+          p.x += Math.cos(p.angle) * 0.5;
+        } else {
+          p.y -= p.s; if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
+        }
+        if (dist > bh.r) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+          ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+        }
       });
       requestAnimationFrame(loop);
     }
@@ -405,32 +430,28 @@
     starsBox.appendChild(svg);
     const origStars = document.querySelectorAll(".constellation .star, #mini-space .star");
     const positions = [];
-    let meStar = null;
-    const others = [];
-    origStars.forEach(s => { if (s.classList.contains("me")) meStar = s; else others.push(s); });
-    // Estrela do usuário logado no centro
+    const stars = Array.from(origStars);
+    const meStar = stars.find(s => s.classList.contains("me"));
+    const others = stars.filter(s => !s.classList.contains("me"));
+    // Você no centro
     if (meStar) {
       const clone = meStar.cloneNode(true);
-      clone.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.5);cursor:pointer;z-index:2";
-      const origOnclick = meStar.onclick;
-      if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(meStar, e); };
+      clone.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.6);cursor:pointer;z-index:2";
       starsBox.appendChild(clone);
     }
-    // Outras estrelas ao redor
-    const angleStep = others.length > 0 ? (Math.PI * 2) / others.length : 0;
+    // Outros espalhados horizontalmente
+    const spread = others.length > 1 ? 60 / (others.length - 1) : 0;
     others.forEach((s, i) => {
-      const angle = angleStep * i - Math.PI / 2;
-      const radius = 30;
-      const x = 50 + Math.cos(angle) * radius;
-      const y = 50 + Math.sin(angle) * radius;
+      const x = 20 + i * (others.length > 1 ? 60 / (others.length - 1) : 0);
+      const y = 50 + (i % 2 === 0 ? -8 : 8);
       const clone = s.cloneNode(true);
-      clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.2);cursor:pointer`;
+      clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.3);cursor:pointer`;
       const origOnclick = s.onclick;
       if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(s, e); };
       starsBox.appendChild(clone);
       positions.push({ x, y });
     });
-    // Linhas do centro para as outras
+    // Linhas do centro
     positions.forEach(p => {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       line.setAttribute("x1", "50%"); line.setAttribute("y1", "50%");
