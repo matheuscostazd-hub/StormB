@@ -319,6 +319,7 @@
           });
         } else throw e;
       }
+      if (window.myverseRefreshFeed) setTimeout(() => window.myverseRefreshFeed(), 500);
       return true;
     } catch (e) {
       const msg = String(e.message || "");
@@ -336,6 +337,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   addEventListener("hashchange", () => { if (location.hash === "#home" || location.hash === "") carregarFeed(); });
+  // Atualiza feed a cada 30s quando na home
+  setInterval(() => { if (location.hash === "#home" || location.hash === "") carregarFeed(); }, 30000);
+  // Expõe para outros módulos forçarem refresh
+  window.myverseRefreshFeed = carregarFeed;
 
   // ——— Stats no Profile ———
   async function carregarStatsPerfil() {
