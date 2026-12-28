@@ -150,7 +150,7 @@
     mostrarSeguindo();
   }
 
-  async function criarNotif(userId, acao) {
+  async function criarNotif(userId, acao, detalhe, itemUrl) {
     if (!userId) return;
     const s = sessao();
     if (!s) return;
@@ -162,9 +162,12 @@
       if (p?.[0]) { nome = p[0].usuario || nome; foto = p[0].foto || ""; }
     } catch {}
     try {
+      const body = { user_id: userId, de_usuario: nome || "usuário", de_foto: foto, acao, lida: false };
+      if (detalhe) body.detalhe = detalhe;
+      if (itemUrl) body.item_url = itemUrl;
       await pedir("/rest/v1/notificacoes", {
         method: "POST",
-        body: JSON.stringify({ user_id: userId, de_usuario: nome || "usuário", de_foto: foto, acao, lida: false }),
+        body: JSON.stringify(body),
         headers: { Prefer: "return=minimal" }
       });
     } catch (e) { console.log("notif error", e); }
@@ -192,6 +195,7 @@
       itens.forEach((it) => {
         const card = el("article", feed);
         card.className = "n-card n-resenha";
+        card.dataset.url = it.item_url || "";
         const mapa = {favorito:"favoritou",avaliacao:"avaliou",assistido:"assistiu",quero:"quer assistir",curtida:"curtiu",filme:"curtiu"};
         const acao = mapa[it.tipo] || "curtiu";
         // Extrai nota do detalhe se houver (ex: "5★ — texto")
@@ -304,7 +308,7 @@
               await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" });
             } else {
               await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) });
-              if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "curtiu sua atividade");
+              if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "curtiu sua atividade", null, it.item_url);
             }
             await atualizarContagens();
           } catch (e) { alert("Erro ao curtir: " + (e.message || "tabela não existe")); console.error("like", e); }
@@ -322,7 +326,7 @@
             await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({
               atividade_id: aid, user_id: meuId, usuario: meuNome, texto: txt
             }) });
-            if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "comentou na sua atividade");
+            if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "comentou na sua atividade", comText, it.item_url);
             comInp.value = "";
             await atualizarContagens();
           } catch (e) { alert("Erro ao comentar: " + (e.message || "tabela não existe")); console.error("com", e); }

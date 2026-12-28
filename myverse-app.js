@@ -43,9 +43,23 @@ addEventListener("hashchange",route);route();
     minhas.slice(0, 8).forEach(n => {
       const p = document.createElement("a");
       p.className = "bell-item" + (n.lida ? "" : " nova");
-      p.href = n.de_usuario ? "perfil.html?u=" + encodeURIComponent(n.de_usuario) : "#";
+      p.href = "#home";
+      p.style.cursor = "pointer";
       const fotoStyle = n.de_foto ? 'background-image:url(' + n.de_foto + ');background-size:cover' : '';
-      p.innerHTML = '<span class="bell-foto" style="' + fotoStyle + '"></span><strong>@' + (n.de_usuario || "usuário") + '</strong> ' + (n.acao || "");
+      let texto = '<strong>@' + (n.de_usuario || "usuário") + '</strong> ' + (n.acao || "");
+      if (n.detalhe) texto += '<br><small style="color:#a7a2bf">"' + n.detalhe.slice(0, 50) + '"</small>';
+      p.innerHTML = '<span class="bell-foto" style="' + fotoStyle + '"></span><span>' + texto + '</span>';
+      p.onclick = (e) => {
+        e.preventDefault();
+        bell.querySelector(".bell-popup").hidden = true;
+        location.hash = "#home";
+        setTimeout(() => {
+          if (n.item_url) {
+            const card = document.querySelector('[data-url="' + n.item_url + '"]');
+            if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); card.style.outline = "2px solid #9a7dff"; setTimeout(() => card.style.outline = "", 2000); }
+          }
+        }, 300);
+      };
       list.appendChild(p);
     });
   };
