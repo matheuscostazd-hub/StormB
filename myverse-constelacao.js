@@ -569,8 +569,8 @@
     const home = document.getElementById("home");
     if (!home) return;
     delete home.dataset.const2;
-    document.querySelector(".constellation")?.remove();
-    montar();
+    document.querySelectorAll(".constellation, .recomendar").forEach(el => el.remove());
+    setTimeout(montar, 50);
   };
   window.addEventListener("hashchange", () => {
     setTimeout(() => {

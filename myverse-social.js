@@ -218,14 +218,21 @@
         const curtir = el("button", acoes, "♡ Curtir"); curtir.className = "n-chip";
         curtir.onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" }); curtir.textContent = "♥ Curtido"; };
         const quero = el("button", acoes, "Quero assistir"); quero.className = "n-chip";
+        // Verifica se já está na lista
+        const listaAtual = JSON.parse(localStorage.getItem("mv-lista") || "[]");
+        if (listaAtual.some(x => x.url === it.item_url)) quero.textContent = "Na lista";
         quero.onclick = () => {
           const lista = JSON.parse(localStorage.getItem("mv-lista") || "[]");
-          if (!lista.some(x => x.url === it.item_url)) {
+          const jaTem = lista.some(x => x.url === it.item_url);
+          if (jaTem) {
+            localStorage.setItem("mv-lista", JSON.stringify(lista.filter(x => x.url !== it.item_url)));
+            quero.textContent = "Quero assistir";
+          } else {
             lista.push({ title: it.item_titulo, url: it.item_url, img: it.item_img });
             localStorage.setItem("mv-lista", JSON.stringify(lista));
+            if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "quero" });
+            quero.textContent = "Na lista";
           }
-          if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "quero" });
-          quero.textContent = "Na lista";
         };
         const ver = el("a", acoes, "Ver quem curtiu");
         ver.href = "#"; ver.className = "n-chip";
