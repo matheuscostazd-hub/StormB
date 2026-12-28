@@ -136,17 +136,17 @@
     if (!userId) return;
     const s = sessao();
     if (!s) return;
+    const uid = s.uid || s.user?.id;
     let nome = s.usuario || "";
-    if (!nome) {
-      try {
-        const p = await pedir("/rest/v1/perfis?id=eq." + (s.uid || s.user?.id) + "&select=usuario");
-        nome = p?.[0]?.usuario || "";
-      } catch {}
-    }
+    let foto = "";
+    try {
+      const p = await pedir("/rest/v1/perfis?id=eq." + uid + "&select=usuario,foto");
+      if (p?.[0]) { nome = p[0].usuario || nome; foto = p[0].foto || ""; }
+    } catch {}
     try {
       await pedir("/rest/v1/notificacoes", {
         method: "POST",
-        body: JSON.stringify({ user_id: userId, de_usuario: nome || "alguém", acao, lida: false }),
+        body: JSON.stringify({ user_id: userId, de_usuario: nome || "usuário", de_foto: foto, acao, lida: false }),
         headers: { Prefer: "return=minimal" }
       });
     } catch (e) { console.log("notif error", e); }

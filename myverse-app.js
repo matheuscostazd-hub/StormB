@@ -43,7 +43,8 @@ addEventListener("hashchange",route);route();
     minhas.slice(0, 8).forEach(n => {
       const p = document.createElement("p");
       p.className = "bell-item" + (n.lida ? "" : " nova");
-      p.innerHTML = '<span class="bell-foto"></span><strong>@' + (n.de_usuario || "alguém") + '</strong> ' + (n.acao || "");
+      const fotoStyle = n.de_foto ? 'background-image:url(' + n.de_foto + ')' : '';
+      p.innerHTML = '<span class="bell-foto" style="' + fotoStyle + '"></span><strong>@' + (n.de_usuario || "usuário") + '</strong> ' + (n.acao || "");
       list.appendChild(p);
     });
   };
