@@ -13,7 +13,7 @@
 </head>
 <body>
 <div class="wrap">
-<header><a class="brand" href="#home" style="color:var(--mist)">MYVERSE</a><nav id="nav"></nav><div class="perfis"><select id="perfil" aria-label="Perfil"></select></div><div class="busca"><input id="busca" type="search" placeholder="Pesquisar filmes, músicas e tudo do seu perfil" aria-label="Pesquisar filmes, músicas e tudo do seu perfil" autocomplete="off"><div id="achados" hidden></div></div></header>
+<header><a class="brand" href="#home" style="color:var(--mist)">MYVERSE</a><nav id="nav"></nav><div class="perfis"><select id="perfil" aria-label="Perfil"></select></div><div class="busca"><input id="busca" type="search" placeholder="Pesquisar filmes no TMDB" aria-label="Pesquisar filmes, músicas e tudo do seu perfil" autocomplete="off"><div id="achados" hidden></div></div></header>
 
 
 <main id="home" hidden>
@@ -60,7 +60,7 @@
 <div class="rbaixo"><input type="hidden" id="rnota"><div id="rstars" role="group" aria-label="Nota"></div><p id="rfrase" aria-live="polite"></p>
 <label><span id="rlabel"></span><textarea id="rtext" rows="4" placeholder="Escreva com suas palavras"></textarea></label>
 <div class="rbotoes"><button value="no">Cancelar</button><button value="ok" class="salvar">Salvar avaliação</button></div></div></form></dialog>
-<main id="music" hidden>
+<main id="music" hidden hidden>
 <div class="hello"><h1>Minha música</h1></div>
 <div id="spsetup"><p><button type="button" class="spbtn" id="splogin">Conectar com Spotify</button></p><details><summary>Configuração avançada</summary><p class="key"><label>Client ID do Spotify <input id="spid" autocomplete="off"></label></p>
 <p>Endereço de redirecionamento para cadastrar no Spotify: <strong id="spuri"></strong></p></details></div>

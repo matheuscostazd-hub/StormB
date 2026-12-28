@@ -4,8 +4,8 @@ const TMDB_KEY="49cf3897b86c2f44b30e8018c4e2493f";
 const $=id=>document.getElementById(id);
 if(TMDB_KEY){set("mv-key",TMDB_KEY);document.documentElement.classList.add("chave-do-app")}
 if(!get("mv-omdb",""))set("mv-omdb","ccbed6fc");
-const pages={music:["Music","Artistas, álbuns, músicas e lançamentos. Mais tarde, conexão com o Spotify."],cinema:["Cinema","Favoritos, lista para assistir, estreias, filmes em cartaz e suas notas."],geekverse:["Geekverse","Marvel, DC, quadrinhos, personagens e games."],books:["Books","Leituras, autores favoritos e livros desejados."],news:["News","Um feed com fontes reais, filtrado pelos seus interesses."],profile:["Profile","Seu retrato: favoritos, universos fictícios e interesses."]};
-$("nav").innerHTML='<a href="#home">Home</a>'+Object.entries(pages).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join("");
+const pages={cinema:["Cinema","Favoritos, lista para assistir, estreias, filmes em cartaz e suas notas."],geekverse:["Geekverse","Marvel, DC, quadrinhos, personagens e games."],books:["Books","Leituras, autores favoritos e livros desejados."],news:["News","Um feed com fontes reais, filtrado pelos seus interesses."],profile:["Profile","Seu retrato: favoritos, universos fictícios e interesses."]};
+$("nav").innerHTML='<a href="#home">Home</a>'+Object.entries(pages).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join(""); if($("music"))$("music").hidden=true;
 Object.entries(pages).forEach(([k,v],i)=>{const a=document.createElement("a"),t=i*Math.PI/3-Math.PI/2;a.href="#"+k;a.textContent=v[0];a.style.left=50+39*Math.cos(t)+"%";a.style.top=50+39*Math.sin(t)+"%";$("orbit").append(a)});
 function route(){const k=location.hash.slice(1),p=pages[k];$("home").hidden=!!p;if(!p)$("home").hidden=false;$("profile").hidden=k!=="profile";$("music").hidden=k!=="music";$("cinema").hidden=k!=="cinema";const newsEl=$("news");if(newsEl)newsEl.hidden=k!=="news";$("page").hidden=!p||["profile","music","cinema","news"].includes(k);if(p&&k!=="news"){$("ptitle").textContent=p[0]+" chega nas próximas etapas";$("ptext").textContent=p[1]}
 document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+(p?k:"home")?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
@@ -158,7 +158,7 @@ return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>({t
 const d=await json(`https://api.themoviedb.org/3/search/${k}?api_key=${encodeURIComponent($("key").value.trim())}&language=pt-BR&query=${q}`);
 return d.results.slice(0,12).map(m=>{const p=m.poster_path||m.profile_path;return{title:m.title||m.name,sub:(m.release_date||m.first_air_date||"").slice(0,4),img:p?"https://image.tmdb.org/t/p/w342"+p:"",url:`https://www.themoviedb.org/${k}/${m.id}`}})}
 $("find").onsubmit=async e=>{e.preventDefault();const k=tab,id=++run;
-if(["movie","tv","person"].includes(k)&&!$("key").value.trim()){$("msg").textContent="Cole sua chave do TMDB para buscar.";return}
+if(["movie","tv","person"].includes(k)&&!TMDB_KEY){$("msg").textContent="Chave TMDB não configurada.";return}
 $("msg").textContent="Buscando…";$("results").textContent="";
 try{const l=await search(k,$("q").value);if(id!==run)return;$("msg").textContent=l.length?"":"Nada encontrado. Tente outro nome.";
 l.forEach(it=>card($("results"),it,"Adicionar",ev=>{let f=(favs[k]||[]).find(x=>x.url===it.url);if(!f){f={...it};favs[k]=(favs[k]||[]).concat(f);save()}ev.target.textContent="Adicionado";review(f)}))
@@ -185,7 +185,7 @@ el("em",t,it.relato||"Você ainda não escreveu um relato.")});if(!l.length)el("
 $("busca").onkeydown=e=>{if(e.key==="Enter")$("achados").querySelector("button:not(.novo)")?.click();if(e.key==="Escape")$("achados").hidden=true};
 let timer,seq=0;
 $("busca").addEventListener("input",()=>{clearTimeout(timer);const id=++seq,q=$("busca").value.trim(),box=$("achados");if(q.length<2)return;
-const status=el("p",box,$("key").value.trim()?"Buscando filmes no TMDB…":"Salve sua chave do TMDB no Profile para buscar todos os filmes.");if(!$("key").value.trim())return;
+const status=el("p",box,"Buscando filmes no TMDB…");
 timer=setTimeout(async()=>{try{const l=await search("movie",q);if(id!==seq)return;
 const meus=new Set((favs.movie||[]).map(x=>x.url)),novos=l.filter(x=>!meus.has(x.url));
 status.textContent=novos.length?"Outros filmes":"Nenhum outro filme encontrado.";
