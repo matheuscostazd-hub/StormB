@@ -206,34 +206,51 @@
         const comForm = el("div", comBox); comForm.className = "ativ-form";
         const comInp = el("input", comForm); comInp.placeholder = "Comentar..."; comInp.className = "ativ-inp";
         const comSend = el("button", comForm, "Enviar"); comSend.className = "ativ-send";
-        // Estado local
-        const likes = JSON.parse(localStorage.getItem("mv-ativ-likes") || "{}");
-        const coms = JSON.parse(localStorage.getItem("mv-ativ-coms") || "{}");
         const aid = it.id;
-        likeCount.textContent = likes[aid]?.length || 0;
-        comCount.textContent = coms[aid]?.length || 0;
-        if (likes[aid]?.includes(sessao()?.uid)) { likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); }
-        likeBtn.onclick = () => {
-          const s = sessao(); if (!s) return alert("Entre para curtir");
-          const uid = s.uid || s.user?.id;
-          likes[aid] = likes[aid] || [];
-          if (likes[aid].includes(uid)) { likes[aid] = likes[aid].filter(x => x !== uid); likeBtn.textContent = "♡ Curtir"; likeBtn.classList.remove("on"); }
-          else { likes[aid].push(uid); likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); criarNotif(it.user_id, "curtiu sua atividade"); }
-          likeCount.textContent = likes[aid].length;
-          localStorage.setItem("mv-ativ-likes", JSON.stringify(likes));
+        const s = sessao();
+        const meuId = s?.uid || s?.user?.id;
+        (async () => {
+          try {
+            const likesData = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id");
+            const comsData = await pedir("/rest/v1/ativ_coms?atividade_id=eq." + aid + "&select=user_id,usuario,texto");
+            likeCount.textContent = likesData?.length || 0;
+            comCount.textContent = comsData?.length || 0;
+            if (likesData?.some(x => x.user_id === meuId)) { likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); }
+          } catch {}
+        })();
+        likeBtn.onclick = async () => {
+          if (!s) return alert("Entre para curtir");
+          try {
+            const existe = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId);
+            if (existe?.length) {
+              await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" });
+              likeBtn.textContent = "♡ Curtir"; likeBtn.classList.remove("on");
+            } else {
+              await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) });
+              likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on");
+              if (it.user_id !== meuId) criarNotif(it.user_id, "curtiu sua atividade");
+            }
+            const atual = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id");
+            likeCount.textContent = atual?.length || 0;
+          } catch (e) { console.log("like error", e); }
         };
         comBtn.onclick = () => { comBox.hidden = !comBox.hidden; if (!comBox.hidden) renderComs(); };
-        const renderComs = () => {
+        const renderComs = async () => {
           comList.textContent = "";
-          (coms[aid] || []).forEach(c => { const p = el("p", comList); p.className = "ativ-com-item"; el("strong", p, "@" + c.u + " "); el("span", p, c.t); });
+          try {
+            const comsData = await pedir("/rest/v1/ativ_coms?atividade_id=eq." + aid + "&select=usuario,texto&order=criado_em.asc");
+            (comsData || []).forEach(c => { const p = el("p", comList); p.className = "ativ-com-item"; el("strong", p, "@" + (c.usuario || "alguém") + " "); el("span", p, c.texto || ""); });
+            comCount.textContent = comsData?.length || 0;
+          } catch {}
         };
-        comSend.onclick = () => {
-          const s = sessao(); if (!s) return alert("Entre para comentar");
+        comSend.onclick = async () => {
+          if (!s) return alert("Entre para comentar");
           const txt = comInp.value.trim(); if (!txt) return;
-          coms[aid] = coms[aid] || [];
-          coms[aid].push({ u: s.usuario || "você", t: txt }); criarNotif(it.user_id, "comentou na sua atividade");
-          localStorage.setItem("mv-ativ-coms", JSON.stringify(coms));
-          comInp.value = ""; comCount.textContent = coms[aid].length; renderComs();
+          try {
+            await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId, usuario: s.usuario || "você", texto: txt }) });
+            if (it.user_id !== meuId) criarNotif(it.user_id, "comentou na sua atividade");
+            comInp.value = ""; renderComs();
+          } catch (e) { console.log("com error", e); }
         };
         renderComs();
       });
