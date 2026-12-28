@@ -209,54 +209,65 @@
         const aid = it.id;
         const s = sessao();
         const meuId = s?.uid || s?.user?.id;
-        (async () => {
+        const meuNome = s?.usuario || "você";
+        
+        const atualizarContagens = async () => {
           try {
-            const likesData = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id");
-            const comsData = await pedir("/rest/v1/ativ_coms?atividade_id=eq." + aid + "&select=user_id,usuario,texto");
-            likeCount.textContent = likesData?.length || 0;
-            comCount.textContent = comsData?.length || 0;
-            if (likesData?.some(x => x.user_id === meuId)) { likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on"); }
+            const likes = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id").catch(() => []);
+            const coms = await pedir("/rest/v1/ativ_coms?atividade_id=eq." + aid + "&select=usuario,texto&order=criado_em.asc").catch(() => []);
+            likeCount.textContent = likes?.length || 0;
+            comCount.textContent = coms?.length || 0;
+            if (likes?.some(x => x.user_id === meuId)) {
+              likeBtn.textContent = "♥ Curtido";
+              likeBtn.classList.add("on");
+            } else {
+              likeBtn.textContent = "♡ Curtir";
+              likeBtn.classList.remove("on");
+            }
+            comList.textContent = "";
+            (coms || []).forEach(c => {
+              const p = el("p", comList);
+              p.className = "ativ-com-item";
+              el("strong", p, "@" + (c.usuario || "alguém") + " ");
+              el("span", p, c.texto || "");
+            });
           } catch {}
-        })();
+        };
+        atualizarContagens();
+        
         likeBtn.onclick = async () => {
-          if (!s) return alert("Entre para curtir");
+          if (!meuId) return alert("Entre para curtir");
           likeBtn.disabled = true;
           try {
             const existe = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId).catch(() => []);
             if (existe?.length) {
-              await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" }).catch(() => {});
-              likeBtn.textContent = "♡ Curtir"; likeBtn.classList.remove("on");
+              await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" });
             } else {
-              await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) }).catch(() => {});
-              likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on");
-              if (it.user_id !== meuId) criarNotif(it.user_id, "curtiu sua atividade");
+              await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) });
+              if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "curtiu sua atividade");
             }
-            const atual = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id").catch(() => []);
-            likeCount.textContent = atual?.length || 0;
-          } catch (e) { console.log("like error", e); }
+            await atualizarContagens();
+          } catch (e) { console.error("like", e); }
           likeBtn.disabled = false;
         };
-        comBtn.onclick = () => { comBox.hidden = !comBox.hidden; if (!comBox.hidden) renderComs(); };
-        const renderComs = async () => {
-          comList.textContent = "";
-          try {
-            const comsData = await pedir("/rest/v1/ativ_coms?atividade_id=eq." + aid + "&select=usuario,texto&order=criado_em.asc");
-            (comsData || []).forEach(c => { const p = el("p", comList); p.className = "ativ-com-item"; el("strong", p, "@" + (c.usuario || "alguém") + " "); el("span", p, c.texto || ""); });
-            comCount.textContent = comsData?.length || 0;
-          } catch {}
-        };
+        
+        comBtn.onclick = () => { comBox.hidden = !comBox.hidden; };
+        
         comSend.onclick = async () => {
-          if (!s) return alert("Entre para comentar");
-          const txt = comInp.value.trim(); if (!txt) return;
+          if (!meuId) return alert("Entre para comentar");
+          const txt = comInp.value.trim();
+          if (!txt) return;
           comSend.disabled = true;
           try {
-            await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId, usuario: s.usuario || "você", texto: txt }) }).catch(() => {});
-            if (it.user_id !== meuId) criarNotif(it.user_id, "comentou na sua atividade");
-            comInp.value = ""; renderComs();
-          } catch (e) { console.log("com error", e); }
+            await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({
+              atividade_id: aid, user_id: meuId, usuario: meuNome, texto: txt
+            }) });
+            if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "comentou na sua atividade");
+            comInp.value = "";
+            await atualizarContagens();
+          } catch (e) { console.error("com", e); }
           comSend.disabled = false;
         };
-        renderComs();
       });
     } catch (e) {
       if (status) status.textContent = "Não foi possível carregar o feed. " + (e.message || "");
