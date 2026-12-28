@@ -18,7 +18,8 @@
 
   async function montar() {
     const home = document.getElementById("home");
-    if (!home || home.dataset.const2) return;
+    if (!home) return;
+    if (home.dataset.const2 && document.querySelector(".constellation")) return;
     const s = sessao(); if (!s) return;
     home.dataset.const2 = "1";
 
@@ -568,9 +569,9 @@
   window.atualizarConstelacao = function() {
     const home = document.getElementById("home");
     if (!home) return;
+    if (document.querySelector(".constellation")) return;
     delete home.dataset.const2;
-    document.querySelectorAll(".constellation, .recomendar").forEach(el => el.remove());
-    setTimeout(montar, 50);
+    montar();
   };
   window.addEventListener("hashchange", () => {
     setTimeout(() => {
