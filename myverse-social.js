@@ -215,13 +215,23 @@
         // Debug: mostra tipo se não tiver detalhe
         if (!texto && it.tipo === "avaliacao") el("p", info, "(avaliação sem texto)").className = "n-relato";
         const acoes = el("div", info); acoes.className = "n-cats";
-        const curtir = el("button", acoes, "♡ Curtir"); curtir.className = "n-chip";
+        const curtidos = (typeof get === "function" ? get("mv-curtidos", []) : JSON.parse(localStorage.getItem("mv-curtidos") || "[]"));
+        const jaCurtiu = curtidos.includes(it.item_url);
+        const curtir = el("button", acoes, jaCurtiu ? "♥ Curtido" : "♡ Curtir"); curtir.className = "n-chip";
+        if (jaCurtiu) curtir.style.background = "#9a7dff";
         curtir.onclick = async () => {
           curtir.disabled = true;
           curtir.textContent = "...";
           if (window.myverseCurtir) {
             const ok = await window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" });
-            curtir.textContent = ok ? "♥ Curtido" : "♡ Curtir";
+            if (ok) {
+              const lista = (typeof get === "function" ? get("mv-curtidos", []) : JSON.parse(localStorage.getItem("mv-curtidos") || "[]"));
+              if (!lista.includes(it.item_url)) lista.push(it.item_url);
+              if (typeof set === "function") set("mv-curtidos", lista);
+              else localStorage.setItem("mv-curtidos", JSON.stringify(lista));
+              curtir.textContent = "♥ Curtido";
+              curtir.style.background = "#9a7dff";
+            } else curtir.textContent = "♡ Curtir";
           }
           curtir.disabled = false;
         };
