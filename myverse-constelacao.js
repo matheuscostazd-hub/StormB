@@ -103,6 +103,28 @@
     document.getElementById("pop-recs").innerHTML = "";
     document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Carregando…</p>';
     ov.classList.add("open");
+    // Botão seguir
+    const s = sessao();
+    const meuId = s?.uid || s?.user?.id;
+    const seguirBtn = document.getElementById("pop-seguir");
+    if (seguirBtn && u.id && meuId) {
+      pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&seguido_id=eq.${u.id}&select=id`).then(r => {
+        const seguindo = r && r.length > 0;
+        seguirBtn.textContent = seguindo ? "Deixar de seguir" : "Seguir";
+        seguirBtn.onclick = async () => {
+          if (seguindo) {
+            await pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&seguido_id=eq.${u.id}`, { method: "DELETE" });
+            seguirBtn.textContent = "Seguir";
+          } else {
+            await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: u.id }) });
+            const meuUser = s?.email?.split("@")[0] || "alguém";
+            await pedir("/rest/v1/notificacoes", { method: "POST", body: JSON.stringify({ user_id: u.id, de_usuario: meuUser, acao: "começou a te seguir" }) }).catch(()=>{});
+            seguirBtn.textContent = "Deixar de seguir";
+          }
+          if (window.atualizarConstelacao) setTimeout(window.atualizarConstelacao, 500);
+        };
+      }).catch(() => {});
+    }
     try {
       // Constelação dela (quem ela segue)
       const mini = document.getElementById("pop-mini");
@@ -478,10 +500,14 @@
         e.stopPropagation();
         bh.textContent = "...";
         try {
-          const todos = await pedir("/rest/v1/perfis?select=id,usuario,foto&limit=10") || [];
-          const seguidos = new Set(others.map(s => s.dataset?.uid || ""));
-          const novos = todos.filter(p => !seguidos.has(p.id)).slice(0, 5);
-          if (!novos.length) { bh.textContent = ""; alert("Nenhum universo novo encontrado."); return; }
+          const s = sessao();
+          const meuId = s?.uid || s?.user?.id;
+          const todos = await pedir("/rest/v1/perfis?select=id,usuario,foto&order=criado_em.desc&limit=30") || [];
+          const seguidos = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&select=seguido_id`) || [];
+          const seguidosSet = new Set(seguidos.map(x => x.seguido_id));
+          seguidosSet.add(meuId);
+          const novos = todos.filter(p => !seguidosSet.has(p.id)).slice(0, 5);
+          if (!novos.length) { bh.textContent = ""; alert("Você já conhece todos os universos!"); return; }
           // Limpa e mostra novo universo
           starsBox.querySelectorAll(".star, .black-hole").forEach(el => el.remove());
           svg.innerHTML = "";
