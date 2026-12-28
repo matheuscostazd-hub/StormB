@@ -200,8 +200,9 @@
         if (m) { nota = +m[1]; texto = texto.replace(/^\d★\s*—?\s*/, ""); }
         const topo = el("div", card); topo.className = "n-topo";
         if (it.item_img) {
-          const imgWrap = el("div", topo); imgWrap.className = "n-poster";
+          const imgWrap = el("div", topo); imgWrap.className = "n-poster"; imgWrap.style.cursor = "pointer";
           const img = el("img", imgWrap); img.src = it.item_img; img.alt = "";
+          imgWrap.onclick = () => abrirFilme(it);
         }
         const info = el("div", topo); info.className = "n-info";
         el("p", info, "@" + it.usuario + " " + acao).className = "n-meta";
@@ -529,5 +530,37 @@
 
   addEventListener("hashchange", () => { if (location.hash === "#profile") carregarStatsPerfil(); });
   if (location.hash === "#profile") carregarStatsPerfil();
+
+  function abrirFilme(it) {
+    let ov = document.getElementById("filme-popup");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "filme-popup"; ov.className = "overlay";
+      ov.innerHTML = `<div class="popup" style="max-width:400px;text-align:center"><button class="close-btn">×</button><img id="fp-img" style="width:180px;border-radius:12px;margin-bottom:1rem"><h2 id="fp-title"></h2><div id="fp-stars" class="estrelas"></div><p id="fp-relato" style="text-align:left;margin:1rem 0"></p><div id="fp-btns"></div></div>`;
+      document.body.append(ov);
+      ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
+      ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
+    }
+    document.getElementById("fp-img").src = it.item_img || "";
+    document.getElementById("fp-title").textContent = it.item_titulo || "";
+    const det = it.detalhe || "";
+    const m = det.match(/^(\d)★/);
+    const nota = m ? +m[1] : 0;
+    const texto = m ? det.replace(/^\d★\s*—?\s*/, "") : det;
+    document.getElementById("fp-stars").textContent = nota ? "★".repeat(nota) + "☆".repeat(5-nota) : "";
+    document.getElementById("fp-relato").textContent = texto || "";
+    const btns = document.getElementById("fp-btns");
+    btns.innerHTML = "";
+    if (it.item_url) {
+      const tmdb = it.item_url.match(/movie\/(\d+)/);
+      if (tmdb) {
+        const a = document.createElement("a"); a.href = "https://www.themoviedb.org/movie/" + tmdb[1]; a.target = "_blank"; a.textContent = "Ver no TMDB"; a.className = "profile-btn"; a.style.marginRight = ".5rem";
+        btns.appendChild(a);
+      }
+    }
+    const fav = document.createElement("button"); fav.textContent = "Adicionar aos favoritos"; fav.className = "profile-btn";
+    fav.onclick = () => { adicionarFavorito(it); fav.textContent = "Adicionado!"; };
+    btns.appendChild(fav);
+    ov.classList.add("open");
+  }
 
 })();
