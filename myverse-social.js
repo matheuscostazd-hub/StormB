@@ -531,36 +531,53 @@
   addEventListener("hashchange", () => { if (location.hash === "#profile") carregarStatsPerfil(); });
   if (location.hash === "#profile") carregarStatsPerfil();
 
-  function abrirFilme(it) {
+  async function abrirFilme(it) {
     let ov = document.getElementById("filme-popup");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "filme-popup"; ov.className = "overlay";
-      ov.innerHTML = `<div class="popup" style="max-width:400px;text-align:center"><button class="close-btn">×</button><img id="fp-img" style="width:180px;border-radius:12px;margin-bottom:1rem"><h2 id="fp-title"></h2><div id="fp-stars" class="estrelas"></div><p id="fp-relato" style="text-align:left;margin:1rem 0"></p><div id="fp-btns"></div></div>`;
+      ov.innerHTML = `<div class="popup" style="max-width:450px;text-align:center;max-height:90vh;overflow-y:auto"><button class="close-btn">×</button><img id="fp-img" style="width:160px;border-radius:12px;margin-bottom:.5rem"><h2 id="fp-title" style="margin:.3rem 0"></h2><div id="fp-stars" class="estrelas"></div><p id="fp-nota" style="color:#9a7dff;font-size:.85rem"></p><p id="fp-sinopse" style="text-align:left;margin:.8rem 0;font-size:.9rem;color:#a7a2bf"></p><p id="fp-relato" style="text-align:left;margin:.5rem 0;font-style:italic"></p><div id="fp-trailer"></div><div id="fp-btns" style="margin-top:1rem"></div></div>`;
       document.body.append(ov);
-      ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
-      ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
+      ov.querySelector(".close-btn").onclick = () => { ov.classList.remove("open"); document.getElementById("fp-trailer").innerHTML = ""; };
+      ov.onclick = (e) => { if (e.target === ov) { ov.classList.remove("open"); document.getElementById("fp-trailer").innerHTML = ""; } };
     }
     document.getElementById("fp-img").src = it.item_img || "";
     document.getElementById("fp-title").textContent = it.item_titulo || "";
+    document.getElementById("fp-sinopse").textContent = "Carregando...";
+    document.getElementById("fp-nota").textContent = "";
+    document.getElementById("fp-trailer").innerHTML = "";
     const det = it.detalhe || "";
     const m = det.match(/^(\d)★/);
     const nota = m ? +m[1] : 0;
     const texto = m ? det.replace(/^\d★\s*—?\s*/, "") : det;
     document.getElementById("fp-stars").textContent = nota ? "★".repeat(nota) + "☆".repeat(5-nota) : "";
-    document.getElementById("fp-relato").textContent = texto || "";
+    document.getElementById("fp-relato").textContent = texto ? `"${texto}"` : "";
     const btns = document.getElementById("fp-btns");
     btns.innerHTML = "";
-    if (it.item_url) {
-      const tmdb = it.item_url.match(/movie\/(\d+)/);
-      if (tmdb) {
-        const a = document.createElement("a"); a.href = "https://www.themoviedb.org/movie/" + tmdb[1]; a.target = "_blank"; a.textContent = "Ver no TMDB"; a.className = "profile-btn"; a.style.marginRight = ".5rem";
+    ov.classList.add("open");
+    // Busca dados do TMDB
+    const tmdbMatch = (it.item_url || "").match(/movie\/(\d+)/);
+    if (tmdbMatch) {
+      const movieId = tmdbMatch[1];
+      try {
+        const key = "49cf3897b86c2f44b30e8018c4e2493f";
+        const [detalhes, videos] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/movie/${movieId}?api_key=${key}&language=pt-BR`).then(r => r.json()),
+          fetch(`https://api.themoviedb.org/3/movie/${movieId}/videos?api_key=${key}&language=pt-BR`).then(r => r.json())
+        ]);
+        if (detalhes.overview) document.getElementById("fp-sinopse").textContent = detalhes.overview;
+        else document.getElementById("fp-sinopse").textContent = "";
+        if (detalhes.vote_average) document.getElementById("fp-nota").textContent = `TMDB: ${detalhes.vote_average.toFixed(1)}/10`;
+        const trailer = (videos.results || []).find(v => v.type === "Trailer" && v.site === "YouTube");
+        if (trailer) {
+          document.getElementById("fp-trailer").innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${trailer.key}" frameborder="0" allowfullscreen style="border-radius:8px;margin-top:.5rem"></iframe>`;
+        }
+        const a = document.createElement("a"); a.href = "https://www.themoviedb.org/movie/" + movieId; a.target = "_blank"; a.textContent = "Ver no TMDB"; a.className = "profile-btn"; a.style.marginRight = ".5rem";
         btns.appendChild(a);
-      }
+      } catch { document.getElementById("fp-sinopse").textContent = ""; }
     }
     const fav = document.createElement("button"); fav.textContent = "Adicionar aos favoritos"; fav.className = "profile-btn";
     fav.onclick = () => { adicionarFavorito(it); fav.textContent = "Adicionado!"; };
     btns.appendChild(fav);
-    ov.classList.add("open");
   }
 
 })();
