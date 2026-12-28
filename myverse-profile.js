@@ -209,15 +209,32 @@
       if(f.relato)el("p",txt,f.relato).style.color="var(--dim)";
     });
 
-    // Personagens favoritos
-    const chars = window.getCharFavs ? window.getCharFavs() : [];
-    if (chars.length) {
-      const charBox = el("div", prof); charBox.className = "p-box";
-      el("h3", charBox, "Personagens favoritos");
+    // Personagens favoritos (versões específicas)
+    const charFavs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]");
+    const charBox = el("div", prof); charBox.className = "p-box";
+    const charHeader = el("div", charBox); charHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+    el("h3", charHeader, "Personagens favoritos");
+    if (charFavs.length) {
+      const gerenciar = el("button", charHeader, "Gerenciar"); gerenciar.className = "p-opt";
+      gerenciar.onclick = () => abrirGerenciarChars();
+    }
+    if (!charFavs.length) el("p", charBox, "Nenhum personagem favoritado.").style.color = "var(--dim)";
+    else {
       const charGrid = el("div", charBox); charGrid.className = "p-chars";
-      chars.forEach(c => {
+      charFavs.slice(0, 5).forEach(c => {
         const item = el("div", charGrid); item.className = "p-char";
+        item.style.cssText = "display:flex;gap:.5rem;align-items:center;margin:.5rem 0";
         const img = el("div", item); img.className = "p-char-img";
+        img.style.cssText = "width:40px;height:60px;background:#2c2370 center/cover;border-radius:4px;background-image:url(" + (c.filmeImg || c.atorImg || "") + ")";
+        const txt = el("div", item); txt.style.flex = "1";
+        el("strong", txt, c.personagem || c.nome || "");
+        el("small", txt, (c.ator || "") + " em " + (c.filme || "")).style.color = "#a7a2bf";
+        const rm = el("button", item, "×"); rm.style.cssText = "background:none;border:none;color:#ff6b6b;font-size:1.2rem;cursor:pointer";
+        rm.onclick = () => {
+          const favs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").filter(f => f.id !== c.id);
+          localStorage.setItem("mv-char-favs", JSON.stringify(favs));
+          montar();
+        };
         img.style.backgroundImage = "url(" + c.img + ")";
         el("span", item, c.nome);
       });

@@ -128,10 +128,28 @@
       const creditos = await detalhesAtor(p.tmdbId);
       if (creditos.length) {
         filmes.innerHTML = '<h3 style="margin:1rem 0 .5rem;color:#9a7dff">Personagens</h3>';
+        const favChars = JSON.parse(localStorage.getItem("mv-char-favs") || "[]");
         creditos.forEach(c => {
+          const charId = p.tmdbId + "-" + c.filme + "-" + c.personagem;
+          const isFav = favChars.some(f => f.id === charId);
           const row = document.createElement("div");
           row.style.cssText = "display:flex;gap:.8rem;align-items:center;margin:.5rem 0;text-align:left";
-          row.innerHTML = '<div style="width:40px;height:60px;background:#2c2370 center/cover;border-radius:4px;background-image:url(' + c.img + ')"></div><div><strong>' + c.personagem + '</strong><br><small style="color:#a7a2bf">' + c.filme + ' (' + c.ano + ')</small></div>';
+          row.innerHTML = '<div style="width:40px;height:60px;background:#2c2370 center/cover;border-radius:4px;background-image:url(' + c.img + ')"></div><div style="flex:1"><strong>' + c.personagem + '</strong><br><small style="color:#a7a2bf">' + c.filme + ' (' + c.ano + ')</small></div><button class="char-fav" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:' + (isFav ? "#ff6b9d" : "#a7a2bf") + '">' + (isFav ? "♥" : "♡") + '</button>';
+          row.querySelector(".char-fav").onclick = (e) => {
+            e.stopPropagation();
+            let favs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]");
+            const idx = favs.findIndex(f => f.id === charId);
+            if (idx >= 0) {
+              favs.splice(idx, 1);
+              e.target.textContent = "♡";
+              e.target.style.color = "#a7a2bf";
+            } else {
+              favs.push({ id: charId, ator: p.nome, atorImg: p.img, personagem: c.personagem, filme: c.filme, filmeImg: c.img, ano: c.ano });
+              e.target.textContent = "♥";
+              e.target.style.color = "#ff6b9d";
+            }
+            localStorage.setItem("mv-char-favs", JSON.stringify(favs));
+          };
           filmes.appendChild(row);
         });
       } else filmes.innerHTML = "";
