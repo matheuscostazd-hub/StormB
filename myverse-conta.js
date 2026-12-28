@@ -46,7 +46,10 @@ escolher(n?"Este aparelho e a conta já têm dados. Qual versão você quer mant
 window.conta={pedir,token,sessao:()=>get("mv-sessao",null)};
 const falha=e=>msg(e.status===401?"Sua sessão venceu. Saia e entre de novo.":e.status===404?"O banco ainda não foi criado. Rode o arquivo myverse-banco.sql no Supabase.":"Não consegui sincronizar agora. Seus dados continuam neste aparelho.");
 function tela(){const s=get("mv-sessao",null);dispatchEvent(new Event("conta"));$("ctfora").hidden=!!s;if(s&&portao.open)portao.close();$("ctdentro").hidden=!s;if(s)$("ctquem").textContent="Conectado como "+s.email;
-let fl=$("flutuar-sair");if(!fl){fl=document.createElement("button");fl.id="flutuar-sair";fl.type="button";fl.title="Sair da conta";fl.setAttribute("aria-label","Sair da conta");fl.textContent="⎋";document.body.append(fl);fl.onclick=()=>$("ctsair").click()}
+let fl=$("flutuar-sair");if(!fl){fl=document.createElement("button");fl.id="flutuar-sair";fl.type="button";fl.title="Sair da conta";fl.setAttribute("aria-label","Sair da conta");fl.textContent="⎋";document.body.append(fl);
+fl.onclick=()=>{if(confirm("Tem certeza que deseja sair da conta?"))$("ctsair").click()};
+fl.ontouchstart=()=>{if(confirm("Tem certeza que deseja sair da conta?"))$("ctsair").click()};
+fl.style.touchAction="manipulation"}
 fl.hidden=!s}
 let fila;aoGravar=()=>{if(!get("mv-sessao",null))return;marcar({sujo:true,versao:(marca().versao||0)+1});clearTimeout(fila);
 fila=setTimeout(()=>{if(marca().em&&$("ctescolha").hidden)enviar().catch(falha)},2000)};
