@@ -577,3 +577,13 @@
       if (location.hash === "#home" || location.hash === "") window.atualizarConstelacao();
     }, 200);
   });
+  // Recarrega ao clicar em Home ou logo
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    const text = link.textContent || "";
+    if (href === "#home" || href === "#" || text === "Home" || text === "MYVERSE") {
+      setTimeout(() => window.atualizarConstelacao(), 100);
+    }
+  });
