@@ -566,13 +566,43 @@
         ]);
         if (detalhes.overview) document.getElementById("fp-sinopse").textContent = detalhes.overview;
         else document.getElementById("fp-sinopse").textContent = "";
-        if (detalhes.vote_average) document.getElementById("fp-nota").textContent = `TMDB: ${detalhes.vote_average.toFixed(1)}/10`;
+        // Gêneros
+        if (detalhes.genres && detalhes.genres.length) {
+          const flags = document.createElement("div"); flags.style.cssText = "display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin:.5rem 0";
+          detalhes.genres.slice(0, 4).forEach(g => {
+            const f = document.createElement("span"); f.textContent = g.name; f.style.cssText = "background:#2c2370;color:#9a7dff;padding:.2rem .6rem;border-radius:99px;font-size:.75rem";
+            flags.appendChild(f);
+          });
+          document.getElementById("fp-sinopse").before(flags);
+        }
+        // Notas OMDB
+        if (detalhes.imdb_id) {
+          try {
+            const omdb = await fetch(`https://www.omdbapi.com/?i=${detalhes.imdb_id}&apikey=ccbed6fc`).then(r => r.json());
+            if (omdb.Ratings) {
+              const barras = document.createElement("div"); barras.style.cssText = "margin:.8rem 0;text-align:left";
+              omdb.Ratings.forEach(r => {
+                let val = 0;
+                if (r.Value.includes("/10")) val = parseFloat(r.Value) * 10;
+                else if (r.Value.includes("%")) val = parseFloat(r.Value);
+                else if (r.Value.includes("/100")) val = parseFloat(r.Value);
+                const row = document.createElement("div"); row.style.cssText = "margin:.3rem 0";
+                row.innerHTML = `<span style="font-size:.75rem;color:#a7a2bf">${r.Source}</span><div style="background:#2c2370;border-radius:4px;height:8px;margin-top:.2rem"><div style="background:#9a7dff;width:${val}%;height:100%;border-radius:4px"></div></div><span style="font-size:.7rem;color:#9a7dff">${r.Value}</span>`;
+                barras.appendChild(row);
+              });
+              document.getElementById("fp-trailer").before(barras);
+            }
+          } catch {}
+        }
         const trailer = (videos.results || []).find(v => v.type === "Trailer" && v.site === "YouTube");
         if (trailer) {
           document.getElementById("fp-trailer").innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${trailer.key}" frameborder="0" allowfullscreen style="border-radius:8px;margin-top:.5rem"></iframe>`;
         }
-        const a = document.createElement("a"); a.href = "https://www.themoviedb.org/movie/" + movieId; a.target = "_blank"; a.textContent = "Ver no TMDB"; a.className = "profile-btn"; a.style.marginRight = ".5rem";
+        const a = document.createElement("a"); a.href = "https://www.themoviedb.org/movie/" + movieId; a.target = "_blank"; a.textContent = "TMDB"; a.className = "profile-btn"; a.style.marginRight = ".5rem";
         btns.appendChild(a);
+        // Letterboxd
+        const lb = document.createElement("a"); lb.href = `https://letterboxd.com/tmdb/${movieId}`; lb.target = "_blank"; lb.textContent = "Letterboxd"; lb.className = "profile-btn";
+        btns.appendChild(lb);
       } catch { document.getElementById("fp-sinopse").textContent = ""; }
     }
     const fav = document.createElement("button"); fav.textContent = "Adicionar aos favoritos"; fav.className = "profile-btn";
