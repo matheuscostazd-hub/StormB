@@ -32,6 +32,12 @@
     if (hello) hello.after(sec);
     else if (feed) feed.before(sec);
     else home.prepend(sec);
+    // Recomendações
+    const recSec = document.createElement("section");
+    recSec.className = "recomendar";
+    recSec.innerHTML = `<h2>Descobrir universos</h2><p class="sub">Pessoas que você pode gostar</p><div id="rec-users" class="rec-grid"></div>`;
+    sec.after(recSec);
+    carregarRecomendacoes();
     sec.style.display = "block";
     sec.style.minHeight = "220px";
     setTimeout(iniciarParticulas, 50);
@@ -461,9 +467,75 @@
       line.setAttribute("stroke-dasharray", "4 4");
       svg.appendChild(line);
     });
+    // Buracos negros para outros universos
+    const bhPos = [[15,20],[85,18],[12,75],[88,78],[50,12],[50,88]];
+    bhPos.forEach(([bx, by]) => {
+      const bh = document.createElement("div");
+      bh.className = "black-hole";
+      bh.style.cssText = `position:absolute;left:${bx}%;top:${by}%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#000 30%,#4a1a7a 60%,transparent 80%);cursor:pointer;box-shadow:0 0 20px #9a7dff40`;
+      bh.title = "Explorar outro universo";
+      bh.onclick = async (e) => {
+        e.stopPropagation();
+        bh.textContent = "...";
+        try {
+          const todos = await pedir("/rest/v1/perfis?select=id,usuario,foto&limit=10") || [];
+          const seguidos = new Set(others.map(s => s.dataset?.uid || ""));
+          const novos = todos.filter(p => !seguidos.has(p.id)).slice(0, 5);
+          if (!novos.length) { bh.textContent = ""; alert("Nenhum universo novo encontrado."); return; }
+          // Limpa e mostra novo universo
+          starsBox.querySelectorAll(".star, .black-hole").forEach(el => el.remove());
+          svg.innerHTML = "";
+          novos.forEach((p, i) => {
+            const x = 20 + i * 15;
+            const y = 40 + (i % 2) * 20;
+            const star = document.createElement("div");
+            star.className = "star";
+            star.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.2);cursor:pointer`;
+            const foto = p.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`;
+            star.innerHTML = `<div class="avatar" style="width:50px;height:50px;border-radius:50%;border:2px solid #9a7dff;background:url('${foto}') center/cover"></div><span class="star-label">${p.usuario}</span>`;
+            star.onclick = (ev) => { ev.stopPropagation(); ov.style.display = "none"; popup({ id: p.id, usuario: p.usuario, foto: p.foto }); };
+            starsBox.appendChild(star);
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", "50%"); line.setAttribute("y1", "50%");
+            line.setAttribute("x2", x + "%"); line.setAttribute("y2", y + "%");
+            line.setAttribute("stroke", "rgba(154,125,255,0.3)");
+            line.setAttribute("stroke-dasharray", "4 4");
+            svg.appendChild(line);
+          });
+        } catch { bh.textContent = ""; }
+      };
+      starsBox.appendChild(bh);
+    });
   }
 
 })();
+
+  async function carregarRecomendacoes() {
+    const box = document.getElementById("rec-users");
+    if (!box) return;
+    const s = sessao(); if (!s) return;
+    const meuId = s.uid || s.user?.id;
+    try {
+      const todos = await pedir("/rest/v1/perfis?select=id,usuario,foto&limit=20") || [];
+      const seguidos = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&select=seguido_id`) || [];
+      const seguidosSet = new Set(seguidos.map(x => x.seguido_id));
+      const recs = todos.filter(p => p.id !== meuId && !seguidosSet.has(p.id)).slice(0, 6);
+      box.innerHTML = "";
+      recs.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "rec-card";
+        const foto = p.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`;
+        card.innerHTML = `<div class="rec-av" style="background-image:url('${foto}')"></div><span>@${p.usuario}</span><button class="rec-btn">Seguir</button>`;
+        card.querySelector("button").onclick = async () => {
+          await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: p.id }) });
+          card.querySelector("button").textContent = "Seguindo";
+          card.querySelector("button").disabled = true;
+        };
+        box.appendChild(card);
+      });
+      if (!recs.length) box.innerHTML = '<p class="sb-vazio">Você já segue todos!</p>';
+    } catch { box.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+  }
 
   window.atualizarConstelacao = function() {
     const home = document.getElementById("home");

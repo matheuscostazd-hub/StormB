@@ -638,3 +638,12 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .n-card .ativ-reagir{margin:.6rem .5rem .4rem;padding-top:.5rem}
 .n-card .ativ-combox{margin:.3rem .5rem .5rem}
 .n-card{overflow:hidden}
+
+.recomendar{margin:1.5rem 0;padding:1rem}
+.recomendar h2{margin:0 0 .3rem;font-size:1.1rem}
+.rec-grid{display:flex;gap:1rem;overflow-x:auto;padding:.5rem 0}
+.rec-card{flex:0 0 100px;text-align:center;background:#15131f;border-radius:12px;padding:.8rem .5rem}
+.rec-av{width:60px;height:60px;border-radius:50%;margin:0 auto .4rem;background:#2c2370 center/cover;border:2px solid #9a7dff}
+.rec-card span{display:block;font-size:.75rem;color:#a7a2bf;margin-bottom:.4rem}
+.rec-btn{background:#9a7dff;border:0;border-radius:99px;padding:.3rem .8rem;font-size:.75rem;font-weight:700;color:#0c0a17;cursor:pointer}
+.rec-btn:disabled{background:#2c2370;color:#9a7dff}
