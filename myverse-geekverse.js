@@ -79,14 +79,19 @@
     render();
   }
 
-  function render(q = "", filtro = "Todos") {
+  async function render(q = "", filtro = "Todos") {
     const grid = document.getElementById("gk-grid");
     if (!grid) return;
     grid.innerHTML = "";
     const favs = getFavs();
-    let lista = PERSONAGENS;
+    let lista = [...PERSONAGENS];
     if (filtro !== "Todos") lista = lista.filter(p => p.universo === filtro);
     if (q) lista = lista.filter(p => p.nome.toLowerCase().includes(q.toLowerCase()));
+    // Busca no TMDB
+    if (q && q.length >= 2) {
+      const tmdb = await buscarTMDB(q);
+      lista = [...tmdb, ...lista];
+    }
 
     lista.forEach(p => {
       const card = el("div", grid); card.className = "gk-card";
