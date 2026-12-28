@@ -545,6 +545,8 @@
     document.getElementById("fp-sinopse").textContent = "Carregando...";
     document.getElementById("fp-nota").textContent = "";
     document.getElementById("fp-trailer").innerHTML = "";
+    // Limpa barras e flags anteriores
+    ov.querySelectorAll(".rating-bars, .genre-flags").forEach(el => el.remove());
     const det = it.detalhe || "";
     const m = det.match(/^(\d)★/);
     const nota = m ? +m[1] : 0;
@@ -568,7 +570,7 @@
         else document.getElementById("fp-sinopse").textContent = "";
         // Gêneros
         if (detalhes.genres && detalhes.genres.length) {
-          const flags = document.createElement("div"); flags.style.cssText = "display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin:.5rem 0";
+          const flags = document.createElement("div"); flags.className = "genre-flags"; flags.style.cssText = "display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin:.5rem 0";
           detalhes.genres.slice(0, 4).forEach(g => {
             const f = document.createElement("span"); f.textContent = g.name; f.style.cssText = "background:#2c2370;color:#9a7dff;padding:.2rem .6rem;border-radius:99px;font-size:.75rem";
             flags.appendChild(f);
@@ -580,7 +582,7 @@
           try {
             const omdb = await fetch(`https://www.omdbapi.com/?i=${detalhes.imdb_id}&apikey=ccbed6fc`).then(r => r.json());
             if (omdb.Ratings) {
-              const barras = document.createElement("div"); barras.style.cssText = "margin:.8rem 0;text-align:left";
+              const barras = document.createElement("div"); barras.className = "rating-bars"; barras.style.cssText = "margin:.8rem 0;text-align:left";
               omdb.Ratings.forEach(r => {
                 let val = 0;
                 if (r.Value.includes("/10")) val = parseFloat(r.Value) * 10;
