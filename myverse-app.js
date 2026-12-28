@@ -145,6 +145,7 @@ setInterval(()=>{if($("home").hidden||Date.now()<car.hold||car.matches(":hover,:
 const c=car.firstElementChild;if(!c)return;const end=car.scrollLeft+car.clientWidth>=car.scrollWidth-4;
 car.scrollTo({left:end?0:car.scrollLeft+c.offsetWidth+20,behavior:"smooth"})},3000);
 function review(it,done){$("rlabel").textContent=it.track?"O que você sente ouvindo essa música?":"O que você achou?";const d=$("rev");$("rtitle").textContent=it.title;estrelas(it.nota||0);$("rcapa").hidden=!it.img;if(it.img)$("rcapa").src=it.img;$("rtext").value=it.relato||"";d.returnValue="";
+const rm=$("rremover");if(rm){rm.onclick=()=>{if(!confirm("Remover avaliação de “"+(it.title||"")+"”?"))return;it.nota=0;it.relato="";d.returnValue="ok";d.close()};rm.hidden=!it.nota&&!it.relato}
 d.onclose=()=>{if(d.returnValue!=="ok")return;it.nota=+$("rnota").value;it.relato=$("rtext").value.trim();(done||save)()};d.showModal()}
 function estrelas(n){$("rnota").value=n;$("rfrase").textContent=["Toque nas estrelas para dar a nota","Não gostei","Fraco","Bom","Muito bom","Amei"][n];
 [...$("rstars").children].forEach((b,i)=>{b.classList.toggle("on",i<n);b.setAttribute("aria-pressed",i+1===n)})}
