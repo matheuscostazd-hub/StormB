@@ -631,3 +631,6 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 
 .bell-item{display:flex;align-items:center;gap:.5rem}
 .bell-foto{width:24px;height:24px;border-radius:50%;background:#2a2040 center/cover no-repeat;border:1px solid #a855f7;flex-shrink:0}
+
+.sb-foto{width:32px;height:32px;border-radius:50%;background:#2a2040 center/cover;border:2px solid #a855f7;flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid #2a2040}

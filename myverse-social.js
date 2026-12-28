@@ -78,7 +78,25 @@
     }
     carregarFeed();
     const dlg = document.getElementById("social-busca");
-    document.getElementById("social-buscar").onclick = () => dlg.showModal();
+    document.getElementById("social-buscar").onclick = () => { dlg.showModal(); listarTodos(); };
+    async function listarTodos() {
+      const box = document.getElementById("social-result");
+      box.innerHTML = '<p class="sb-vazio">Carregando…</p>';
+      try {
+        const users = await pedir("/rest/v1/perfis?select=id,usuario,foto&order=usuario.asc&limit=50");
+        box.textContent = "";
+        if (!users?.length) { box.innerHTML = '<p class="sb-vazio">Nenhum usuário ainda.</p>'; return; }
+        users.forEach((u) => {
+          const linha = el("div", box); linha.className = "sb-user";
+          if (u.foto) { const foto = el("div", linha); foto.className = "sb-foto"; foto.style.backgroundImage = "url(" + u.foto + ")"; }
+          const info = el("div", linha); info.className = "sb-info";
+          el("span", info, "@" + u.usuario).className = "sb-nome";
+          const btn = el("button", linha, "Seguir");
+          btn.type = "button"; btn.className = "sb-seguir";
+          btn.onclick = () => seguir(u.id, btn);
+        });
+      } catch { box.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
+    }
     dlg.querySelector(".sb-fechar").onclick = () => dlg.close();
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     async function buscarUsuarios() {
