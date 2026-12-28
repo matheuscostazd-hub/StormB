@@ -375,23 +375,38 @@
       requestAnimationFrame(loop);
     }
     loop();
-    // Réplica da constelação
+    // Constelação com linhas
     const starsBox = document.getElementById("uni-stars");
     starsBox.innerHTML = "";
-    starsBox.style.cssText = "position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2rem;padding:4rem";
+    starsBox.style.cssText = "position:absolute;inset:0";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    starsBox.appendChild(svg);
     const origStars = document.querySelectorAll(".constellation .star, #mini-space .star");
-    origStars.forEach((s) => {
+    const positions = [];
+    origStars.forEach((s, i) => {
       const clone = s.cloneNode(true);
-      clone.style.position = "relative";
-      clone.style.left = "auto";
-      clone.style.top = "auto";
-      clone.style.transform = "scale(1.4)";
-      clone.style.cursor = "pointer";
-      // Copia o onclick se existir
+      const x = 20 + (i % 4) * 20;
+      const y = 25 + Math.floor(i / 4) * 25;
+      clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.3);cursor:pointer`;
       const origOnclick = s.onclick;
       if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(s, e); };
       starsBox.appendChild(clone);
+      positions.push({ x, y });
     });
+    // Linhas conectando ao centro
+    if (positions.length > 0) {
+      const cx = 50, cy = 50;
+      positions.forEach(p => {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", cx + "%"); line.setAttribute("y1", cy + "%");
+        line.setAttribute("x2", p.x + "%"); line.setAttribute("y2", p.y + "%");
+        line.setAttribute("stroke", "rgba(154,125,255,0.4)");
+        line.setAttribute("stroke-width", "1");
+        line.setAttribute("stroke-dasharray", "4 4");
+        svg.appendChild(line);
+      });
+    }
   }
 
 })();
