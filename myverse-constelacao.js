@@ -168,7 +168,7 @@
         det.onclick = (e) => { e.stopPropagation(); abrirDetalhe(a); };
       });
     } catch { document.getElementById("pop-at").innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
-    document.getElementById("pop-btn").onclick = () => { ov.classList.remove("open"); location.hash = "#profile"; };
+    document.getElementById("pop-btn").onclick = () => { ov.classList.remove("open"); location.href = "perfil.html?u=" + encodeURIComponent(u.usuario || ""); };
   }
 
   function abrirDetalhe(a) {
@@ -376,7 +376,7 @@
     // Mostra as estrelas da constelação
     const starsBox = document.getElementById("uni-stars");
     starsBox.innerHTML = "";
-    const origStars = document.querySelectorAll("#constelacao .star");
+    const origStars = document.querySelectorAll(".constellation .star, #mini-space .star");
     origStars.forEach((s, i) => {
       const clone = s.cloneNode(true);
       clone.style.position = "absolute";
