@@ -109,22 +109,30 @@
     const meuId = s?.uid || s?.user?.id;
     const seguirBtn = document.getElementById("pop-seguir");
     if (seguirBtn && u.id && meuId) {
+      let isSeguindo = false;
       pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&seguido_id=eq.${u.id}&select=id`).then(r => {
-        const seguindo = r && r.length > 0;
-        seguirBtn.textContent = seguindo ? "Deixar de seguir" : "Seguir";
-        seguirBtn.onclick = async () => {
-          if (seguindo) {
+        isSeguindo = r && r.length > 0;
+        seguirBtn.textContent = isSeguindo ? "Deixar de seguir" : "Seguir";
+      }).catch(() => {});
+      seguirBtn.onclick = async () => {
+        seguirBtn.disabled = true;
+        seguirBtn.textContent = "...";
+        try {
+          if (isSeguindo) {
             await pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&seguido_id=eq.${u.id}`, { method: "DELETE" });
+            isSeguindo = false;
             seguirBtn.textContent = "Seguir";
           } else {
             await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: u.id }) });
             const meuUser = s?.email?.split("@")[0] || "alguém";
             await pedir("/rest/v1/notificacoes", { method: "POST", body: JSON.stringify({ user_id: u.id, de_usuario: meuUser, acao: "começou a te seguir" }) }).catch(()=>{});
+            isSeguindo = true;
             seguirBtn.textContent = "Deixar de seguir";
           }
-          if (window.atualizarConstelacao) setTimeout(window.atualizarConstelacao, 500);
-        };
-      }).catch(() => {});
+        } catch (e) { console.error(e); seguirBtn.textContent = isSeguindo ? "Deixar de seguir" : "Seguir"; }
+        seguirBtn.disabled = false;
+        if (window.atualizarConstelacao) setTimeout(window.atualizarConstelacao, 500);
+      };
     }
     try {
       // Constelação dela (quem ela segue)
@@ -562,7 +570,7 @@
         };
         box.appendChild(card);
       });
-      if (!recs.length) box.innerHTML = '<p class="sb-vazio">Você já segue todos!</p>';
+      if (!recs.length) box.innerHTML = '<p class="sb-vazio">Nenhum usuário novo para recomendar.</p>';
     } catch { box.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
   }
 
