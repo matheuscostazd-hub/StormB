@@ -405,29 +405,41 @@
     starsBox.appendChild(svg);
     const origStars = document.querySelectorAll(".constellation .star, #mini-space .star");
     const positions = [];
-    origStars.forEach((s, i) => {
+    let meStar = null;
+    const others = [];
+    origStars.forEach(s => { if (s.classList.contains("me")) meStar = s; else others.push(s); });
+    // Estrela do usuário logado no centro
+    if (meStar) {
+      const clone = meStar.cloneNode(true);
+      clone.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.5);cursor:pointer;z-index:2";
+      const origOnclick = meStar.onclick;
+      if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(meStar, e); };
+      starsBox.appendChild(clone);
+    }
+    // Outras estrelas ao redor
+    const angleStep = others.length > 0 ? (Math.PI * 2) / others.length : 0;
+    others.forEach((s, i) => {
+      const angle = angleStep * i - Math.PI / 2;
+      const radius = 30;
+      const x = 50 + Math.cos(angle) * radius;
+      const y = 50 + Math.sin(angle) * radius;
       const clone = s.cloneNode(true);
-      const x = 20 + (i % 4) * 20;
-      const y = 25 + Math.floor(i / 4) * 25;
-      clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.3);cursor:pointer`;
+      clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.2);cursor:pointer`;
       const origOnclick = s.onclick;
       if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(s, e); };
       starsBox.appendChild(clone);
       positions.push({ x, y });
     });
-    // Linhas conectando ao centro
-    if (positions.length > 0) {
-      const cx = 50, cy = 50;
-      positions.forEach(p => {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", cx + "%"); line.setAttribute("y1", cy + "%");
-        line.setAttribute("x2", p.x + "%"); line.setAttribute("y2", p.y + "%");
-        line.setAttribute("stroke", "rgba(154,125,255,0.4)");
-        line.setAttribute("stroke-width", "1");
-        line.setAttribute("stroke-dasharray", "4 4");
-        svg.appendChild(line);
-      });
-    }
+    // Linhas do centro para as outras
+    positions.forEach(p => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", "50%"); line.setAttribute("y1", "50%");
+      line.setAttribute("x2", p.x + "%"); line.setAttribute("y2", p.y + "%");
+      line.setAttribute("stroke", "rgba(154,125,255,0.4)");
+      line.setAttribute("stroke-width", "1");
+      line.setAttribute("stroke-dasharray", "4 4");
+      svg.appendChild(line);
+    });
   }
 
 })();
