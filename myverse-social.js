@@ -271,18 +271,39 @@
   function adicionarFavorito(it) {
     const favs = get("mv-favs", {});
     const lista = favs.movie || [];
-    if (lista.some((x) => x.url === it.item_url)) { alert("Já está nos seus favoritos."); return; }
+    if (lista.some((x) => x.url === it.item_url)) {
+      popup("Favoritos", "<p>Este filme já está nos seus favoritos.</p>");
+      return;
+    }
     lista.push({ title: it.item_titulo, img: it.item_img || "", url: it.item_url, sub: "" });
     favs.movie = lista;
     set("mv-favs", favs);
-    alert("Adicionado aos favoritos!");
+    popup("Adicionado", "<p>Filme adicionado aos favoritos!</p>");
   }
 
   async function verQuemCurtiu(url) {
     try {
       const lista = await pedir("/rest/v1/rpc/quem_curtiu", { method: "POST", body: JSON.stringify({ p_url: url }) });
-      alert(lista.length ? "Curtiram: " + lista.map((x) => "@" + x.usuario).join(", ") : "Ninguém curtiu ainda.");
-    } catch { alert("Não foi possível carregar."); }
+      const html = lista.length
+        ? "<ul>" + lista.map(x => "<li>@" + x.usuario + "</li>").join("") + "</ul>"
+        : "<p>Ninguém curtiu ainda.</p>";
+      popup("Quem curtiu", html);
+    } catch { popup("Erro", "<p>Não foi possível carregar.</p>"); }
+  }
+
+  // Popup genérico no padrão do app
+  function popup(titulo, conteudo) {
+    let p = document.getElementById("mv-popup");
+    if (!p) {
+      p = document.createElement("dialog");
+      p.id = "mv-popup";
+      p.className = "mv-popup";
+      p.innerHTML = '<form method="dialog"><h3></h3><div class="mv-popup-body"></div><div class="mv-popup-acoes"><button value="cancel">Fechar</button></div></form>';
+      document.body.appendChild(p);
+    }
+    p.querySelector("h3").textContent = titulo;
+    p.querySelector(".mv-popup-body").innerHTML = conteudo;
+    p.showModal();
   }
 
   // ——— Curtir um filme (chamado de outros lugares) ———
