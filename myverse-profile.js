@@ -203,6 +203,29 @@
       el("strong",txt,f.title||"");
       if(f.nota)el("div",txt,"★".repeat(f.nota)+"☆".repeat(5-f.nota)).style.color="#ffcb5c";
       if(f.relato)el("p",txt,f.relato.slice(0,80)+(f.relato.length>80?"…":"")).style.cssText="color:var(--dim);font-size:.8rem;margin:.2rem 0";
+      const acoes=el("div",item);acoes.className="p-aval-acoes";
+      const ed=el("button",acoes,"Editar");ed.className="p-btn";
+      ed.onclick=()=>{
+        if(typeof review==="function")review(f,()=>{
+          const todos=get("mv-filmes",{});
+          if(todos[f.url]){todos[f.url].nota=f.nota;todos[f.url].relato=f.relato;set("mv-filmes",todos)}
+          location.reload();
+        });
+      };
+      const rm=el("button",acoes,"Remover");rm.className="p-btn";
+      rm.onclick=()=>{
+        if(!confirm("Remover avaliação de “"+ (f.title||"") +"”?"))return;
+        const todos=get("mv-filmes",{});
+        if(todos[f.url]){delete todos[f.url].nota;delete todos[f.url].relato;set("mv-filmes",todos)}
+        const favs=get("mv-favs",{});
+        ["movie","tv"].forEach(k=>{
+          const arr=favs[k]||[];
+          const i=arr.findIndex(x=>x.url===f.url);
+          if(i>=0){delete arr[i].nota;delete arr[i].relato}
+        });
+        set("mv-favs",favs);
+        location.reload();
+      };
     });
 
     // Conexões

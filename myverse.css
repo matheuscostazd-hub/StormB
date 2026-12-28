@@ -584,7 +584,7 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .gk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;margin-top:1rem}
 .gk-card{background:#181624;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s;border:1px solid #9a7dff20}
 .gk-card:hover{transform:scale(1.03);border-color:#9a7dff}
-.gk-img{height:140px;background:#2c2370;overflow:hidden}.gk-img img{width:100%;height:100%;object-fit:cover}
+.gk-img{height:140px;background-size:cover;background-position:center}
 .gk-info{padding:.6rem;position:relative}
 .gk-info h3{margin:0;font-size:.9rem}
 .gk-uni{font-size:.75rem;color:#9a7dff}
@@ -600,18 +600,5 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .p-char-img{width:60px;height:60px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #9a7dff}
 .p-char span{font-size:.7rem;text-align:center;margin-top:.2rem;color:var(--mist)}
 
-.gk-filmes{list-style:none;padding:0;margin:0;text-align:left;max-height:120px;overflow-y:auto}
-.gk-filmes li{font-size:.8rem;padding:.2rem 0;color:var(--mist);border-bottom:1px solid #2c2370}
-.gk-filmes li:last-child{border:none}
-.gk-det-img{height:180px;background-size:cover;background-position:center top;border-radius:12px;margin-bottom:.5rem;background-color:#2c2370}
-
-.gk-filme{display:flex;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px solid #2c2370}
-.gk-filme img{width:40px;height:60px;object-fit:cover;border-radius:4px;background:#2c2370}
-.gk-filme strong{font-size:.85rem;color:var(--mist)}
-.gk-filme small{color:var(--dim);font-size:.75rem}
-.gk-loading{text-align:center;color:var(--dim);padding:2rem}
-
-.gk-sug{position:absolute;background:#181624;border:1px solid #9a7dff40;border-radius:8px;width:calc(100% - 2rem);max-width:400px;z-index:100;margin-top:-.5rem}
-.gk-sug-item{padding:.5rem .8rem;cursor:pointer;color:var(--mist);font-size:.9rem}
-.gk-sug-item:hover{background:#9a7dff30}
-.gk-busca{position:relative}
+.p-aval-acoes{display:flex;gap:.4rem;margin-top:.4rem}
+.p-aval-acoes .p-btn{font-size:.75rem;padding:.25rem .6rem}
