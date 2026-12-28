@@ -220,19 +220,21 @@
         })();
         likeBtn.onclick = async () => {
           if (!s) return alert("Entre para curtir");
+          likeBtn.disabled = true;
           try {
-            const existe = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId);
+            const existe = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId).catch(() => []);
             if (existe?.length) {
-              await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" });
+              await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&user_id=eq." + meuId, { method: "DELETE" }).catch(() => {});
               likeBtn.textContent = "♡ Curtir"; likeBtn.classList.remove("on");
             } else {
-              await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) });
+              await pedir("/rest/v1/ativ_likes", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId }) }).catch(() => {});
               likeBtn.textContent = "♥ Curtido"; likeBtn.classList.add("on");
               if (it.user_id !== meuId) criarNotif(it.user_id, "curtiu sua atividade");
             }
-            const atual = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id");
+            const atual = await pedir("/rest/v1/ativ_likes?atividade_id=eq." + aid + "&select=user_id").catch(() => []);
             likeCount.textContent = atual?.length || 0;
           } catch (e) { console.log("like error", e); }
+          likeBtn.disabled = false;
         };
         comBtn.onclick = () => { comBox.hidden = !comBox.hidden; if (!comBox.hidden) renderComs(); };
         const renderComs = async () => {
@@ -246,11 +248,13 @@
         comSend.onclick = async () => {
           if (!s) return alert("Entre para comentar");
           const txt = comInp.value.trim(); if (!txt) return;
+          comSend.disabled = true;
           try {
-            await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId, usuario: s.usuario || "você", texto: txt }) });
+            await pedir("/rest/v1/ativ_coms", { method: "POST", body: JSON.stringify({ atividade_id: aid, user_id: meuId, usuario: s.usuario || "você", texto: txt }) }).catch(() => {});
             if (it.user_id !== meuId) criarNotif(it.user_id, "comentou na sua atividade");
             comInp.value = ""; renderComs();
           } catch (e) { console.log("com error", e); }
+          comSend.disabled = false;
         };
         renderComs();
       });
@@ -311,29 +315,37 @@
       }
       const s = sessao();
       const meuId = s?.uid || s?.user?.id;
+      // Verifica quem já sigo
+      let seguindo = new Set();
+      try {
+        const rel = await pedir("/rest/v1/seguidores?seguidor_id=eq." + meuId + "&select=seguido_id");
+        (rel || []).forEach(r => seguindo.add(r.seguido_id));
+      } catch {}
       let html = '<div class="quem-lista">';
       lista.forEach(x => {
         const foto = fotos[x.id] || "";
         const nome = x.usuario || "usuário";
-        const jaSigo = false; // será atualizado
+        const jaSigo = seguindo.has(x.id);
         html += '<div class="quem-item">';
         html += '<div class="quem-foto" style="background-image:url(' + (foto || "") + ')"></div>';
         html += '<span class="quem-nome">@' + nome + '</span>';
-        if (x.id !== meuId) html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '">Seguir</button>';
+        if (x.id !== meuId) {
+          if (jaSigo) html += '<button class="quem-seguir" disabled>Seguindo</button>';
+          else html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '">Seguir</button>';
+        }
         html += '</div>';
       });
       html += '</div>';
       popup("Quem curtiu", html);
-      // Bind follow buttons
       setTimeout(() => {
-        document.querySelectorAll(".quem-seguir").forEach(btn => {
+        document.querySelectorAll(".quem-seguir:not([disabled])").forEach(btn => {
           btn.onclick = async () => {
             const uid = btn.dataset.uid;
             if (!uid) return;
             btn.disabled = true; btn.textContent = "…";
             try {
               await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: uid }) });
-              btn.textContent = "Seguindo"; btn.disabled = true;
+              btn.textContent = "Seguindo";
             } catch { btn.textContent = "Seguir"; btn.disabled = false; }
           };
         });
