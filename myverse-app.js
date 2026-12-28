@@ -167,7 +167,7 @@ async function search(k,q){q=encodeURIComponent(q);
 if(k==="book")return(await json(`https://openlibrary.org/search.json?q=${q}&limit=12&fields=key,title,author_name,cover_i`)).docs.map(b=>({title:b.title,sub:(b.author_name||[]).slice(0,2).join(", "),img:b.cover_i?`https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg`:"",url:"https://openlibrary.org"+b.key}));
 if(k==="char"){const d=await json(`https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrlimit=12&prop=pageimages|description|info&inprop=url&pithumbsize=300&pilicense=any&format=json&origin=*`);
 return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>({title:p.title,sub:p.description||"",img:p.thumbnail?.source||"",url:p.fullurl}))}
-const d=await json(`https://api.themoviedb.org/3/search/${k}?api_key=${encodeURIComponent($("key").value.trim())}&language=pt-BR&query=${q}`);
+const d=await json(`https://api.themoviedb.org/3/search/${k}?api_key=${encodeURIComponent(TMDB_KEY||$("key").value.trim())}&language=pt-BR&query=${q}`);
 return d.results.slice(0,12).map(m=>{const p=m.poster_path||m.profile_path;return{title:m.title||m.name,sub:(m.release_date||m.first_air_date||"").slice(0,4),img:p?"https://image.tmdb.org/t/p/w342"+p:"",url:`https://www.themoviedb.org/${k}/${m.id}`}})}
 $("find").onsubmit=async e=>{e.preventDefault();const k=tab,id=++run;
 if(["movie","tv","person"].includes(k)&&!TMDB_KEY){$("msg").textContent="Chave TMDB não configurada.";return}
@@ -197,7 +197,7 @@ el("em",t,it.relato||"Você ainda não escreveu um relato.")});if(!l.length)el("
 $("busca").onkeydown=e=>{if(e.key==="Enter")$("achados").querySelector("button:not(.novo)")?.click();if(e.key==="Escape")$("achados").hidden=true};
 let timer,seq=0;
 $("busca").addEventListener("input",()=>{clearTimeout(timer);const id=++seq,q=$("busca").value.trim(),box=$("achados");if(q.length<2)return;
-const status=el("p",box,"Buscando filmes no TMDB…");
+const status=el("p",box,"Buscando filmes no TMDB…");if(!TMDB_KEY){status.textContent="Chave TMDB não configurada.";return}
 timer=setTimeout(async()=>{try{const l=await search("movie",q);if(id!==seq)return;
 const meus=new Set((favs.movie||[]).map(x=>x.url)),novos=l.filter(x=>!meus.has(x.url));
 status.textContent=novos.length?"Outros filmes":"Nenhum outro filme encontrado.";
