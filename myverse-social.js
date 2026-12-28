@@ -247,7 +247,7 @@
               if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "curtiu sua atividade");
             }
             await atualizarContagens();
-          } catch (e) { console.error("like", e); }
+          } catch (e) { alert("Erro ao curtir: " + (e.message || "tabela não existe")); console.error("like", e); }
           likeBtn.disabled = false;
         };
         
@@ -265,7 +265,7 @@
             if (it.user_id && it.user_id !== meuId) await criarNotif(it.user_id, "comentou na sua atividade");
             comInp.value = "";
             await atualizarContagens();
-          } catch (e) { console.error("com", e); }
+          } catch (e) { alert("Erro ao comentar: " + (e.message || "tabela não existe")); console.error("com", e); }
           comSend.disabled = false;
         };
       });
