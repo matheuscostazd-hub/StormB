@@ -216,7 +216,15 @@
         if (!texto && it.tipo === "avaliacao") el("p", info, "(avaliação sem texto)").className = "n-relato";
         const acoes = el("div", info); acoes.className = "n-cats";
         const curtir = el("button", acoes, "♡ Curtir"); curtir.className = "n-chip";
-        curtir.onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" }); curtir.textContent = "♥ Curtido"; };
+        curtir.onclick = async () => {
+          curtir.disabled = true;
+          curtir.textContent = "...";
+          if (window.myverseCurtir) {
+            const ok = await window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" });
+            curtir.textContent = ok ? "♥ Curtido" : "♡ Curtir";
+          }
+          curtir.disabled = false;
+        };
         const quero = el("button", acoes, "Quero assistir"); quero.className = "n-chip";
         // Verifica se já está na lista
         const listaAtual = JSON.parse(localStorage.getItem("mv-lista") || "[]");
@@ -360,7 +368,7 @@
       const lista = await pedir("/rest/v1/rpc/quem_curtiu", { method: "POST", body: JSON.stringify({ p_url: url }) });
       if (!lista?.length) { popup("Quem curtiu", "<p>Ninguém curtiu ainda.</p>"); return; }
       // Busca fotos dos perfis
-      const ids = lista.map(x => x.id || x.user_id).filter(Boolean);
+      const ids = lista.map(x => x.id || x.user_id || x.uid).filter(Boolean);
       let fotos = {};
       if (ids.length) {
         const perfis = await pedir("/rest/v1/perfis?id=in.(" + ids.join(",") + ")&select=id,usuario,foto");
@@ -378,12 +386,13 @@
       lista.forEach(x => {
         const foto = fotos[x.id] || "";
         const nome = x.usuario || "usuário";
-        const jaSigo = seguindo.has(x.id);
+        const userId = x.id || x.user_id || x.uid;
+        const jaSigo = seguindo.has(userId);
         html += '<div class="quem-item">';
         html += '<div class="quem-foto" style="background-image:url(' + (foto || "") + ')"></div>';
         html += '<span class="quem-nome">@' + nome + '</span>';
         if (x.id !== meuId) {
-          html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '" data-seguindo="' + (jaSigo ? "1" : "0") + '">' + (jaSigo ? "Deixar de seguir" : "Seguir") + '</button>';
+          html += '<button class="quem-seguir" data-uid="' + (userId || "") + '" data-seguindo="' + (jaSigo ? "1" : "0") + '">' + (jaSigo ? "Deixar de seguir" : "Seguir") + '</button>';
         }
         html += '</div>';
       });
