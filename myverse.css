@@ -628,3 +628,6 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 #rev .rbotoes button[value="no"]{background:transparent;border:1px solid #4a3a6a;color:#c8c0d8}
 #rev .rbotoes button.salvar{background:#a855f7;color:#fff;border:0}
 #rev .rremover{margin:.8rem 0 .4rem;display:inline-block}
+
+.bell-item{display:flex;align-items:center;gap:.5rem}
+.bell-foto{width:24px;height:24px;border-radius:50%;background:#2a2040;border:1px solid #a855f7;flex-shrink:0}
