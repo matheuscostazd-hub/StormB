@@ -215,9 +215,18 @@
         // Debug: mostra tipo se não tiver detalhe
         if (!texto && it.tipo === "avaliacao") el("p", info, "(avaliação sem texto)").className = "n-relato";
         const acoes = el("div", info); acoes.className = "n-cats";
-        const curtir = el("button", acoes, "♡ Curtir"); const quero = el("button", acoes, "Quero assistir");
-        fav.type = "button"; fav.className = "n-chip";
-        fav.onclick = () => adicionarFavorito(it);
+        const curtir = el("button", acoes, "♡ Curtir"); curtir.className = "n-chip";
+        curtir.onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" }); curtir.textContent = "♥ Curtido"; };
+        const quero = el("button", acoes, "Quero assistir"); quero.className = "n-chip";
+        quero.onclick = () => {
+          const lista = JSON.parse(localStorage.getItem("mv-lista") || "[]");
+          if (!lista.some(x => x.url === it.item_url)) {
+            lista.push({ title: it.item_titulo, url: it.item_url, img: it.item_img });
+            localStorage.setItem("mv-lista", JSON.stringify(lista));
+          }
+          if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "quero" });
+          quero.textContent = "Na lista";
+        };
         const ver = el("a", acoes, "Ver quem curtiu");
         ver.href = "#"; ver.className = "n-chip";
         ver.onclick = (e) => { e.preventDefault(); verQuemCurtiu(it.item_url); };
@@ -611,9 +620,20 @@
         btns.appendChild(lb);
       } catch { document.getElementById("fp-sinopse").textContent = ""; }
     }
-    const curtir = document.createElement("button"); curtir.textContent = "♡ Curtir"; curtir.className = "profile-btn"; const quero = document.createElement("button"); quero.textContent = "Quero assistir"; quero.className = "profile-btn";
-    fav.onclick = () => { adicionarFavorito(it); fav.textContent = "Adicionado!"; };
-    btns.appendChild(fav);
+    const curtir = document.createElement("button"); curtir.textContent = "♡ Curtir"; curtir.className = "profile-btn"; curtir.style.marginRight = ".5rem";
+    curtir.onclick = () => { if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "curtida" }); curtir.textContent = "♥ Curtido"; };
+    btns.appendChild(curtir);
+    const quero = document.createElement("button"); quero.textContent = "Quero assistir"; quero.className = "profile-btn";
+    quero.onclick = () => {
+      const lista = JSON.parse(localStorage.getItem("mv-lista") || "[]");
+      if (!lista.some(x => x.url === it.item_url)) {
+        lista.push({ title: it.item_titulo, url: it.item_url, img: it.item_img });
+        localStorage.setItem("mv-lista", JSON.stringify(lista));
+      }
+      if (window.myverseCurtir) window.myverseCurtir({ title: it.item_titulo, url: it.item_url, img: it.item_img, tipo: "quero" });
+      quero.textContent = "Na lista";
+    };
+    btns.appendChild(quero);
   }
 
 })();

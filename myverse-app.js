@@ -109,10 +109,6 @@ function acoes(d,it){const base={title:it.title,sub:it.sub||"",img:it.img,url:it
 const flag=el("button",box,visto===true?"✓ Já assisti":visto===false?"✕ Não assisti":"Já assistiu?");flag.type="button";flag.className="flag";flag.dataset.v=visto===true?"sim":visto===false?"nao":"";flag.title="Toque para alternar";
 const curtir=document.createElement("button");curtir.type="button";curtir.className="flag";curtir.textContent="♡ Curtir";curtir.title="Compartilhar com quem te segue";flag.before(curtir);
 curtir.onclick=async()=>{if(!window.myverseCurtir)return;curtir.disabled=true;curtir.textContent="…";const ok=await window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"filme"});curtir.textContent=ok?"♥ Curtido":"♡ Curtir";curtir.disabled=!ok;};
-fv.onclick=()=>{const k=it.url.includes("/tv/")?"tv":"movie",atual=get("mv-filmes",{}),a=atual[it.url]||{};
-if(f){if(tem(f)){atual[it.url]={...base,...a,nota:a.nota||f.nota,relato:a.relato||f.relato,visto:a.visto??true};set("mv-filmes",atual)}favs[k]=(favs[k]||[]).filter(x=>x.url!==it.url)}
-else{favs[k]=(favs[k]||[]).concat({...base,nota:a.nota,relato:a.relato});if(window.myverseCurtir)window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:"favorito"})}
-atualizar()};
 flag.onclick=()=>{const novo=visto!==true;meus[it.url]={...m,...base,visto:novo,quando:visto===true?m.quando:Date.now()};set("mv-filmes",meus);
 if(novo&&window.myverseCurtir){const rev=tem(r)?r:m;window.myverseCurtir({title:it.title,url:it.url,img:it.img,tipo:rev.nota?"avaliacao":"assistido",detalhe:rev.nota?(rev.nota+"★"+(rev.relato?" — "+rev.relato.slice(0,120):"")):null})}
 atualizar()};
