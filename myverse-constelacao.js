@@ -90,7 +90,7 @@
         <h4>Gostos em comum</h4><div class="top5" id="pop-comum"></div>
         <h4>Recomendações do universo dela</h4><div class="top5" id="pop-recs"></div>
         <h4>Atividades recentes</h4><div class="activities" id="pop-at"></div>
-        <button class="profile-btn" id="pop-btn">Ver perfil completo</button></div>`;
+        <div style="display:flex;gap:.5rem;margin-top:.5rem"><button class="profile-btn" id="pop-seguir">Seguir</button><button class="profile-btn" id="pop-btn">Ver perfil</button></div></div>`;
       document.body.append(ov);
       ov.querySelector(".close-btn").onclick = () => ov.classList.remove("open");
       ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
@@ -453,7 +453,7 @@
       const clone = s.cloneNode(true);
       clone.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.3);cursor:pointer`;
       const origOnclick = s.onclick;
-      if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(s, e); };
+      if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); origOnclick.call(s, e); };
       starsBox.appendChild(clone);
       positions.push({ x, y });
     });
@@ -493,7 +493,7 @@
             star.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(1.2);cursor:pointer`;
             const foto = p.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.usuario||"?")}&background=2c2370&color=c5b3ff&size=96`;
             star.innerHTML = `<div class="avatar" style="width:50px;height:50px;border-radius:50%;border:2px solid #9a7dff;background:url('${foto}') center/cover"></div><span class="star-label">${p.usuario}</span>`;
-            star.onclick = (ev) => { ev.stopPropagation(); ov.style.display = "none"; popup({ id: p.id, usuario: p.usuario, foto: p.foto }); };
+            star.onclick = (ev) => { ev.stopPropagation(); popup({ id: p.id, usuario: p.usuario, foto: p.foto }); };
             starsBox.appendChild(star);
             const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
             line.setAttribute("x1", "50%"); line.setAttribute("y1", "50%");

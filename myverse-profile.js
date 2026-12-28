@@ -333,8 +333,30 @@
     const outro=tipo==="Seguidores"?"seguidor_id":"seguido_id";
     const r=await conta.pedir(`/rest/v1/seguidores?${campo}=eq.${s.uid}&select=${outro}`,{token:t})||[];
     const ids=r.map(x=>x[outro]).join(",");
-    const perfis=ids?await conta.pedir(`/rest/v1/perfis?id=in.(${ids})&select=usuario,foto`,{token:t})||[]:[];
-    mostrarModal(tipo,perfis.map(p=>({title:"@"+p.usuario,img:p.foto})));
+    const perfis=ids?await conta.pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario,foto`,{token:t})||[]:[];
+    const m=document.createElement("div");m.className="overlay open";
+    const box=document.createElement("div");box.className="popup";box.style.maxWidth="400px";
+    box.innerHTML=`<button class="close-btn">×</button><h3>${tipo}</h3><div id="soc-list"></div>`;
+    m.appendChild(box);document.body.appendChild(m);
+    box.querySelector(".close-btn").onclick=()=>m.remove();
+    m.onclick=e=>{if(e.target===m)m.remove()};
+    const lista=box.querySelector("#soc-list");
+    if(!perfis.length){lista.innerHTML="<p style='color:var(--dim)'>Nenhum usuário.</p>";return}
+    perfis.forEach(p=>{
+      const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:.8rem;padding:.5rem 0;border-bottom:1px solid #2c2370";
+      const foto=p.foto||`https://ui-avatars.com/api/?name=${encodeURIComponent(p.usuario||"?")}&background=2c2370&color=c5b3ff&size=64`;
+      row.innerHTML=`<div style="width:40px;height:40px;border-radius:50%;background:url('${foto}') center/cover"></div><span style="flex:1">@${p.usuario}</span>`;
+      if(tipo==="Seguindo"){
+        const btn=document.createElement("button");btn.textContent="Deixar de seguir";btn.className="p-btn priv";btn.style.fontSize=".75rem";
+        btn.onclick=async()=>{
+          await conta.pedir(`/rest/v1/seguidores?seguidor_id=eq.${s.uid}&seguido_id=eq.${p.id}`,{method:"DELETE",token:t});
+          row.remove();
+          if(window.atualizarConstelacao)setTimeout(window.atualizarConstelacao,300);
+        };
+        row.appendChild(btn);
+      }
+      lista.appendChild(row);
+    });
   }
 
 })();

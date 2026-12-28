@@ -647,3 +647,31 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .rec-card span{display:block;font-size:.75rem;color:#a7a2bf;margin-bottom:.4rem}
 .rec-btn{background:#9a7dff;border:0;border-radius:99px;padding:.3rem .8rem;font-size:.75rem;font-weight:700;color:#0c0a17;cursor:pointer}
 .rec-btn:disabled{background:#2c2370;color:#9a7dff}
+
+/* Animações de transição */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes scaleIn{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px #9a7dff40}50%{box-shadow:0 0 25px #9a7dff80}}
+
+#uni-expand{animation:fadeIn .3s ease}
+#uni-expand .star{animation:scaleIn .4s ease backwards}
+#uni-expand .star:nth-child(1){animation-delay:.1s}
+#uni-expand .star:nth-child(2){animation-delay:.15s}
+#uni-expand .star:nth-child(3){animation-delay:.2s}
+#uni-expand .star:nth-child(4){animation-delay:.25s}
+#uni-expand .star:nth-child(5){animation-delay:.3s}
+
+.overlay.open .sheet{animation:slideUp .35s cubic-bezier(.2,.8,.2,1)}
+.overlay{transition:opacity .25s ease}
+.overlay.open{opacity:1}
+
+.black-hole{animation:glow 2s ease-in-out infinite}
+.black-hole:hover{transform:translate(-50%,-50%) scale(1.2);transition:transform .2s}
+
+.rec-card{transition:transform .2s,box-shadow .2s}
+.rec-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #9a7dff30}
+
+.star{transition:transform .2s}
+.star:hover{transform:translate(-50%,-50%) scale(1.15)}
+.profile-btn.seguindo{background:#2c2370;color:#9a7dff}
