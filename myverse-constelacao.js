@@ -100,7 +100,28 @@
     try {
       // Constelação dela (quem ela segue)
       const mini = document.getElementById("pop-mini");
-      mini.innerHTML = '<svg class="lines"></svg>';
+      mini.innerHTML = '<canvas class="mini-stars" style="position:absolute;inset:0;width:100%;height:100%"></canvas><svg class="lines"></svg>';
+      mini.style.position = "relative";
+      mini.style.overflow = "hidden";
+      const canvas = mini.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = mini.offsetWidth || 300;
+      canvas.height = mini.offsetHeight || 140;
+      const pts = Array.from({length: 40}, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1 + 0.3, s: Math.random() * 0.2 + 0.05, a: Math.random() * 0.4 + 0.2
+      }));
+      function animMini() {
+        if (!ov.classList.contains("open")) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pts.forEach(p => {
+          p.y -= p.s; if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
+          ctx.fillStyle = `rgba(197,179,255,${p.a})`; ctx.fill();
+        });
+        requestAnimationFrame(animMini);
+      }
+      animMini();
       const svg = mini.querySelector("svg");
       criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true, id: u.id });
       // Quem ela segue + quem a segue
