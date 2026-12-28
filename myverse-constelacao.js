@@ -373,16 +373,21 @@
       requestAnimationFrame(loop);
     }
     loop();
-    // Mostra as estrelas da constelação
+    // Réplica da constelação
     const starsBox = document.getElementById("uni-stars");
     starsBox.innerHTML = "";
+    starsBox.style.cssText = "position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2rem;padding:4rem";
     const origStars = document.querySelectorAll(".constellation .star, #mini-space .star");
-    origStars.forEach((s, i) => {
+    origStars.forEach((s) => {
       const clone = s.cloneNode(true);
-      clone.style.position = "absolute";
-      clone.style.left = (20 + (i % 5) * 15) + "%";
-      clone.style.top = (20 + Math.floor(i / 5) * 20) + "%";
-      clone.style.transform = "scale(1.2)";
+      clone.style.position = "relative";
+      clone.style.left = "auto";
+      clone.style.top = "auto";
+      clone.style.transform = "scale(1.4)";
+      clone.style.cursor = "pointer";
+      // Copia o onclick se existir
+      const origOnclick = s.onclick;
+      if (origOnclick) clone.onclick = (e) => { e.stopPropagation(); ov.style.display = "none"; origOnclick.call(s, e); };
       starsBox.appendChild(clone);
     });
   }
