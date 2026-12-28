@@ -15,19 +15,25 @@ addEventListener("hashchange",route);route();
 (function(){
   const bell = document.createElement("div");
   bell.id = "notif-bell";
-  bell.innerHTML = '<span class="bell-icon">🔔</span><span class="bell-dot" hidden></span><div class="bell-popup" hidden><h4>Notificações</h4><div class="bell-list"></div></div>';
+  bell.innerHTML = '<span class="bell-icon">🔔</span><span class="bell-dot" hidden></span><div class="bell-popup" hidden><h4>Notificações</h4><div class="bell-list"><p class="bell-vazio">Carregando…</p></div></div>';
   document.body.appendChild(bell);
   
+  const getSess = () => {
+    try { return JSON.parse(localStorage.getItem("mv-sessao") || "{}"); } catch { return {}; }
+  };
+  
   const update = async () => {
-    const sess = window.conta?.sessao?.() || {};
-    if (!sess.uid) return;
+    const sess = getSess();
+    const uid = sess.uid || sess.user?.id;
+    if (!uid) { bell.querySelector(".bell-list").innerHTML = '<p class="bell-vazio">Entre na conta</p>'; return; }
     let minhas = [];
     try {
-      const r = await fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + sess.uid + "&order=criado_em.desc&limit=10", {
+      const r = await fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + uid + "&order=criado_em.desc&limit=10", {
         headers: { apikey: "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0", Authorization: "Bearer " + (sess.t || "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0") }
       });
       minhas = await r.json() || [];
-    } catch { return; }
+      if (!Array.isArray(minhas)) minhas = [];
+    } catch (e) { console.log("bell error", e); return; }
     const dot = bell.querySelector(".bell-dot");
     const list = bell.querySelector(".bell-list");
     const naoLidas = minhas.filter(n => !n.lida).length;
@@ -37,21 +43,21 @@ addEventListener("hashchange",route);route();
     minhas.slice(0, 8).forEach(n => {
       const p = document.createElement("p");
       p.className = "bell-item" + (n.lida ? "" : " nova");
-      p.innerHTML = '<strong>@' + n.de_usuario + '</strong> ' + n.acao;
+      p.innerHTML = '<strong>@' + (n.de_usuario || "alguém") + '</strong> ' + (n.acao || "");
       list.appendChild(p);
     });
   };
   
-  setInterval(update, 15000);
   bell.onmouseenter = () => { bell.querySelector(".bell-popup").hidden = false; update(); };
   bell.onmouseleave = () => { bell.querySelector(".bell-popup").hidden = true; };
   bell.onclick = () => {
-    const sess = window.conta?.sessao?.() || {};
-    if (sess.uid) { fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + sess.uid, { method: "PATCH", headers: { apikey: "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0", Authorization: "Bearer " + (sess.t || ""), "Content-Type": "application/json" }, body: JSON.stringify({ lida: true }) }).then(() => update()); }
+    const sess = getSess();
+    const uid = sess.uid || sess.user?.id;
+    if (uid) { fetch("https://lzrdggdrvtslkfguxycj.supabase.co/rest/v1/notificacoes?user_id=eq." + uid, { method: "PATCH", headers: { apikey: "sb_publishable_dhRi9j2D-uKwzfoxoH2hXg_9IcXxwV0", Authorization: "Bearer " + (sess.t || ""), "Content-Type": "application/json" }, body: JSON.stringify({ lida: true }) }).then(() => update()); }
   };
   
   update();
-  setInterval(update, 5000);
+  setInterval(update, 8000);
 })();document.documentElement.classList.add("ready");
 function tick(){const d=new Date(),h=d.getHours();$("greet").textContent=h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";$("clock").textContent=d.toLocaleString("pt-BR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
 tick();setInterval(tick,10000);
