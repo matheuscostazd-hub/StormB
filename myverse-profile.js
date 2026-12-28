@@ -183,9 +183,14 @@
         filmes:topFilmes,
         series:(favs.tv||[]).slice(0,5).map(x=>({t:x.title,i:x.img}))
       };
-      await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
-      isPublic=true;toggle.textContent="Público";toggle.className="p-btn pub";
-      alert("Perfil público atualizado");
+      try{
+        await conta.pedir("/rest/v1/perfis?id=eq."+sess.uid,{method:"PATCH",body:{publico:true,vitrine},token:await conta.token()});
+        isPublic=true;toggle.textContent="Público";toggle.className="p-btn pub";
+        alert("Perfil público atualizado!");
+      }catch(e){
+        console.error(e);
+        alert("Erro ao atualizar: "+(e.texto||e.message||"verifique o banco"));
+      }
     };
     copiar.onclick=()=>{navigator.clipboard.writeText(location.origin+"/perfil.html?u="+encodeURIComponent(usuario));alert("Link copiado")};
     ver.onclick=()=>{location.href="perfil.html?u="+encodeURIComponent(usuario)};
