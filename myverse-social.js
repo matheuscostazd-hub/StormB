@@ -215,7 +215,7 @@
         // Debug: mostra tipo se não tiver detalhe
         if (!texto && it.tipo === "avaliacao") el("p", info, "(avaliação sem texto)").className = "n-relato";
         const acoes = el("div", info); acoes.className = "n-cats";
-        const fav = el("button", acoes, "Adicionar aos favoritos");
+        const curtir = el("button", acoes, "♡ Curtir"); const quero = el("button", acoes, "Quero assistir");
         fav.type = "button"; fav.className = "n-chip";
         fav.onclick = () => adicionarFavorito(it);
         const ver = el("a", acoes, "Ver quem curtiu");
@@ -611,7 +611,7 @@
         btns.appendChild(lb);
       } catch { document.getElementById("fp-sinopse").textContent = ""; }
     }
-    const fav = document.createElement("button"); fav.textContent = "Adicionar aos favoritos"; fav.className = "profile-btn";
+    const curtir = document.createElement("button"); curtir.textContent = "♡ Curtir"; curtir.className = "profile-btn"; const quero = document.createElement("button"); quero.textContent = "Quero assistir"; quero.className = "profile-btn";
     fav.onclick = () => { adicionarFavorito(it); fav.textContent = "Adicionado!"; };
     btns.appendChild(fav);
   }

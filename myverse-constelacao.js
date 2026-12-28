@@ -238,7 +238,7 @@
           <a id="syn-tmdb" target="_blank">TMDB</a>
           <a id="syn-lb" target="_blank">Letterboxd</a>
         </div>
-        <button class="add-fav" id="syn-add">+ Adicionar aos favoritos</button>
+        <button class="add-fav" id="syn-curtir">♡ Curtir</button><button class="add-fav" id="syn-quero">Quero assistir</button>
         <button onclick="document.getElementById('syn-modal').classList.remove('open')" style="margin-top:.6rem;width:100%;background:transparent;border:1px solid #9a7dff40;color:var(--mist);border-radius:99px;padding:.5rem;cursor:pointer">Fechar</button>
       </div>`;
       document.body.append(mod);
@@ -567,7 +567,7 @@
 
   window.atualizarConstelacao = function() {
     const home = document.getElementById("home");
-    if (!home || home.hidden) return;
+    if (!home) return;
     delete home.dataset.const2;
     document.querySelector(".constellation")?.remove();
     montar();
