@@ -166,14 +166,20 @@
       const sess=conta.sessao();if(!sess)return;
       const filmes=get("mv-filmes",{});
       const favs=get("mv-favs",{});
-      const assist=Object.values(filmes).filter(x=>x.visto).map(x=>({t:x.title,i:x.img,u:x.url}));
+      const lista=get("mv-lista",[]);
+      const assist=Object.values(filmes).filter(x=>x.visto).map(x=>({t:x.title,i:x.img,u:x.url,quando:x.quando||0}));
       const avals=Object.values(filmes).filter(x=>x.nota||x.relato).map(x=>({t:x.title,i:x.img,n:x.nota,r:x.relato}));
-      const topFilmes=Object.values(filmes).filter(x=>x.nota).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5).map(x=>({t:x.title,i:x.img}));
+      const topFilmes=Object.values(filmes).filter(x=>x.nota).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5).map(x=>({t:x.title,i:x.img,n:x.nota}));
+      const recentes=assist.sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5);
+      const quero=lista.slice(-5).reverse().map(x=>({t:x.title,i:x.img}));
       const vitrine={
         nome,foto,bio:bio.value,
         stats:[[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[s.fav,"Favoritos"],[s.quero,"Quero ver"]],
         assistidos:assist,
         avaliacoes:avals,
+        top5:topFilmes,
+        recentes:recentes,
+        quero:quero,
         filmes:topFilmes,
         series:(favs.tv||[]).slice(0,5).map(x=>({t:x.title,i:x.img}))
       };

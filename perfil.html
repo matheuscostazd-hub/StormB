@@ -67,6 +67,9 @@ el("h1",lado,v.nome);el("div",lado,"@"+d.usuario,"dim");if(v.bio)el("p",lado,v.b
 const b=el("button",lado,"Compartilhar link");b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copiado"}}catch(e){}};
 if(Array.isArray(v.stats)){const s=el("div",lado,"","stats");for(const [n,r] of v.stats){const c=el("div",s);el("b",c,String(n));el("span",c,r,"dim")}}
 card(v,d.usuario,lado);
+if(Array.isArray(v.top5)&&v.top5.length){el("h2",meio,"Top 5 mais bem avaliados");const g=el("div",meio,"","grade curta");for(const x of v.top5){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t);if(x.n)el("div",c,"★".repeat(Math.min(5,x.n)),"estrelas")}}
+if(Array.isArray(v.recentes)&&v.recentes.length){el("h2",meio,"Vistos recentemente");const g=el("div",meio,"","grade curta");for(const x of v.recentes){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t)}}
+if(Array.isArray(v.quero)&&v.quero.length){el("h2",meio,"Quero assistir");const g=el("div",meio,"","grade curta");for(const x of v.quero){const c=el("div",g,"","item");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}el("div",c,x.t)}}
 if(Array.isArray(v.avaliacoes)&&v.avaliacoes.length){el("h2",meio,"Minhas avaliações");const rs=el("div",meio,"","resenhas");for(const x of v.avaliacoes){const c=el("div",rs,"","resenha");if(seguro(x.i)){const i=el("img",c);i.src=x.i;i.alt=""}
 const t=el("div",c);el("b",t,x.t);if(x.n>0)el("div",t,"★".repeat(Math.min(5,x.n)),"estrelas");const r=el("p",t,x.r,"relato");r.tabIndex=0;r.onclick=()=>r.classList.toggle("aberto")}}
 for(const [k,n] of [["assistidos","Filmes assistidos"],["filmes","Filmes favoritos"],["series","Séries favoritas"],["musicas","No repeat"],["geek","Universos e personagens"],["livros","Na estante"]]){
