@@ -115,7 +115,7 @@
   }
 
   async function abrirDetalhe(p) {
-    const ov = document.createElement("div"); ov.className = "overlay";
+    const ov = document.createElement("div"); ov.className = "overlay open";
     ov.innerHTML = '<div class="popup gk-popup" style="max-height:90vh;overflow-y:auto"><button class="close-btn">×</button><div class="gk-det-img" style="background-image:url(' + p.img + ')"></div><h2>' + p.nome + '</h2><span class="gk-uni">' + p.universo + '</span><p class="gk-sinopse">' + p.sinopse + '</p><div id="gk-filmes"></div><button class="gk-fav-btn" id="gk-fav-det">' + (getFavs().includes(p.id) ? "♥ Favoritado" : "♡ Favoritar") + '</button></div>';
     document.body.append(ov);
     ov.querySelector(".close-btn").onclick = () => ov.remove();
