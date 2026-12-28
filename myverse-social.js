@@ -367,23 +367,27 @@
         html += '<div class="quem-foto" style="background-image:url(' + (foto || "") + ')"></div>';
         html += '<span class="quem-nome">@' + nome + '</span>';
         if (x.id !== meuId) {
-          if (jaSigo) html += '<button class="quem-seguir" disabled>Seguindo</button>';
-          else html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '">Seguir</button>';
+          html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '" data-seguindo="' + (jaSigo ? "1" : "0") + '">' + (jaSigo ? "Deixar de seguir" : "Seguir") + '</button>';
         }
         html += '</div>';
       });
       html += '</div>';
       popup("Quem curtiu", html);
       setTimeout(() => {
-        document.querySelectorAll(".quem-seguir:not([disabled])").forEach(btn => {
+        document.querySelectorAll(".quem-seguir").forEach(btn => {
           btn.onclick = async () => {
             const uid = btn.dataset.uid;
-            if (!uid) return;
-            btn.disabled = true; btn.textContent = "…";
-            try {
+            const seguindo = btn.dataset.seguindo === "1";
+            if (seguindo) {
+              await pedir("/rest/v1/seguidores?seguidor_id=eq." + meuId + "&seguido_id=eq." + uid, { method: "DELETE" });
+              btn.textContent = "Seguir";
+              btn.dataset.seguindo = "0";
+            } else {
+              if (!uid) return;
               await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: uid }) });
-              btn.textContent = "Seguindo";
-            } catch { btn.textContent = "Seguir"; btn.disabled = false; }
+              btn.textContent = "Deixar de seguir";
+              btn.dataset.seguindo = "1";
+            }
           };
         });
       }, 100);
