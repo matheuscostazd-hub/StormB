@@ -618,7 +618,7 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 
 .quem-lista{display:flex;flex-direction:column;gap:.6rem}
 .quem-item{display:flex;align-items:center;gap:.7rem;padding:.4rem 0}
-.quem-foto{width:36px;height:36px;border-radius:50%;background:#2a2040 center/cover;border:2px solid #a855f7;flex-shrink:0}
+.quem-foto{width:36px;height:36px;border-radius:50%;background:#2a2040 center/cover no-repeat;border:2px solid #a855f7;flex-shrink:0}
 .quem-nome{flex:1;font-size:.9rem}
 .quem-seguir{background:#a855f7;color:#fff;border:0;padding:.3rem .8rem;border-radius:16px;font-size:.75rem;cursor:pointer}
 .quem-seguir:disabled{opacity:.6;cursor:default}
@@ -630,4 +630,4 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 #rev .rremover{margin:.8rem 0 .4rem;display:inline-block}
 
 .bell-item{display:flex;align-items:center;gap:.5rem}
-.bell-foto{width:24px;height:24px;border-radius:50%;background:#2a2040;border:1px solid #a855f7;flex-shrink:0}
+.bell-foto{width:24px;height:24px;border-radius:50%;background:#2a2040 center/cover no-repeat;border:1px solid #a855f7;flex-shrink:0}

@@ -41,9 +41,10 @@ addEventListener("hashchange",route);route();
     list.innerHTML = "";
     if (!minhas.length) { list.innerHTML = '<p class="bell-vazio">Nenhuma notificação</p>'; return; }
     minhas.slice(0, 8).forEach(n => {
-      const p = document.createElement("p");
+      const p = document.createElement("a");
       p.className = "bell-item" + (n.lida ? "" : " nova");
-      const fotoStyle = n.de_foto ? 'background-image:url(' + n.de_foto + ')' : '';
+      p.href = n.de_usuario ? "perfil.html?u=" + encodeURIComponent(n.de_usuario) : "#";
+      const fotoStyle = n.de_foto ? 'background-image:url(' + n.de_foto + ');background-size:cover' : '';
       p.innerHTML = '<span class="bell-foto" style="' + fotoStyle + '"></span><strong>@' + (n.de_usuario || "usuário") + '</strong> ' + (n.acao || "");
       list.appendChild(p);
     });
