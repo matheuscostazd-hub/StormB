@@ -73,18 +73,14 @@
           const data=r.result;
           set("mv-foto",data);
           av.style.backgroundImage=`url("${data}")`;
-          // Salva no Supabase (perfis + vitrine)
           if(window.conta&&conta.sessao()){
             const uid=conta.sessao().uid;
-            Promise.all([
-              conta.pedir("/rest/v1/perfis?id=eq."+uid,{method:"PATCH",body:JSON.stringify({foto:data}),headers:{Prefer:"return=minimal"}}),
-              conta.pedir("/rest/v1/perfis?id=eq."+uid+"&select=vitrine").then(p=>{
-                if(p&&p[0]){
-                  const v=p[0].vitrine||{};v.foto=data;
-                  return conta.pedir("/rest/v1/perfis?id=eq."+uid,{method:"PATCH",body:JSON.stringify({vitrine:v}),headers:{Prefer:"return=minimal"}});
-                }
-              })
-            ]).then(()=>alert("Foto salva!")).catch(()=>alert("Foto salva localmente."));
+            // Atualiza foto e vitrine
+            conta.pedir("/rest/v1/perfis?id=eq."+uid+"&select=vitrine").then(p=>{
+              const v=(p&&p[0]&&p[0].vitrine)||{};
+              v.foto=data;
+              return conta.pedir("/rest/v1/perfis?id=eq."+uid,{method:"PATCH",body:JSON.stringify({foto:data,vitrine:v}),headers:{Prefer:"return=minimal"}});
+            }).then(()=>alert("Foto salva!")).catch(e=>{console.log(e);alert("Erro ao salvar no banco. Foto salva localmente.")});
           }else alert("Foto salva localmente.");
         };
         r.readAsDataURL(f);

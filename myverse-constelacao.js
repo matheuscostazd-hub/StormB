@@ -41,8 +41,10 @@
       const space = document.getElementById("mini-space");
       const svg = document.getElementById("lines");
       let minhaFoto = "";
-      try { const me = await pedir("/rest/v1/perfis?id=eq." + (s.uid||s.user.id) + "&select=foto"); if (me && me[0]) minhaFoto = me[0].foto || ""; } catch {}
-      if (!minhaFoto && typeof get === "function") minhaFoto = get("mv-foto", "");
+      if (typeof get === "function") minhaFoto = get("mv-foto", "");
+      if (!minhaFoto) {
+        try { const me = await pedir("/rest/v1/perfis?id=eq." + (s.uid||s.user.id) + "&select=foto"); if (me && me[0]) minhaFoto = me[0].foto || ""; } catch {}
+      }
       criarEstrela(space, { usuario: "Você", x: 50, y: 50, me: true, afinidade: 1, foto: minhaFoto });
       const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,42],[65,58],[18,52],[82,48]];
       dados.slice(0, 8).forEach((u, i) => {
