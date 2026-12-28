@@ -396,9 +396,13 @@
 
   window.atualizarConstelacao = function() {
     const home = document.getElementById("home");
-    if (!home) return;
+    if (!home || home.hidden) return;
     delete home.dataset.const2;
     document.querySelector(".constellation")?.remove();
     montar();
   };
-  window.addEventListener("hashchange", () => setTimeout(window.atualizarConstelacao, 100));
+  window.addEventListener("hashchange", () => {
+    setTimeout(() => {
+      if (location.hash === "#home" || location.hash === "") window.atualizarConstelacao();
+    }, 200);
+  });

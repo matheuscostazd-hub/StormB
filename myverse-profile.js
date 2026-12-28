@@ -63,12 +63,21 @@
     const topo=el("div",prof);topo.className="p-topo";
     const av=el("div",topo);av.className="p-av";av.title="Clique para alterar a foto";av.style.cursor="pointer";
     if(foto)av.style.backgroundImage=`url("${foto}")`;
-    av.onclick=()=>{
+    const fotoBtn=el("button",topo,"Trocar foto");fotoBtn.className="p-opt";fotoBtn.style.marginLeft=".5rem";
+    fotoBtn.onclick=()=>{
       const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
       inp.onchange=e=>{
         const f=e.target.files[0];if(!f)return;
         const r=new FileReader();
-        r.onload=()=>{set("mv-foto",r.result);av.style.backgroundImage=`url("${r.result}")`;if(window.conta)conta.pedir("/rest/v1/perfis?id=eq."+conta.sessao().uid,{method:"PATCH",body:JSON.stringify({foto:r.result})}).catch(()=>{});};
+        r.onload=()=>{
+          const data=r.result;
+          set("mv-foto",data);
+          av.style.backgroundImage=`url("${data}")`;
+          // Salva no Supabase
+          if(window.conta&&conta.sessao()){
+            conta.pedir("/rest/v1/perfis?id=eq."+conta.sessao().uid,{method:"PATCH",body:JSON.stringify({foto:data}),headers:{Prefer:"return=minimal"}}).then(()=>alert("Foto salva!")).catch(()=>alert("Foto salva localmente."));
+          }else alert("Foto salva localmente.");
+        };
         r.readAsDataURL(f);
       };
       inp.click();
