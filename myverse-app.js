@@ -42,7 +42,8 @@ addEventListener("hashchange",route);route();
     });
   };
   
-  bell.onmouseenter = () => { bell.querySelector(".bell-popup").hidden = false; };
+  setInterval(update, 15000);
+  bell.onmouseenter = () => { bell.querySelector(".bell-popup").hidden = false; update(); };
   bell.onmouseleave = () => { bell.querySelector(".bell-popup").hidden = true; };
   bell.onclick = () => {
     const sess = window.conta?.sessao?.() || {};
