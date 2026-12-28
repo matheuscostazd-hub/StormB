@@ -675,3 +675,6 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .star{transition:transform .2s}
 .star:hover{transform:translate(-50%,-50%) scale(1.15)}
 .profile-btn.seguindo{background:#2c2370;color:#9a7dff}
+
+.overlay.open{display:flex;align-items:center;justify-content:center}
+.overlay .popup{margin:auto}

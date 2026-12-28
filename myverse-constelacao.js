@@ -528,6 +528,8 @@
         card.innerHTML = `<div class="rec-av" style="background-image:url('${foto}')"></div><span>@${p.usuario}</span><button class="rec-btn">Seguir</button>`;
         card.querySelector("button").onclick = async () => {
           await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: p.id }) });
+          const meuUser = s?.email?.split("@")[0] || "alguém";
+          await pedir("/rest/v1/notificacoes", { method: "POST", body: JSON.stringify({ user_id: p.id, de_usuario: meuUser, acao: "começou a te seguir" }) }).catch(()=>{});
           card.querySelector("button").textContent = "Seguindo";
           card.querySelector("button").disabled = true;
         };
