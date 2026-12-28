@@ -301,10 +301,43 @@
   async function verQuemCurtiu(url) {
     try {
       const lista = await pedir("/rest/v1/rpc/quem_curtiu", { method: "POST", body: JSON.stringify({ p_url: url }) });
-      const html = lista.length
-        ? "<ul>" + lista.map(x => "<li>@" + x.usuario + "</li>").join("") + "</ul>"
-        : "<p>Ninguém curtiu ainda.</p>";
+      if (!lista?.length) { popup("Quem curtiu", "<p>Ninguém curtiu ainda.</p>"); return; }
+      // Busca fotos dos perfis
+      const ids = lista.map(x => x.id || x.user_id).filter(Boolean);
+      let fotos = {};
+      if (ids.length) {
+        const perfis = await pedir("/rest/v1/perfis?id=in.(" + ids.join(",") + ")&select=id,usuario,foto");
+        (perfis || []).forEach(p => { fotos[p.id] = p.foto || ""; });
+      }
+      const s = sessao();
+      const meuId = s?.uid || s?.user?.id;
+      let html = '<div class="quem-lista">';
+      lista.forEach(x => {
+        const foto = fotos[x.id] || "";
+        const nome = x.usuario || "usuário";
+        const jaSigo = false; // será atualizado
+        html += '<div class="quem-item">';
+        html += '<div class="quem-foto" style="background-image:url(' + (foto || "") + ')"></div>';
+        html += '<span class="quem-nome">@' + nome + '</span>';
+        if (x.id !== meuId) html += '<button class="quem-seguir" data-uid="' + (x.id || "") + '">Seguir</button>';
+        html += '</div>';
+      });
+      html += '</div>';
       popup("Quem curtiu", html);
+      // Bind follow buttons
+      setTimeout(() => {
+        document.querySelectorAll(".quem-seguir").forEach(btn => {
+          btn.onclick = async () => {
+            const uid = btn.dataset.uid;
+            if (!uid) return;
+            btn.disabled = true; btn.textContent = "…";
+            try {
+              await pedir("/rest/v1/seguidores", { method: "POST", body: JSON.stringify({ seguidor_id: meuId, seguido_id: uid }) });
+              btn.textContent = "Seguindo"; btn.disabled = true;
+            } catch { btn.textContent = "Seguir"; btn.disabled = false; }
+          };
+        });
+      }, 100);
     } catch { popup("Erro", "<p>Não foi possível carregar.</p>"); }
   }
 

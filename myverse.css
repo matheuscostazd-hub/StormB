@@ -615,3 +615,10 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 .mv-popup-acoes{padding:.6rem 1.2rem 1rem;text-align:right}
 .mv-popup-acoes button{background:#a855f7;color:#fff;border:0;padding:.45rem 1.1rem;border-radius:20px;cursor:pointer;font-size:.85rem}
 .mv-popup-acoes button:hover{filter:brightness(1.1)}
+
+.quem-lista{display:flex;flex-direction:column;gap:.6rem}
+.quem-item{display:flex;align-items:center;gap:.7rem;padding:.4rem 0}
+.quem-foto{width:36px;height:36px;border-radius:50%;background:#2a2040 center/cover;border:2px solid #a855f7;flex-shrink:0}
+.quem-nome{flex:1;font-size:.9rem}
+.quem-seguir{background:#a855f7;color:#fff;border:0;padding:.3rem .8rem;border-radius:16px;font-size:.75rem;cursor:pointer}
+.quem-seguir:disabled{opacity:.6;cursor:default}
