@@ -101,10 +101,17 @@
       mini.innerHTML = '<svg class="lines"></svg>';
       const svg = mini.querySelector("svg");
       criarMini(mini, svg, { usuario: u.usuario, x: 50, y: 50, me: true, id: u.id });
-      const segue = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=8`) || [];
-      if (segue.length) {
-        const ids = segue.map(x => x.seguido_id).join(",");
-        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids})&select=id,usuario,foto`) || [];
+      // Quem ela segue + quem a segue
+      const [segue, seguido] = await Promise.all([
+        pedir(`/rest/v1/seguidores?seguidor_id=eq.${u.id}&select=seguido_id&limit=6`).catch(() => []),
+        pedir(`/rest/v1/seguidores?seguido_id=eq.${u.id}&select=seguidor_id&limit=6`).catch(() => [])
+      ]);
+      const ids = [...new Set([
+        ...(segue || []).map(x => x.seguido_id),
+        ...(seguido || []).map(x => x.seguidor_id)
+      ])].filter(Boolean).slice(0, 8);
+      if (ids.length) {
+        const perfis = await pedir(`/rest/v1/perfis?id=in.(${ids.join(",")})&select=id,usuario,foto`) || [];
         const pos = [[22,28],[78,25],[28,75],[74,72],[50,16],[35,40],[65,60],[20,55]];
         perfis.slice(0,7).forEach((p, i) => {
           const [x, y] = pos[i] || [40, 50];
