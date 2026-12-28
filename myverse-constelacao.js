@@ -347,23 +347,24 @@
     let ov = document.getElementById("uni-expand");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "uni-expand";
-      ov.style.cssText = "position:fixed;inset:0;background:#05040c;z-index:90;display:none";
-      ov.innerHTML = `<canvas id="uni-full" style="position:absolute;inset:0;width:100%;height:100%"></canvas><button style="position:absolute;top:1rem;right:1rem;background:#9a7dff;border:0;border-radius:99px;padding:.5rem 1rem;color:#0c0a17;font-weight:700;cursor:pointer;z-index:2">Fechar</button>`;
+      ov.style.cssText = "position:fixed;inset:0;background:#05040c;z-index:90;display:none;overflow:hidden";
+      ov.innerHTML = `<canvas id="uni-full" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="uni-stars" style="position:absolute;inset:0"></div><button style="position:absolute;top:1rem;right:1rem;background:#9a7dff;border:0;border-radius:99px;padding:.5rem 1rem;color:#0c0a17;font-weight:700;cursor:pointer;z-index:2">Fechar</button>`;
       document.body.append(ov);
-      ov.querySelector("button").onclick = () => ov.style.display = "none";
+      ov.querySelector("button").onclick = () => { ov.style.display = "none"; };
+      ov.onclick = (e) => { if (e.target === ov || e.target.id === "uni-full") ov.style.display = "none"; };
     }
     ov.style.display = "block";
     const c = document.getElementById("uni-full");
     const ctx = c.getContext("2d");
     c.width = innerWidth; c.height = innerHeight;
-    const pts = Array.from({length: 200}, () => ({
+    const pts = Array.from({length: 150}, () => ({
       x: Math.random() * c.width, y: Math.random() * c.height,
-      r: Math.random() * 2 + 0.3, s: Math.random() * 0.5 + 0.1,
-      a: Math.random() * 0.6 + 0.2
+      r: Math.random() * 1.5 + 0.3, s: Math.random() * 0.3 + 0.05,
+      a: Math.random() * 0.5 + 0.2
     }));
     function loop() {
       if (ov.style.display === "none") return;
-      ctx.fillStyle = "rgba(5,4,12,0.15)"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "rgba(5,4,12,0.2)"; ctx.fillRect(0, 0, c.width, c.height);
       pts.forEach(p => {
         p.y -= p.s; if (p.y < 0) { p.y = c.height; p.x = Math.random() * c.width; }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28);
@@ -372,6 +373,18 @@
       requestAnimationFrame(loop);
     }
     loop();
+    // Mostra as estrelas da constelação
+    const starsBox = document.getElementById("uni-stars");
+    starsBox.innerHTML = "";
+    const origStars = document.querySelectorAll("#constelacao .star");
+    origStars.forEach((s, i) => {
+      const clone = s.cloneNode(true);
+      clone.style.position = "absolute";
+      clone.style.left = (20 + (i % 5) * 15) + "%";
+      clone.style.top = (20 + Math.floor(i / 5) * 20) + "%";
+      clone.style.transform = "scale(1.2)";
+      starsBox.appendChild(clone);
+    });
   }
 
 })();

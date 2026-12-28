@@ -61,8 +61,18 @@
 
     // Topo
     const topo=el("div",prof);topo.className="p-topo";
-    const av=el("div",topo);av.className="p-av";
+    const av=el("div",topo);av.className="p-av";av.title="Clique para alterar a foto";av.style.cursor="pointer";
     if(foto)av.style.backgroundImage=`url("${foto}")`;
+    av.onclick=()=>{
+      const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+      inp.onchange=e=>{
+        const f=e.target.files[0];if(!f)return;
+        const r=new FileReader();
+        r.onload=()=>{set("mv-foto",r.result);av.style.backgroundImage=`url("${r.result}")`;if(window.conta)conta.pedir("/rest/v1/perfis?id=eq."+conta.sessao().uid,{method:"PATCH",body:JSON.stringify({foto:r.result})}).catch(()=>{});};
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    };
     const info=el("div",topo);
     el("h2",info,nome);
     const nums=el("div",info);nums.className="p-nums";
