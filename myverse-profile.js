@@ -221,31 +221,30 @@
     if (!charFavs.length) el("p", charBox, "Nenhum personagem favoritado.").style.color = "var(--dim)";
     else {
       const charGrid = el("div", charBox); charGrid.className = "p-chars";
-      charGrid.style.cssText = "display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem";
-      charFavs.slice(0, 5).forEach(c => {
-        const item = el("div", charGrid); item.className = "p-char";
-        item.style.cssText = "display:inline-flex;gap:.6rem;align-items:center;padding:.4rem .6rem;background:#1a1730;border-radius:8px;margin:.3rem";
-        // Foto do ator (clicável)
-        const atorImg = el("div", item);
-        atorImg.style.cssText = "width:48px;height:48px;border-radius:50%;background:#2c2370 center/cover no-repeat;flex-shrink:0;border:2px solid #9a7dff;cursor:pointer";
-        if (c.atorImg) atorImg.style.backgroundImage = "url(" + c.atorImg + ")";
-        atorImg.onclick = () => abrirAtorPopup(c);
-        // Info
-        const txt = el("div", item); txt.style.cssText = "flex:1;min-width:0";
-        const nome = el("strong", txt, c.personagem || "Personagem");
-        nome.style.cssText = "display:block;color:#fff";
-        const detalhe = el("span", txt, (c.ator || "Ator") + " em " + (c.filme || "Filme"));
-        detalhe.style.cssText = "display:block;color:#a7a2bf;font-size:.85rem;margin-top:.2rem";
-        // Poster do filme
-        if (c.filmeImg) {
-          const filmeImg = el("div", item);
-          filmeImg.style.cssText = "width:36px;height:54px;border-radius:4px;background:#2c2370 center/cover no-repeat;flex-shrink:0";
-          filmeImg.style.backgroundImage = "url(" + c.filmeImg + ")";
-        }
+      charGrid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;margin-top:.8rem";
+      charFavs.slice(0, 6).forEach(c => {
+        const card = el("div", charGrid);
+        card.style.cssText = "background:#1a1730;border-radius:10px;padding:.6rem;text-align:center;position:relative;cursor:pointer";
+        card.onclick = () => abrirAtorPopup(c);
+        // Poster do filme como fundo
+        const poster = el("div", card);
+        poster.style.cssText = "width:100%;height:80px;border-radius:6px;background:#2c2370 center/cover no-repeat;margin-bottom:.4rem";
+        if (c.filmeImg) poster.style.backgroundImage = "url(" + c.filmeImg + ")";
+        // Avatar do ator sobreposto
+        const av = el("div", card);
+        av.style.cssText = "width:36px;height:36px;border-radius:50%;background:#2c2370 center/cover;border:2px solid #9a7dff;margin:-28px auto .3rem;position:relative";
+        if (c.atorImg) av.style.backgroundImage = "url(" + c.atorImg + ")";
+        // Nome do personagem
+        const nome = el("div", card, c.personagem || "");
+        nome.style.cssText = "font-weight:600;font-size:.85rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+        // Ator
+        const ator = el("div", card, c.ator || "");
+        ator.style.cssText = "font-size:.75rem;color:#a7a2bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
         // Botão remover
-        const rm = el("button", item, "×");
-        rm.style.cssText = "background:none;border:none;color:#ff6b6b;font-size:1.3rem;cursor:pointer;padding:.2rem .4rem";
-        rm.onclick = () => {
+        const rm = el("button", card, "×");
+        rm.style.cssText = "position:absolute;top:4px;right:4px;background:#ff6b6b;border:none;color:#fff;width:18px;height:18px;border-radius:50%;font-size:.7rem;cursor:pointer";
+        rm.onclick = (e) => {
+          e.stopPropagation();
           const favs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").filter(f => f.id !== c.id);
           localStorage.setItem("mv-char-favs", JSON.stringify(favs));
           montar();
