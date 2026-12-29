@@ -221,22 +221,35 @@
     if (!charFavs.length) el("p", charBox, "Nenhum personagem favoritado.").style.color = "var(--dim)";
     else {
       const charGrid = el("div", charBox); charGrid.className = "p-chars";
+      charGrid.style.cssText = "display:flex;flex-direction:column;gap:.8rem;margin-top:.8rem";
       charFavs.slice(0, 5).forEach(c => {
         const item = el("div", charGrid); item.className = "p-char";
-        item.style.cssText = "display:flex;gap:.5rem;align-items:center;margin:.5rem 0";
-        const img = el("div", item); img.className = "p-char-img";
-        img.style.cssText = "width:40px;height:60px;background:#2c2370 center/cover;border-radius:4px;background-image:url(" + (c.filmeImg || c.atorImg || "") + ")";
-        const txt = el("div", item); txt.style.flex = "1";
-        el("strong", txt, c.personagem || c.nome || "");
-        el("small", txt, (c.ator || "") + " em " + (c.filme || "")).style.color = "#a7a2bf";
-        const rm = el("button", item, "×"); rm.style.cssText = "background:none;border:none;color:#ff6b6b;font-size:1.2rem;cursor:pointer";
+        item.style.cssText = "display:flex;gap:.8rem;align-items:center;padding:.5rem;background:#1a1730;border-radius:8px";
+        // Foto do ator (clicável)
+        const atorImg = el("div", item);
+        atorImg.style.cssText = "width:48px;height:48px;border-radius:50%;background:#2c2370 center/cover no-repeat;flex-shrink:0;border:2px solid #9a7dff;cursor:pointer";
+        if (c.atorImg) atorImg.style.backgroundImage = "url(" + c.atorImg + ")";
+        atorImg.onclick = () => abrirAtorPopup(c);
+        // Info
+        const txt = el("div", item); txt.style.cssText = "flex:1;min-width:0";
+        const nome = el("strong", txt, c.personagem || "Personagem");
+        nome.style.cssText = "display:block;color:#fff";
+        const detalhe = el("span", txt, (c.ator || "Ator") + " em " + (c.filme || "Filme"));
+        detalhe.style.cssText = "display:block;color:#a7a2bf;font-size:.85rem;margin-top:.2rem";
+        // Poster do filme
+        if (c.filmeImg) {
+          const filmeImg = el("div", item);
+          filmeImg.style.cssText = "width:36px;height:54px;border-radius:4px;background:#2c2370 center/cover no-repeat;flex-shrink:0";
+          filmeImg.style.backgroundImage = "url(" + c.filmeImg + ")";
+        }
+        // Botão remover
+        const rm = el("button", item, "×");
+        rm.style.cssText = "background:none;border:none;color:#ff6b6b;font-size:1.3rem;cursor:pointer;padding:.2rem .4rem";
         rm.onclick = () => {
           const favs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").filter(f => f.id !== c.id);
           localStorage.setItem("mv-char-favs", JSON.stringify(favs));
           montar();
         };
-        img.style.backgroundImage = "url(" + c.img + ")";
-        el("span", item, c.nome);
       });
     }
 
