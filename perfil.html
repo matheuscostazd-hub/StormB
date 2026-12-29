@@ -24,8 +24,7 @@ const URL_SB="https://lzrdggdrvtslkfguxycj.supabase.co",CHAVE="sb_publishable_dh
 const p=document.getElementById("p"),u=(new URLSearchParams(location.search).get("u")||"").toLowerCase().replace(/^@/,"");
 const el=(tag,pai,texto,classe)=>{const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;pai.append(e);return e};
 const seguro=s=>typeof s==="string"&&/^(https:\/\/|data:image\/)[^"\s]+$/.test(s);
-const abrir=async src=>{if(!seguro(src))return null;try{let url=src;if(src.startsWith("https:")){const r=await fetch(src,{cache:"reload"});if(!r.ok)return null;url=URL.createObjectURL(await r.blob())}
-return await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=url})}catch(e){return null}};
+const abrir=async src=>{if(!seguro(src))return null;try{const i=new Image();i.crossOrigin="anonymous";return await new Promise(ok=>{i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}catch(e){return null}};
 async function card(v,usuario,pai){
 const tela=el("canvas",pai);tela.width=1080;tela.height=1920;tela.style.cssText="width:100%;max-width:360px;border-radius:20px;margin:1rem auto;display:block;border:2px solid #9a7dff";
 const c=tela.getContext("2d");
