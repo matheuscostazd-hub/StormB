@@ -4,7 +4,7 @@ const TMDB_KEY="49cf3897b86c2f44b30e8018c4e2493f";
 const $=id=>document.getElementById(id);
 if(TMDB_KEY){set("mv-key",TMDB_KEY);document.documentElement.classList.add("chave-do-app")}
 if(!get("mv-omdb",""))set("mv-omdb","ccbed6fc");
-const pages={cinema:["Cinema","Favoritos, lista para assistir, estreias, filmes em cartaz e suas notas."],geekverse:["Geekverse","Marvel, DC, quadrinhos, personagens e games."],books:["Books","Leituras, autores favoritos e livros desejados."],news:["News","Um feed com fontes reais, filtrado pelos seus interesses."],profile:["Profile","Seu retrato: favoritos, universos fictícios e interesses."]};
+const pages={cinema:["Cinema","Favoritos, lista para assistir, estreias, filmes em cartaz e suas notas."],geekverse:["Geekverse","Marvel, DC, quadrinhos, personagens e games."],profile:["Profile","Seu retrato: favoritos, universos fictícios e interesses."]};
 $("nav").innerHTML='<a href="#home">Home</a>'+Object.entries(pages).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join(""); if($("music"))$("music").hidden=true;
 Object.entries(pages).forEach(([k,v],i)=>{const a=document.createElement("a"),t=i*Math.PI/3-Math.PI/2;a.href="#"+k;a.textContent=v[0];a.style.left=50+39*Math.cos(t)+"%";a.style.top=50+39*Math.sin(t)+"%";$("orbit").append(a)});
 function route(){const k=location.hash.slice(1),p=pages[k];$("home").hidden=!!p;if(!p)$("home").hidden=false;$("profile").hidden=k!=="profile";$("music").hidden=k!=="music";$("cinema").hidden=k!=="cinema";const newsEl=$("news");if(newsEl)newsEl.hidden=k!=="news";$("page").hidden=!p||["profile","music","cinema","news"].includes(k);if(p&&k!=="news"){$("ptitle").textContent=p[0]+" chega nas próximas etapas";$("ptext").textContent=p[1]}
@@ -161,7 +161,17 @@ setInterval(()=>{if($("home").hidden||$("lead").matches(":hover"))return;slide++
 setInterval(()=>{if($("home").hidden||Date.now()<car.hold||car.matches(":hover,:focus-within")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 const c=car.firstElementChild;if(!c)return;const end=car.scrollLeft+car.clientWidth>=car.scrollWidth-4;
 car.scrollTo({left:end?0:car.scrollLeft+c.offsetWidth+20,behavior:"smooth"})},3000);
-function review(it,done){$("rlabel").textContent=it.track?"O que você sente ouvindo essa música?":"O que você achou?";const d=$("rev");$("rtitle").textContent=it.title;estrelas(it.nota||0);$("rcapa").hidden=!it.img;if(it.img)$("rcapa").src=it.img;$("rtext").value=it.relato||"";d.returnValue="";
+function review(it,done){
+const isSerie=/\/tv\//.test(it.url);
+$("rlabel").textContent=isSerie?"Avalie esta temporada:":"O que você achou?";
+const d=$("rev");
+let titulo=it.title;
+if(isSerie&&it.temporada)titulo+=" - T"+it.temporada;
+$("rtitle").textContent=titulo;
+estrelas(it.nota||0);$("rcapa").hidden=!it.img;if(it.img)$("rcapa").src=it.img;$("rtext").value=it.relato||"";
+if(isSerie&&!$("rtemp")){const sel=document.createElement("select");sel.id="rtemp";sel.style.cssText="margin:.5rem 0;padding:.4rem;background:#1a1730;color:#fff;border:1px solid #9a7dff;border-radius:6px";for(let i=1;i<=10;i++){const o=document.createElement("option");o.value=i;o.textContent="Temporada "+i;sel.append(o)}sel.value=it.temporada||1;$("rtitle").after(sel)}
+else if($("rtemp"))$("rtemp").hidden=!isSerie;
+d.returnValue="";
 let removido=false;
 const rm=$("rremover");if(rm){rm.onclick=()=>{if(!confirm("Remover avaliação de “"+(it.title||"")+"”?"))return;removido=true;$("rnota").value="0";$("rtext").value="";d.returnValue="ok";d.close()};rm.hidden=!it.nota&&!it.relato}
 d.onclose=()=>{if(d.returnValue!=="ok")return;it.nota=removido?0:+$("rnota").value;it.relato=removido?"":$("rtext").value.trim();(done||save)()};d.showModal()}
@@ -207,7 +217,7 @@ el("em",t,it.relato||"Você ainda não escreveu um relato.")});if(!l.length)el("
 $("busca").onkeydown=e=>{if(e.key==="Enter")$("achados").querySelector("button:not(.novo)")?.click();if(e.key==="Escape")$("achados").hidden=true};
 let timer,seq=0;
 $("busca").addEventListener("input",()=>{clearTimeout(timer);const id=++seq,q=$("busca").value.trim(),box=$("achados");if(q.length<2)return;
-const status=el("p",box,"Buscando filmes no TMDB…");if(!TMDB_KEY){status.textContent="Chave TMDB não configurada.";return}
+const status=el("p",box,"Buscando filmes e séries no TMDB…");if(!TMDB_KEY){status.textContent="Chave TMDB não configurada.";return}
 timer=setTimeout(async()=>{try{
 const [filmes,series]=await Promise.all([search("movie",q),search("tv",q)]);
 if(id!==seq)return;

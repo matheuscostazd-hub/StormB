@@ -570,7 +570,8 @@
         };
         box.appendChild(card);
       });
-      if (!recs.length) box.innerHTML = '<p class="sb-vazio">Nenhum usuário novo para recomendar.</p>';
+      if (!recs.length) box.innerHTML = '<p class="sb-vazio">Nenhum usuário novo para recomendar. Convide amigos!</p>';
+      else box.innerHTML = '<p style="color:#a7a2bf;margin-bottom:.5rem">Usuários que você ainda não segue:</p>';
     } catch { box.innerHTML = '<p class="sb-vazio">Erro ao carregar.</p>'; }
   }
 
