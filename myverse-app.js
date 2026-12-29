@@ -208,14 +208,22 @@ $("busca").onkeydown=e=>{if(e.key==="Enter")$("achados").querySelector("button:n
 let timer,seq=0;
 $("busca").addEventListener("input",()=>{clearTimeout(timer);const id=++seq,q=$("busca").value.trim(),box=$("achados");if(q.length<2)return;
 const status=el("p",box,"Buscando filmes no TMDB…");if(!TMDB_KEY){status.textContent="Chave TMDB não configurada.";return}
-timer=setTimeout(async()=>{try{const l=await search("movie",q);if(id!==seq)return;
-const meus=new Set((favs.movie||[]).map(x=>x.url)),novos=l.filter(x=>!meus.has(x.url));
-status.textContent=novos.length?"Outros filmes":"Nenhum outro filme encontrado.";
+timer=setTimeout(async()=>{try{
+const [filmes,series]=await Promise.all([search("movie",q),search("tv",q)]);
+if(id!==seq)return;
+const todos=[...filmes.map(x=>({...x,tipo:"filme"})),...series.map(x=>({...x,tipo:"série"}))];
+const meus=new Set([...(favs.movie||[]).map(x=>x.url),...(favs.tv||[]).map(x=>x.url)]);
+const novos=todos.filter(x=>!meus.has(x.url));
+status.textContent=novos.length?"Filmes e séries":"Nenhum resultado.";
 novos.forEach(it=>{const b=el("button",box);b.className="novo";
 if(it.img){const i=el("img",b);i.src=it.img;i.alt=""}else el("i",b);
-const t=el("span",b);el("strong",t,it.title);el("small",t,it.sub);el("span",t,"+ Favoritar e avaliar");
-b.onclick=()=>{let f=(favs.movie||[]).find(x=>x.url===it.url);if(!f){f={...it};favs.movie=(favs.movie||[]).concat(f);save()}box.hidden=true;$("busca").value="";review(f)}})}
-catch(e){if(id===seq)status.textContent="Não consegui consultar o TMDB. Confira a conexão e a chave."}},400)});
+const t=el("span",b);el("strong",t,it.title);el("small",t,it.sub+" • "+it.tipo);el("span",t,"+ Avaliar");
+b.onclick=()=>{
+const cat=it.tipo==="série"?"tv":"movie";
+let f=(favs[cat]||[]).find(x=>x.url===it.url);
+if(!f){f={...it};favs[cat]=(favs[cat]||[]).concat(f);save()}
+box.hidden=true;$("busca").value="";review(f)}})}
+catch(e){if(id===seq)status.textContent="Não consegui consultar o TMDB."}},400)});
 pick("movie");
 const perfis=get("mv-perfis",[]),sel=$("perfil");
 const trocar=p=>{ativarPerfil(p);location.href=location.pathname+"#home";location.reload()};
