@@ -678,3 +678,118 @@ svg.lines line{stroke-dasharray:4 4;animation:dash 8s linear infinite}
 
 .overlay.open{display:flex;align-items:center;justify-content:center}
 .overlay .popup{margin:auto}
+
+/* ===== ANIMAÇÕES AVANÇADAS ===== */
+
+/* Pulso de estrela */
+@keyframes starPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.15); filter: brightness(1.3); }
+}
+
+/* Brilho orbital */
+@keyframes orbitGlow {
+  0% { box-shadow: 0 0 10px #9a7dff40, 0 0 20px #9a7dff20; }
+  50% { box-shadow: 0 0 25px #9a7dff80, 0 0 50px #9a7dff40; }
+  100% { box-shadow: 0 0 10px #9a7dff40, 0 0 20px #9a7dff20; }
+}
+
+/* Rotação suave */
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Flutuação */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Fade in com escala */
+@keyframes fadeScale {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Aplicações */
+.constellation .avatar {
+  animation: starPulse 3s ease-in-out infinite;
+}
+
+.constellation .star:hover .avatar {
+  animation: orbitGlow 1.5s ease-in-out infinite;
+}
+
+.p-av {
+  animation: orbitGlow 4s ease-in-out infinite;
+}
+
+.n-card {
+  animation: fadeScale 0.4s ease-out;
+}
+
+.gk-card {
+  animation: fadeScale 0.3s ease-out;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gk-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px #9a7dff40;
+}
+
+/* Botões com shimmer */
+.p-btn, .profile-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.p-btn::after, .profile-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff20, transparent);
+  transition: left 0.5s ease;
+}
+
+.p-btn:hover::after, .profile-btn:hover::after {
+  left: 100%;
+}
+
+/* Notificação bounce */
+.bell-dot {
+  animation: float 2s ease-in-out infinite;
+}
+
+/* Card hover */
+.n-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #9a7dff30;
+  transition: all 0.3s ease;
+}
+
+/* Estrelas de fundo animadas */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.constellation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+              radial-gradient(2px 2px at 40% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 60% 20%, #fff, transparent),
+              radial-gradient(2px 2px at 80% 50%, #fff, transparent);
+  animation: twinkle 4s ease-in-out infinite;
+  pointer-events: none;
+}
