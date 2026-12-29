@@ -68,20 +68,34 @@
       const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
       inp.onchange=e=>{
         const f=e.target.files[0];if(!f)return;
+        // Comprime a imagem
+        const img=new Image();
         const r=new FileReader();
         r.onload=()=>{
-          const data=r.result;
-          set("mv-foto",data);
-          av.style.backgroundImage=`url("${data}")`;
-          if(window.conta&&conta.sessao()){
-            const uid=conta.sessao().uid;
-            // Atualiza foto e vitrine
-            conta.pedir("/rest/v1/perfis?id=eq."+uid+"&select=vitrine").then(p=>{
-              const v=(p&&p[0]&&p[0].vitrine)||{};
-              v.foto=data;
-              return conta.pedir("/rest/v1/perfis?id=eq."+uid,{method:"PATCH",body:JSON.stringify({foto:data,vitrine:v}),headers:{Prefer:"return=minimal"}});
-            }).then(()=>alert("Foto salva!")).catch(e=>{console.log(e);alert("Erro ao salvar no banco. Foto salva localmente.")});
-          }else alert("Foto salva localmente.");
+          img.onload=()=>{
+            const canvas=document.createElement("canvas");
+            const size=200;
+            canvas.width=size;canvas.height=size;
+            const ctx=canvas.getContext("2d");
+            const min=Math.min(img.width,img.height);
+            const sx=(img.width-min)/2,sy=(img.height-min)/2;
+            ctx.drawImage(img,sx,sy,min,min,0,0,size,size);
+            const data=canvas.toDataURL("image/jpeg",0.7);
+            set("mv-foto",data);
+            av.style.backgroundImage=`url("${data}")`;
+            if(window.conta&&conta.sessao()){
+              const uid=conta.sessao().uid;
+              conta.pedir("/rest/v1/perfis?id=eq."+uid+"&select=vitrine").then(p=>{
+                const v=(p&&p[0]&&p[0].vitrine)||{};
+                v.foto=data;
+                return conta.pedir("/rest/v1/perfis?id=eq."+uid,{method:"PATCH",body:JSON.stringify({foto:data,vitrine:v}),headers:{Prefer:"return=minimal"}});
+              }).then(()=>{
+                alert("Foto salva!");
+                if(window.atualizarConstelacao)window.atualizarConstelacao();
+              }).catch(e=>{console.log(e);alert("Erro ao salvar no banco: "+(e.message||e));});
+            }else alert("Foto salva localmente.");
+          };
+          img.src=r.result;
         };
         r.readAsDataURL(f);
       };
