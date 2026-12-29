@@ -555,7 +555,9 @@
       const seguidos = await pedir(`/rest/v1/seguidores?seguidor_id=eq.${meuId}&select=seguido_id`) || [];
       const seguidosSet = new Set(seguidos.map(x => x.seguido_id));
       const recs = todos.filter(p => p.id !== meuId && !seguidosSet.has(p.id)).slice(0, 6);
-      box.innerHTML = recs.length ? '<p style="color:#a7a2bf;margin-bottom:.5rem">Usuários que você ainda não segue:</p>' : "";
+      if (recs.length) {
+        box.innerHTML = '<p style="color:#a7a2bf;margin-bottom:.5rem">Usuários que você ainda não segue:</p>';
+      }
       recs.forEach(p => {
         const card = document.createElement("div");
         card.className = "rec-card";

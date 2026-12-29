@@ -187,7 +187,7 @@
       const recentes=Object.values(filmes).filter(x=>x.visto).sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5).map(x=>({t:x.title,i:x.img,n:x.nota||0}));
       const quero=lista.slice(-5).reverse().map(x=>({t:x.title,i:x.img}));
       const fotoAtual = get("mv-foto", "") || foto;
-      const charFavs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").slice(0, 5).map(c => ({ t: c.personagem, i: c.filmeImg || c.atorImg, o: c.ator + " em " + c.filme }));
+      const charFavs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").map(c => ({ t: c.personagem, i: c.filmeImg || c.atorImg, o: c.ator + " em " + c.filme }));
       const curtidos = (typeof get === "function" ? get("mv-curtidos", []) : []).length;
       const cinema = Object.values(filmes).filter(x => x.visto && x.onde === "cinema").length;
       const casa = Object.values(filmes).filter(x => x.visto && x.onde === "casa").length;
@@ -242,7 +242,7 @@
     else {
       const charGrid = el("div", charBox); charGrid.className = "p-chars";
       charGrid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;margin-top:.8rem";
-      charFavs.slice(0, 6).forEach(c => {
+      charFavs.forEach(c => {
         const card = el("div", charGrid);
         card.style.cssText = "background:#1a1730;border-radius:10px;padding:.6rem;text-align:center;position:relative;cursor:pointer";
         card.onclick = () => abrirAtorPopup(c);
