@@ -261,7 +261,7 @@
         ver.onclick = (e) => { e.preventDefault(); verQuemCurtiu(it.item_url); };
         // Curtir e comentar atividade
         const reagir = el("div", card); reagir.className = "ativ-reagir";
-        const likeBtn = el("button", reagir, "♡ Curtir"); likeBtn.className = "ativ-like"; likeBtn.title = "Curtir";
+        const likeBtn = el("button", reagir, "♡ Curtir atividade"); likeBtn.className = "ativ-like"; likeBtn.title = "Curtir atividade";
         const likeCount = el("span", reagir, "0"); likeCount.className = "ativ-count";
         const comBtn = el("button", reagir, "💬 Comentar"); comBtn.className = "ativ-com"; comBtn.title = "Comentar";
         const comCount = el("span", reagir, "0"); comCount.className = "ativ-count";
@@ -282,10 +282,10 @@
             likeCount.textContent = likes?.length || 0;
             comCount.textContent = coms?.length || 0;
             if (likes?.some(x => x.user_id === meuId)) {
-              likeBtn.textContent = "♥ Curtido";
+              likeBtn.textContent = "♥ Atividade curtida";
               likeBtn.classList.add("on");
             } else {
-              likeBtn.textContent = "♡ Curtir";
+              likeBtn.textContent = "♡ Curtir atividade";
               likeBtn.classList.remove("on");
             }
             comList.textContent = "";
