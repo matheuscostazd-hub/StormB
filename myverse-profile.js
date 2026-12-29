@@ -184,7 +184,7 @@
       const assist=Object.values(filmes).filter(x=>x.visto).map(x=>({t:x.title,i:x.img,u:x.url,quando:x.quando||0}));
       const avals=Object.values(filmes).filter(x=>x.nota||x.relato).map(x=>({t:x.title,i:x.img,n:x.nota,r:x.relato}));
       const topFilmes=Object.values(filmes).filter(x=>x.nota).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5).map(x=>({t:x.title,i:x.img,n:x.nota}));
-      const recentes=assist.sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5);
+      const recentes=Object.values(filmes).filter(x=>x.visto).sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5).map(x=>({t:x.title,i:x.img,n:x.nota||0}));
       const quero=lista.slice(-5).reverse().map(x=>({t:x.title,i:x.img}));
       const fotoAtual = get("mv-foto", "") || foto;
       const charFavs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").slice(0, 5).map(c => ({ t: c.personagem, i: c.filmeImg || c.atorImg, o: c.ator + " em " + c.filme }));
