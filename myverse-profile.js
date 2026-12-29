@@ -186,8 +186,9 @@
       const topFilmes=Object.values(filmes).filter(x=>x.nota).sort((a,b)=>(b.nota||0)-(a.nota||0)).slice(0,5).map(x=>({t:x.title,i:x.img,n:x.nota}));
       const recentes=assist.sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5);
       const quero=lista.slice(-5).reverse().map(x=>({t:x.title,i:x.img}));
+      const fotoAtual = get("mv-foto", "") || foto;
       const vitrine={
-        nome,foto,bio:bio.value,
+        nome,foto:fotoAtual,bio:bio.value,
         stats:[[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[s.fav,"Favoritos"],[s.quero,"Quero ver"]],
         assistidos:assist,
         avaliacoes:avals,
