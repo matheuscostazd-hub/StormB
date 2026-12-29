@@ -30,7 +30,7 @@ async function card(v,usuario,pai){
 const tela=el("canvas",pai);tela.width=720;tela.height=1400;tela.style.cssText="width:100%;max-width:280px;border-radius:16px;margin:1rem 0;display:block";
 tela.setAttribute("role","img");tela.setAttribute("aria-label","Card de "+v.nome);
 const bC=el("button",pai,"Compartilhar"),bB=el("button",pai,"Baixar","mais");
-const capas=await Promise.all((v.filmes||[]).slice(0,5).map(f=>abrir(f.i)));
+const capas=await Promise.all((v.top5||v.filmes||[]).slice(0,5).map(f=>abrir(f.i)));
 const foto=await abrir(v.foto);
 const c=tela.getContext("2d");
 const g=c.createLinearGradient(0,0,0,1400);g.addColorStop(0,"#2c2370");g.addColorStop(.6,"#0c0a17");c.fillStyle=g;c.fillRect(0,0,720,1400);
@@ -39,8 +39,9 @@ if(foto){c.save();c.beginPath();c.arc(100,130,50,0,7);c.clip();c.drawImage(foto,
 c.fillStyle="#eeebfa";c.font="800 36px sans-serif";c.textAlign="left";c.fillText(v.nome||"",170,120);
 c.fillStyle="#a7a2bf";c.font="400 18px sans-serif";c.fillText("@"+usuario,170,145);
 let y=200;
-if((v.filmes||[]).length){c.fillStyle="#9a7dff";c.font="700 20px sans-serif";c.fillText("Top 5 filmes",40,y);y+=15;
-(v.filmes||[]).slice(0,5).forEach((f,i)=>{const x=40+i*130;c.fillStyle="#181624";c.fillRect(x,y,120,170);if(capas[i]){c.save();c.beginPath();c.rect(x,y,120,170);c.clip();c.drawImage(capas[i],x,y,120,170);c.restore()}c.fillStyle="#eeebfa";c.font="400 12px sans-serif";c.fillText((i+1)+". "+(f.t||"").slice(0,14),x,y+185)});y+=210}
+const topFilmes=v.top5||v.filmes||[];
+if(topFilmes.length){c.fillStyle="#9a7dff";c.font="700 20px sans-serif";c.fillText("Top 5 filmes",40,y);y+=15;
+topFilmes.slice(0,5).forEach((f,i)=>{const x=40+i*130;c.fillStyle="#181624";c.fillRect(x,y,120,170);if(capas[i]){c.save();c.beginPath();c.rect(x,y,120,170);c.clip();c.drawImage(capas[i],x,y,120,170);c.restore()}c.fillStyle="#eeebfa";c.font="400 12px sans-serif";c.fillText((i+1)+". "+(f.t||"").slice(0,14),x,y+185)});y+=210}
 if((v.musicas||[]).length){c.fillStyle="#9a7dff";c.font="700 20px sans-serif";c.fillText("Top 5 músicas",40,y);y+=25;(v.musicas||[]).slice(0,5).forEach((m,i)=>{c.fillStyle="#eeebfa";c.font="400 16px sans-serif";c.fillText((i+1)+". "+(m.t||"").slice(0,40),40,y);y+=24});y+=10}
 if(v.vibe){c.fillStyle="#9a7dff";c.font="700 18px sans-serif";c.fillText("Música preferida",40,y);y+=22;c.fillStyle="#eeebfa";c.font="400 16px sans-serif";c.fillText(v.vibe.t||"",40,y);y+=30}
 if((v.recentes||[]).length){c.fillStyle="#9a7dff";c.font="700 18px sans-serif";c.fillText("Assistidos recentes",40,y);y+=22;(v.recentes||[]).slice(0,4).forEach(r=>{c.fillStyle="#eeebfa";c.font="400 15px sans-serif";c.fillText("• "+(r.t||"").slice(0,35),40,y);y+=20});y+=10}
