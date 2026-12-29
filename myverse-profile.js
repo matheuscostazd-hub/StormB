@@ -221,10 +221,10 @@
     if (!charFavs.length) el("p", charBox, "Nenhum personagem favoritado.").style.color = "var(--dim)";
     else {
       const charGrid = el("div", charBox); charGrid.className = "p-chars";
-      charGrid.style.cssText = "display:flex;flex-direction:column;gap:.8rem;margin-top:.8rem";
+      charGrid.style.cssText = "display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem";
       charFavs.slice(0, 5).forEach(c => {
         const item = el("div", charGrid); item.className = "p-char";
-        item.style.cssText = "display:flex;gap:.8rem;align-items:center;padding:.5rem;background:#1a1730;border-radius:8px";
+        item.style.cssText = "display:inline-flex;gap:.6rem;align-items:center;padding:.4rem .6rem;background:#1a1730;border-radius:8px;margin:.3rem";
         // Foto do ator (clicável)
         const atorImg = el("div", item);
         atorImg.style.cssText = "width:48px;height:48px;border-radius:50%;background:#2c2370 center/cover no-repeat;flex-shrink:0;border:2px solid #9a7dff;cursor:pointer";
