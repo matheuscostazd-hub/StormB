@@ -1,6 +1,9 @@
 
 // DONO DO APP: cole sua Chave da API (v3) do TMDB entre as aspas. Quem usa o app não precisa de chave.
 const TMDB_KEY="49cf3897b86c2f44b30e8018c4e2493f";
+const imgCache=new Map();
+function lazyImg(src){if(imgCache.has(src))return imgCache.get(src);const img=new Image();img.src=src;imgCache.set(src,img);return img}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 const $=id=>document.getElementById(id);
 if(TMDB_KEY){set("mv-key",TMDB_KEY);document.documentElement.classList.add("chave-do-app")}
 if(!get("mv-omdb",""))set("mv-omdb","ccbed6fc");
@@ -84,7 +87,7 @@ const tabs={movie:"Filmes",tv:"Séries",person:"Atores",char:"Personagens",book:
 let tab="movie",favs=get("mv-favs",{}),run=0;
 const el=(t,p,txt)=>{const e=document.createElement(t);if(txt)e.textContent=txt;p.append(e);return e};
 function card(box,it,label,act){const d=el("div",box),a=el("a",d);a.href=it.url;a.target="_blank";a.rel="noopener";
-if(it.img){const i=el("img",a);i.src=it.img;i.alt="";i.loading="lazy"}else el("div",a).className="ph";
+if(it.img){const i=el("img",a);i.src=it.img;i.alt="";i.loading="lazy";i.decoding="async"}else el("div",a).className="ph";
 el("h3",a,it.title);el("small",d,it.sub);el("br",d);el("button",d,label).onclick=act}
 const save=()=>{set("mv-favs",favs);drawFavs()};
 function shelves(box,remove){box.textContent="";let n=0;
@@ -435,7 +438,7 @@ if(!chave){msg.textContent=semChave;box.textContent="";return}
 if(homeChave===chave)return;homeChave=chave;msg.textContent="Carregando…";
 try{const l=await filmes("cartaz");box.textContent="";msg.textContent=l.length?"":"Nenhum filme em cartaz encontrado.";
 l.forEach(x=>{const d=el("div",box),a=el("a",d);a.href=x.url;a.target="_blank";a.rel="noopener";
-if(x.img){const i=el("img",a);i.src=x.img;i.alt="";i.loading="lazy"}else el("div",a).className="ph";
+if(x.img){const i=el("img",a);i.src=x.img;i.alt="";i.loading="lazy";i.decoding="async"}else el("div",a).className="ph";
 el("h3",a,x.title);el("p",d,x.sinopse||"Sem sinopse em português.").className="sinopse";
 const {sinopse,...it}=x,r=tem(achar(x.url))?achar(x.url):get("mv-filmes",{})[x.url];if(r?.nota)el("p",d,"★".repeat(r.nota)+"☆".repeat(5-r.nota)).className="estrelas";acoes(d,it)})}
 catch(e){homeChave=null;msg.textContent=erro(e)}}
