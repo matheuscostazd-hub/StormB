@@ -187,14 +187,19 @@
       const recentes=assist.sort((a,b)=>(b.quando||0)-(a.quando||0)).slice(0,5);
       const quero=lista.slice(-5).reverse().map(x=>({t:x.title,i:x.img}));
       const fotoAtual = get("mv-foto", "") || foto;
+      const charFavs = JSON.parse(localStorage.getItem("mv-char-favs") || "[]").slice(0, 5).map(c => ({ t: c.personagem, i: c.filmeImg || c.atorImg, o: c.ator + " em " + c.filme }));
+      const curtidos = (typeof get === "function" ? get("mv-curtidos", []) : []).length;
+      const cinema = Object.values(filmes).filter(x => x.visto && x.onde === "cinema").length;
+      const casa = Object.values(filmes).filter(x => x.visto && x.onde === "casa").length;
       const vitrine={
         nome,foto:fotoAtual,bio:bio.value,
-        stats:[[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[s.fav,"Favoritos"],[s.quero,"Quero ver"]],
+        stats:[[s.assistidos,"Assistidos"],[s.avaliados,"Avaliados"],[curtidos,"Curtidos"],[cinema,"No cinema"],[casa,"Em casa"]],
         assistidos:assist,
         avaliacoes:avals,
         top5:topFilmes,
         recentes:recentes,
         quero:quero,
+        personagens:charFavs,
         filmes:topFilmes,
         series:(favs.tv||[]).slice(0,5).map(x=>({t:x.title,i:x.img}))
       };
